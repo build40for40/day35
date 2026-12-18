@@ -45,9 +45,18 @@ async function body(request: Request): Promise<unknown> {
   }
 }
 
+/**
+ * Where the Play page lives. The API also answers on its own subdomain (the MCP server's day35.build40for40.com),
+ * which has no pages, so any build40for40.com host links to the main site. Local dev keeps its own origin.
+ */
+export function playPageOrigin(origin: string): string {
+  const host = new URL(origin).hostname;
+  return host === "build40for40.com" || host.endsWith(".build40for40.com") ? "https://build40for40.com" : origin;
+}
+
 /** What the morning task pushes to the phone: the top play's headline, and a link to the day's page. */
 export function notification(plays: Play[], date: string, origin: string) {
-  const url = `${origin}/day35/plays/?date=${date}`;
+  const url = `${playPageOrigin(origin)}/day35/plays/?date=${date}`;
   const open = plays.filter((p) => p.rung !== "caught_up");
   if (open.length === 0) return { title: "All caught up ✨", body: "Everything's out everywhere. Enjoy the quiet.", url };
   const [top, ...rest] = open;
