@@ -1,14 +1,11 @@
 import { z } from "zod";
 
 // Every list here mirrors a table in docs/ontology.md. Change both together and bump CONTRACT_VERSION.
-export const CONTRACT_VERSION = "0.2";
+export const CONTRACT_VERSION = "0.3";
 
 export const kind = z.enum(["episode", "short", "highlight_video", "carousel", "pdf", "email_digest", "post", "other"]);
-// A tenant's own lists. The contract only fixes their shape (a lowercase slug); the values are data.
-// These starter values are OVNI's. Pass a tenant's own lists to the validator with showIds and relationshipIds.
-export const slug = z.string().regex(/^[a-z][a-z0-9_]*$/, "must be a lowercase slug such as fault_lines");
-export const STARTER_SHOWS = ["fault_lines", "ovnis", "other"] as const;
-export const STARTER_RELATIONSHIPS = ["portfolio_founder", "lp", "co_investor", "team", "none"] as const;
+// Shows, relationships and topics are a tenant's own lists (see tenant.ts). The contract only fixes their ids' shape.
+export const slug = z.string().regex(/^[a-z][a-z0-9_]*$/, "must be a lowercase slug such as example_show");
 export const language = z.enum(["en", "fr", "other"]);
 export const platform = z.enum([
   "youtube",
@@ -31,7 +28,7 @@ export const preferredChannel = z.enum(["email", "whatsapp", "pdf", "linkedin", 
 export const consent = z.enum(["opted_in", "legitimate_interest", "opted_out", "unknown"]);
 export const channelType = z.enum(["podcast", "newsletter", "youtube", "social"]);
 
-export const partnerType = z.enum(["ovni_partner", "other_partner"]);
+export const partnerType = z.enum(["team_partner", "other_partner"]);
 export const fundingStage = z.enum(["pre_seed", "seed", "series_a", "later"]);
 export const founderStage = z.enum(["idea", "pre_seed", "seed", "series_a", "later"]);
 export const lpType = z.enum(["angel", "operator_investor", "impact_investor", "exited_founder", "institution", "other"]);

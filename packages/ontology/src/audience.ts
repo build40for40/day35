@@ -37,7 +37,7 @@ const common = {
   languages: z.array(z.string().regex(/^[a-z]{2}$/, "must be an ISO 639-1 code such as fr")),
   topics: texts,
   preferred_channel: preferredChannel.nullable(),
-  relationship_to_ovni: z.array(slug).min(1),
+  relationship_to_tenant: z.array(slug).min(1),
   last_contacted_at: z.iso.datetime().nullable(),
   can_amplify: z.boolean(),
   owned_channels: z.array(z.strictObject({ type: channelType, name: text, audience_size: count.nullable() })),
@@ -67,7 +67,7 @@ const founder = z.strictObject({
   raising: z.boolean().nullable(),
   technical_background: z.array(technicalBackground).nullable(),
   prior_exits: count.nullable(),
-  ovni_portfolio: z.boolean().nullable(),
+  in_portfolio: z.boolean().nullable(),
   us_expansion_planned: z.boolean().nullable(),
 });
 
@@ -103,7 +103,7 @@ const journalistPr = z.strictObject({
   outlet: text.nullable(),
   beat: texts.nullable(),
   outlet_reach: count.nullable(),
-  past_ovni_coverage: z.array(z.url()).nullable(),
+  past_coverage: z.array(z.url()).nullable(),
   press_preferences: texts.nullable(),
 });
 
@@ -143,8 +143,8 @@ export const AudienceMemberSchema = z
   .superRefine((member, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
 
-    if (member.relationship_to_ovni.includes("none") && member.relationship_to_ovni.length > 1) {
-      issue("relationship_to_ovni", '"none" cannot be combined with other values');
+    if (member.relationship_to_tenant.includes("none") && member.relationship_to_tenant.length > 1) {
+      issue("relationship_to_tenant", '"none" cannot be combined with other values');
     }
     if (member.owned_channels.length > 0 && !member.can_amplify) {
       issue("can_amplify", "must be true when the person has owned_channels");
