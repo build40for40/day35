@@ -29,7 +29,7 @@ A WhatsApp to one LP before Slush is content marketing too, just 1:1. So every a
 
 ```mermaid
 flowchart LR
-  Cron[Claude scheduled task, 6:00 London] --> Skill[morning-plays skill]
+  Cron[Claude scheduled task, 6:00 London] --> Skill[Noon Post skill]
   Skill -->|search_content, list_gaps, find_amplifiers| Store[(Store MCP, Ben)]
   Skill -->|list_occasions, list_plays| Plays[Plays routes]
   Skill -->|web search| News[Today's news]
@@ -39,7 +39,7 @@ flowchart LR
   Page -->|tick off, skip with a reason| Plays
 ```
 
-- **The brain is Claude.** The playbook is a skill, [`skills/morning-plays/SKILL.md`](../skills/morning-plays/SKILL.md), run by a Claude scheduled task. The task's notification is the morning message, so we don't build push, WhatsApp or email, and the host can reply in the same conversation to steer it. Our users already live in Claude and ChatGPT, so this fits them.
+- **The brain is Claude.** The playbook is a skill, [`skills/noon-post/SKILL.md`](../skills/noon-post/SKILL.md), run by a Claude scheduled task. The task's notification is the morning message, so we don't build push, WhatsApp or email, and the host can reply in the same conversation to steer it. Our users already live in Claude and ChatGPT, so this fits them.
 - **The API holds no LLM.** It stores plays, lists occasions and records what the host did.
 - **The Play page** at `/day35/plays/` is where the notification's link lands, built for a few taps, not reading. It opens on the top play: a card with the asset's picture and the headline, then its moves, each a draft shaped like its app (WhatsApp, LinkedIn, email, newsletter, call) with one button that copies it, opens the app and marks it sent, with Undo. A follow-up appears once the move it follows is sent. When a play's moves are all sent the next play comes up, and when everything's out you get the high five. The other plays wait as small "up next" cards, the reasoning hides behind "why?", and Bench skips a play, with an optional reason. `?date=` picks a day and `?id=` opens on one play.
 
@@ -89,10 +89,14 @@ When an action is marked sent to a person, that should also write the store's `l
 
 ## Feedback
 
-The host's corrections stick in three places (see `skills/morning-plays/evals/README.md`):
+The host's corrections stick in three places (see `skills/noon-post/evals/README.md`):
 
 - **Notes** (`play_notes`, `GET/POST /plays/notes`, `DELETE /plays/notes/:id`, MCP `list_notes`, and `day35.addNote` and `day35.forgetNote` through `execute`): what this host told the brain, read first every morning. The Play page saves one from "Why?" and from the finish screen.
 - **Checks** (`workers/api/src/plays/checks.ts`): every `POST /plays` returns `checks`, lessons the run breaks. The playbook fixes every `fix` and saves again.
-- **Evals** (`skills/morning-plays/evals/`): one case per lesson, with the run the host rejected, which the API's tests still expect the checks to catch.
+- **Evals** (`skills/noon-post/evals/`): one case per lesson, with the run the host rejected, which the API's tests still expect the checks to catch.
 
 A remix sets `cover` (what they'll post) and `made_from` (the originals), and a public action lists who to tag in `mentions`. A follow-up asking people to engage `follows` the public post and puts `{link}` in its draft. The page unlocks it once the post is sent, asks for the link once and fills it in, saved on the post's action as `link`.
+
+## The Noon Post
+
+The daily run is called the Noon Post, a name of its own so "run my Noon Post" never reads as a general request. Claude on the web, on a phone and in scheduled tasks has no local skills, so the MCP server serves the playbook: the `get_noon_post` tool and the `noon_post` prompt return `skills/noon-post/SKILL.md`, and the server's instructions tell Claude to call it whenever the host says "Noon Post". `workers/api/src/mcp/playbook.ts` is a copy made by `pnpm --filter api playbook`, and a test fails while it differs from the skill.

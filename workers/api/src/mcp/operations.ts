@@ -20,6 +20,7 @@ import {
 } from "../store/index.ts";
 import type { Workos } from "../auth/workos.ts";
 import { memberOperations } from "./members.ts";
+import { noonPostOperations } from "./noon-post.ts";
 import { onboardingOperations } from "./onboarding.ts";
 import { callPlays } from "./plays.ts";
 
@@ -239,6 +240,7 @@ export async function operations(ctx: McpContext): Promise<Operations> {
       schema: z.object({ note_id: id }),
       run: ({ note_id }) => plays("DELETE", `/plays/notes/${encodeURIComponent(note_id)}`),
     }),
+    ...noonPostOperations(),
     ...onboardingOperations(db, ctx.env.INGEST),
     ...memberOperations({ db, workos: ctx.workos ?? null, userId: ctx.userId }),
   };

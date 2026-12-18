@@ -9,6 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check-plays": "node scripts/check-plays.ts",
+    "playbook": "node scripts/playbook.ts",
     "types": "pnpm wrangler types --env-interface Env",
     "migrate": "pnpm wrangler d1 migrations apply day35 --remote",
     "deploy": "pnpm run migrate && pnpm wrangler deploy",

@@ -160,7 +160,6 @@
       const local = location.hostname === "localhost" && location.port === "8787";
       const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
       const MCP_URL = "https://day35.build40for40.com/mcp";
-      const SKILL_URL = "https://raw.githubusercontent.com/build40for40/day35/main/skills/morning-plays/SKILL.md";
       const SAY = "Set up my day35 space";
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -420,9 +419,8 @@
           el("section", { class: "card" },
             el("h3", {}, "3. Set up the morning run"),
             el("ol", { class: "howto" },
-              el("li", {}, "Grab the playbook: save ", el("a", { href: SKILL_URL, target: "_blank", rel: "noopener" }, "the morning-plays skill ↗"),
-                " as ", el("code", {}, "~/.claude/skills/morning-plays/SKILL.md"), "."),
-              el("li", {}, "In Claude, make a scheduled task for 6:00 every day, London time, with the prompt ", el("code", {}, "Run my morning plays.")),
+              el("li", {}, "Nothing to download: the connector carries the playbook. Try it now by saying ", el("code", {}, "Run my Noon Post."), " in a chat with the connector on."),
+              el("li", {}, "In Claude, make a scheduled task for 6:00 every day, London time, with the prompt ", el("code", {}, "Run my Noon Post."), " and the connector on."),
               el("li", {}, "Go to bed. Wake up to plays."))),
           el("p", { class: "alt" }, el("button", { type: "button", class: "quiet", onclick: () => renderQuestion(0) }, "← Change my answers")));
         renderChecks(list);

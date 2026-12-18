@@ -1,4 +1,4 @@
-# Morning plays evals
+# Noon Post evals
 
 How the host's feedback stays learned. Three layers, from quickest to sturdiest:
 
@@ -23,8 +23,8 @@ How the host's feedback stays learned. Three layers, from quickest to sturdiest:
 
 ## Running one
 
-1. In Claude, with this skill, run the morning against the case instead of the tools: "Run my morning plays for `cases/year-in-review/case.json`. Don't call the store; the case is everything you know. Write the run to `run.json`."
-2. Code checks: `pnpm --filter api check-plays skills/morning-plays/evals/run.json`. Anything at level `fix` fails.
+1. In Claude, with this skill, run the morning against the case instead of the tools: "Run my Noon Post for `cases/year-in-review/case.json`. Don't call the store; the case is everything you know. Write the run to `run.json`."
+2. Code checks: `pnpm --filter api check-plays skills/noon-post/evals/run.json`. Anything at level `fix` fails.
 3. Judged checks: ask Claude to grade `run.json` against the case's `judged` questions and `expect.md`, one pass or fail with a line of reasoning each.
 
 ## Adding a lesson

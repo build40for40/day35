@@ -37,6 +37,6 @@ Add the people they named with `add_amplifiers`. Only people they named, with on
 
 ## 6. Hand over
 
-Tell them in two or three sentences what the space now holds, what is still missing, and that the first morning plays arrive tomorrow. Ask if there is anything they would change.
+Tell them in two or three sentences what the space now holds, what is still missing, and that the first Noon Post arrives tomorrow. Ask if there is anything they would change.
 
 Done when every question is answered or skipped on purpose, their lists are saved with their approval, and the content and people they gave are added.

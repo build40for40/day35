@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkRun } from "./checks.ts";
 import { newRun } from "./schema.ts";
 
-// Every eval case in skills/morning-plays/evals/ keeps the run the host rejected. The checks must still catch it,
+// Every eval case in skills/noon-post/evals/ keeps the run the host rejected. The checks must still catch it,
 // so a change to checks.ts can't quietly forget a lesson.
 
 declare global {
@@ -12,10 +12,10 @@ declare global {
 }
 
 type Case = { name: string; rejected_run_trips: string[] };
-const cases = import.meta.glob<Case>("../../../../skills/morning-plays/evals/cases/*/case.json", { eager: true, import: "default" });
-const runs = import.meta.glob<unknown>("../../../../skills/morning-plays/evals/cases/*/rejected-run.json", { eager: true, import: "default" });
+const cases = import.meta.glob<Case>("../../../../skills/noon-post/evals/cases/*/case.json", { eager: true, import: "default" });
+const runs = import.meta.glob<unknown>("../../../../skills/noon-post/evals/cases/*/rejected-run.json", { eager: true, import: "default" });
 
-describe("the morning plays evals", () => {
+describe("the Noon Post evals", () => {
   it("has cases", () => {
     expect(Object.keys(cases).length).toBeGreaterThan(0);
   });
