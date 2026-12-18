@@ -29,17 +29,3 @@ export const linkedinApi: MetricSource = {
   unlocks: ["views (impressions)", "link_clicks", "shares", "new_followers"],
   fetch: notBuilt,
 };
-
-/**
- * Unipile: reaches LinkedIn (and other inboxes) through the user's own session. Cheaper to get going than the official API,
- * but LinkedIn can restrict an account connected this way, so connecting is the user's decision.
- */
-export const unipile: MetricSource = {
-  id: "unipile",
-  label: "Unipile",
-  priority: 80,
-  covers: ["linkedin"] satisfies Platform[],
-  implemented: false,
-  unlocks: ["views (impressions)", "likes, comments and shares for private or login-walled posts", "who reacted (engagements)"],
-  fetch: notBuilt,
-};

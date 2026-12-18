@@ -13,7 +13,7 @@ import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 import { handleSearch, vectorizeIndex, type SearchServices } from "./search/index.ts";
 import { handleStore } from "./store/index.ts";
 
-type ApiEnv = PlaysEnv & AuthEnv & PipelineEnv & { VOYAGE_API_KEY?: string };
+type ApiEnv = PlaysEnv & AuthEnv & PipelineEnv & { VOYAGE_API_KEY?: string; ANALYTICS_KEY_ENCRYPTION_KEY?: string };
 
 const API = "/day35/api";
 
@@ -96,7 +96,7 @@ export default {
   },
 
   async scheduled(controller, env, ctx): Promise<void> {
-    if (controller.cron === ANALYTICS_CRON) ctx.waitUntil(collectAll(env.DB, { log: servicesFromEnv(env).log }));
+    if (controller.cron === ANALYTICS_CRON) ctx.waitUntil(collectAll(env.DB, { log: servicesFromEnv(env).log, encryptionKey: env.ANALYTICS_KEY_ENCRYPTION_KEY }));
     else ctx.waitUntil(runDaily(env.DB, servicesFromEnv(env)));
   },
 } satisfies ExportedHandler<ApiEnv, IngestMessage>;

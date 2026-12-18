@@ -160,11 +160,12 @@ describe("GET /analytics/assets/:id", () => {
 });
 
 describe("GET /analytics/sources", () => {
-  it("lists the running source and the stubs with what they would unlock", async () => {
+  it("lists the running sources and the stubs with what they would unlock", async () => {
     const { key } = await seed();
     const { sources } = await read<{ sources: { id: string; implemented: boolean; unlocks: string[] }[] }>(await call(key, "GET", "/analytics/sources"));
     expect(sources.find((s) => s.id === "public-page")).toMatchObject({ implemented: true });
-    expect(sources.filter((s) => !s.implemented).map((s) => s.id).sort()).toEqual(["linkedin-api", "unipile", "youtube-api"]);
+    expect(sources.find((s) => s.id === "unipile")).toMatchObject({ implemented: true, priority: 80, covers: ["linkedin"] });
+    expect(sources.filter((s) => !s.implemented).map((s) => s.id).sort()).toEqual(["linkedin-api", "youtube-api"]);
     expect(sources.find((s) => s.id === "youtube-api")!.unlocks).toContain("watch_time_sec");
   });
 });
