@@ -95,7 +95,7 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 | Table | Columns |
 | --- | --- |
-| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. OVNI's 25 starter topics live in `packages/ontology/src/topics.ts` and seed the first tenant. |
+| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. OVNI's 26 starter topics live in `packages/ontology/src/topics.ts` and seed the first tenant. |
 | `shows` | `id` (slug), `tenant_id`, `label`, `language`. The values `asset.show` may take. OVNI's starter ids are `fault_lines`, `ovnis`, `other`. |
 | `relationships` | `id` (slug), `tenant_id`, `label`. The values `relationship_to_ovni` may take. A tenant's own list replaces OVNI's, and the validator takes both lists. |
 

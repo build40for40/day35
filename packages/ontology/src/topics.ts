@@ -15,7 +15,7 @@ export const TopicSchema = z.strictObject({
 export type Topic = z.infer<typeof TopicSchema>;
 
 /**
- * OVNI's starter list, 25 topics in three groups, drafted with Samira on Day 35.
+ * OVNI's starter list, 26 topics in three groups, drafted with Samira on Day 35.
  * First draft: the French names still need a French speaker to check them.
  */
 export const STARTER_TOPICS: readonly Topic[] = [
@@ -34,6 +34,7 @@ export const STARTER_TOPICS: readonly Topic[] = [
   { id: "fundraising", label_en: "Fundraising and seed investing", label_fr: "Levée de fonds et amorçage", belongs: "How funding rounds work, aimed at founders: term sheets, raising, choosing investors.", not_belongs: "How a fund itself is run, which is funds_lps." },
   { id: "funds_lps", label_en: "VC firms, funds and LPs", label_fr: "Fonds de VC et LPs", belongs: "How VC funds are built, run and backed: fund strategy, LPs, SPVs and syndicates, emerging managers, private capital beyond VC, portfolio construction. Aimed at investors.", not_belongs: "Episodes where the guest merely happens to be an investor. Use only when how the fund or firm works is the main subject." },
   { id: "vc_craft", label_en: "VC craft and investor skills", label_fr: "Le métier d'investisseur", belongs: "How investors do the job: sourcing deals, listening to founders, judging founders and risk, the investor-founder relationship.", not_belongs: "How a fund is structured, which is funds_lps, and how a founder raises, which is fundraising." },
+  { id: "banking_valuation", label_en: "Banking and valuation", label_fr: "Banque et valorisation", belongs: "Investment banking and M&A practice, IPOs, and how companies are valued, including companies with no profits.", not_belongs: "Selling a company from the founder's side, which is exits, and how a founder raises, which is fundraising." },
   { id: "first_time_founders", label_en: "First-time founders", label_fr: "Premiers pas d'entrepreneur", belongs: "Starting out, early mistakes and first hires.", not_belongs: null },
   { id: "exits", label_en: "Exits and acquisitions", label_fr: "Sorties et acquisitions", belongs: "Selling a company and what comes after.", not_belongs: null },
   { id: "scaling_us", label_en: "Scaling to the US", label_fr: "Conquérir les États-Unis", belongs: "Expanding from Europe to America.", not_belongs: null },

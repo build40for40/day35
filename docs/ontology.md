@@ -237,10 +237,10 @@ The fields for `journalist_pr`, `talent`, `phd`, `industry_head` and `enthusiast
 
 ## Topics
 
-A topic is a record: `{ id, label_en, label_fr, belongs, not_belongs }`. The `belongs` and `not_belongs` lines are what the agent reads to decide, so they matter more than the name. The list is **tenant data**. OVNI's starter list has 25 topics in three groups and lives in code, in [`packages/ontology/src/topics.ts`](../packages/ontology/src/topics.ts), so the document does not repeat it.
+A topic is a record: `{ id, label_en, label_fr, belongs, not_belongs }`. The `belongs` and `not_belongs` lines are what the agent reads to decide, so they matter more than the name. The list is **tenant data**. OVNI's starter list has 26 topics in three groups and lives in code, in [`packages/ontology/src/topics.ts`](../packages/ontology/src/topics.ts), so the document does not repeat it.
 
 - Frontier tech: `photonics`, `semiconductors_compute`, `quantum`, `robotics`, `ai_software`, `space_defence`, `cybersecurity`, `energy_climate`, `synbio_materials`, `medtech_health`
-- Building and funding companies: `fundraising`, `funds_lps`, `vc_craft`, `first_time_founders`, `exits`, `scaling_us`, `hiring_talent`, `product_gtm`, `resilience_mindset`, `cap_table_diversity`
+- Building and funding companies: `fundraising`, `funds_lps`, `vc_craft`, `banking_valuation`, `first_time_founders`, `exits`, `scaling_us`, `hiring_talent`, `product_gtm`, `resilience_mindset`, `cap_table_diversity`
 - The bigger picture: `lab_to_startup`, `europe_policy`, `leadership_life`, `sport_performance`, `arts_culture`
 
 Three topics are easy to over-apply, so read their `not_belongs` line before using them: `funds_lps` (only when how the fund works is the subject), `vc_craft` (the practice of investing) and `leadership_life` (only when the person's own story is the subject). The French names are a first draft and need a French speaker's check.
@@ -286,7 +286,7 @@ Not written yet. It needs a sample of the CMS schema. The first extraction run s
 ## Open questions
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
-2. Who signs off the topic list, and how a tenant adds a topic. Starter list v1 was revised after tagging 10 Fault Lines transcripts (added `vc_craft`).
+2. Who signs off the topic list, and how a tenant adds a topic. Starter list v1 was revised after tagging 10 Fault Lines transcripts (added `vc_craft`), then `banking_valuation` after a hand check of episode 28.
 3. Is there a CRM to hold audience data, or do we start our own?
 4. Which platforms can we pull analytics from first, and how often?
 5. The plan mentions two more shows that aren't on the public page. Where are they?
