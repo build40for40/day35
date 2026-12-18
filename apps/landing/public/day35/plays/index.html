@@ -594,9 +594,16 @@
           const data = await api(`/plays?date=${date}`);
           state.plays = data.plays;
           if (data.plays.length === 0) {
-            document.getElementById("card").replaceChildren(el("div", { class: "empty" },
-              el("h1", {}, "Nothing dealt."),
-              el("p", {}, "Plays land after a morning run. ", el("a", { href: "/day35/start/" }, "New here? Set up your space"))));
+            // Plays are per space, so someone not signed in on the site sees the empty shared demo. Say so.
+            const signedIn = await fetch(API + "/me", { signal: AbortSignal.timeout(4000) }).then((r) => r.ok).catch(() => true);
+            document.getElementById("card").replaceChildren(signedIn
+              ? el("div", { class: "empty" },
+                  el("h1", {}, "Nothing dealt."),
+                  el("p", {}, "Plays land after your Noon Post. Say \u201cRun my Noon Post\u201d to Claude. ", el("a", { href: "/day35/start/" }, "New here? Set up your space")))
+              : el("div", { class: "empty" },
+                  el("h1", {}, "Sign in to see your plays."),
+                  el("p", {}, "Use the same account you connected Claude with, then come back to this link."),
+                  el("p", {}, el("a", { class: "send", href: API + "/auth/login", style: "max-width:320px;margin:18px auto 0;color:var(--bg);text-decoration:none" }, "Sign in"))));
             document.getElementById("moves").replaceChildren();
             document.getElementById("next").replaceChildren();
             return;

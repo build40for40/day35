@@ -1,7 +1,7 @@
 import { exports } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import { demoOccasions, demoRun } from "./test-fixtures.ts";
-import { notification } from "./routes.ts";
+import { notification, playPageOrigin } from "./routes.ts";
 import { newRun, type Play } from "./schema.ts";
 import { MemoryPlayStore } from "./store.ts";
 import { addDays, londonDate } from "./time.ts";
@@ -200,5 +200,13 @@ describe("the plays routes", () => {
     expect(local.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:8787");
     const other = await call("/plays", { headers: { Origin: "https://example.com" } });
     expect(other.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
+});
+
+describe("the notification link", () => {
+  it("always opens the Play page on the main site, even when saved through the MCP subdomain", () => {
+    expect(notification([], TODAY, "https://day35.build40for40.com").url).toBe(`https://build40for40.com/day35/plays/?date=${TODAY}`);
+    expect(playPageOrigin("https://build40for40.com")).toBe("https://build40for40.com");
+    expect(playPageOrigin("http://localhost:8788")).toBe("http://localhost:8788");
   });
 });
