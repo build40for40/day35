@@ -96,12 +96,68 @@
     "not_belongs": "Episodes where the guest merely happens to be an investor. Use only when how the fund or firm works is the main subject."
   },
   {
+    "id": "raising_a_fund",
+    "parent_id": "funds_lps",
+    "label_en": "Raising and structuring a fund",
+    "label_fr": "Lever et structurer un fonds",
+    "belongs": "How a manager raises and structures money from investors: first funds, GP commitment, angel track records, SPVs and syndicates, pitching LPs.",
+    "not_belongs": "A founder raising a round (fundraising) or what a fund invests in (fund_strategy)."
+  },
+  {
+    "id": "fund_strategy",
+    "parent_id": "funds_lps",
+    "label_en": "A fund’s strategy and focus",
+    "label_fr": "Stratégie et thèse d’un fonds",
+    "belongs": "What a fund invests in and how it is organised: focus areas, thesis, sector split, team mix and how deep tech is defined.",
+    "not_belongs": "How the money is raised (raising_a_fund) or how investors judge founders (vc_craft)."
+  },
+  {
+    "id": "vc_returns_markets",
+    "parent_id": "funds_lps",
+    "label_en": "Returns and how the market works",
+    "label_fr": "Rendements et fonctionnement du marché",
+    "belongs": "How venture returns work and differ: home runs, entry and exit multiples, concentration of funding, and how US and European capital differ.",
+    "not_belongs": "One fund's own strategy (fund_strategy)."
+  },
+  {
     "id": "vc_craft",
     "parent_id": null,
     "label_en": "VC craft and investor skills",
     "label_fr": "Le métier d'investisseur",
     "belongs": "How investors do the job: sourcing deals, listening to founders, judging founders and risk, the investor-founder relationship.",
     "not_belongs": "How a fund is structured, which is funds_lps, and how a founder raises, which is fundraising."
+  },
+  {
+    "id": "finding_founders",
+    "parent_id": "vc_craft",
+    "label_en": "Finding founders",
+    "label_fr": "Trouver les fondateurs",
+    "belongs": "How investors source founders and deals: networks, referrals, labs and universities, scouting, cold emails versus warm introductions.",
+    "not_belongs": "How to judge a founder once found (judging_founders) or a founder pitching their own raise (fundraising)."
+  },
+  {
+    "id": "judging_founders",
+    "parent_id": "vc_craft",
+    "label_en": "Judging founders and risk",
+    "label_fr": "Évaluer les fondateurs et les risques",
+    "belongs": "How investors decide to back someone: judging execution, drive and persistence, technical diligence, and treating a startup as risks to retire.",
+    "not_belongs": "Where founders are found (finding_founders) and the work after the cheque (backing_founders)."
+  },
+  {
+    "id": "investor_mindset",
+    "parent_id": "vc_craft",
+    "label_en": "How investors work and think",
+    "label_fr": "Comment pensent et travaillent les investisseurs",
+    "belongs": "The day to day skills and habits of an investor: listening, switching topics, conviction from gut then analysis, and why an investor must care about their sectors.",
+    "not_belongs": "An investor's career story (leadership_life) or how a fund is organised (funds_lps)."
+  },
+  {
+    "id": "backing_founders",
+    "parent_id": "vc_craft",
+    "label_en": "Backing founders after the cheque",
+    "label_fr": "Accompagner les fondateurs après l’investissement",
+    "belongs": "What investors do for founders once invested: being helpful in a crisis, trust through hard times, portfolio advisors, and how founders and investors should treat each other.",
+    "not_belongs": "Finding or judging founders before investing."
   },
   {
     "id": "banking_valuation",
@@ -192,6 +248,22 @@
     "not_belongs": null
   },
   {
+    "id": "europe_vs_us",
+    "parent_id": "europe_policy",
+    "label_en": "Europe and the US compared",
+    "label_fr": "L’Europe face aux États-Unis",
+    "belongs": "How Europe and the US differ for startups and funds: capital, exits, talent, founders moving or selling across the Atlantic, and what is left against China.",
+    "not_belongs": "Rules and permits as such (regulation_permits)."
+  },
+  {
+    "id": "regulation_permits",
+    "parent_id": "europe_policy",
+    "label_en": "Regulation, permits and public opposition",
+    "label_fr": "Réglementation, permis et oppositions",
+    "belongs": "Rules that slow or shape a company: permitting timelines, grid connection, access to test sites, export rules, local opposition and legal challenges.",
+    "not_belongs": "Comparisons between Europe and the US (europe_vs_us) and funding policy."
+  },
+  {
     "id": "emerging_markets",
     "parent_id": null,
     "label_en": "Investing outside the main hubs",
@@ -206,6 +278,22 @@
     "label_fr": "Leadership et parcours de vie",
     "belongs": "The person's own life story or major career decisions, only when they are the main subject of the passage.",
     "not_belongs": "A default for any interview, an investor describing their job (vc_craft), a journey that is merely mentioned, and hard times (resilience_mindset)."
+  },
+  {
+    "id": "background_early_years",
+    "parent_id": "leadership_life",
+    "label_en": "Background and early years",
+    "label_fr": "Origines et premières années",
+    "belongs": "Where the guest comes from: childhood, family, schooling, first interests and first jobs, told as their own story.",
+    "not_belongs": "A later career move (career_turns) or advice they give."
+  },
+  {
+    "id": "career_turns",
+    "parent_id": "leadership_life",
+    "label_en": "Career turns and big decisions",
+    "label_fr": "Virages de carrière et grandes décisions",
+    "belongs": "The decisions that changed the guest's path: leaving a job, moving country, pivoting into venture, how an offer came about.",
+    "not_belongs": "Their childhood or schooling (background_early_years) and how they do the job day to day (vc_craft)."
   },
   {
     "id": "sport_performance",
