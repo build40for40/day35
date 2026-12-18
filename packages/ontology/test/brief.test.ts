@@ -30,6 +30,23 @@ describe("tagging brief", () => {
     expect(brief).toContain('"topic_list_version": 3');
   });
 
+  it("splits one list into asset topics and segment topics when given a prefix", () => {
+    const list = [topic("for_health"), topic("for_kids"), topic("planning"), topic("planning_scope", { parent_id: "planning" })];
+    const brief = buildBrief({ tenant: "Acme", about: "A show.", topics: list, topicListVersion: 2, assetPrefix: "for_" });
+    const [assetPart, segmentPart] = brief.split("### Segment topics");
+    expect(assetPart).toContain("`for_health`");
+    expect(assetPart).not.toContain("`planning`");
+    expect(segmentPart).toContain("`planning_scope` (sub-topic of `planning`)");
+    expect(segmentPart).not.toContain("`for_health`");
+    expect(brief).toContain("Never put an asset topic on a segment");
+  });
+
+  it("stays single-facet when the prefix matches nothing", () => {
+    const brief = buildBrief({ tenant: "Acme", about: "A show.", topics, topicListVersion: 1, assetPrefix: "for_" });
+    expect(brief).not.toContain("### Segment topics");
+    expect(brief).toContain("## The approved topic list");
+  });
+
   it("pipes in a definition cannot break the table", () => {
     expect(topicTable([topic("a", { belongs: "One | two." })])).toContain("One / two.");
   });

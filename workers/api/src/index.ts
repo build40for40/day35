@@ -1,10 +1,12 @@
 import { createVoyage } from "@day35/enrich";
 import { handleAuth, requireTenant, withSession, type AuthEnv } from "./auth/index.ts";
+import { workosFor } from "./auth/workos.ts";
 import { readCookie, SESSION_COOKIE } from "./auth/session.ts";
 import type { IngestMessage } from "./import/messages.ts";
 import { handleImport } from "./import/routes.ts";
 import { handleMcp } from "./mcp/index.ts";
 import { handleOnboarding } from "./onboarding/index.ts";
+import { isMcpHost, mcpHost } from "./mcp/oauth.ts";
 import { consumeBatch, runDaily, servicesFromEnv, type PipelineEnv } from "./pipeline/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 import { handleSearch, vectorizeIndex, type SearchServices } from "./search/index.ts";
@@ -37,6 +39,8 @@ const TENANT_ROUTES = /^\/(mcp|onboarding|import|vocabulary|search|assets|works|
 
 const searchServices = (env: ApiEnv): SearchServices | null =>
   env.VOYAGE_API_KEY ? { ...createVoyage({ apiKey: env.VOYAGE_API_KEY }), vectors: vectorizeIndex(env.VECTORS) } : null;
+
+const mcp = mcpHost({ workos: workosFor, search: searchServices });
 
 async function tenantRoute(request: Request, route: string, env: ApiEnv): Promise<Response | null> {
   if (!TENANT_ROUTES.test(route)) return null;
@@ -79,7 +83,8 @@ async function route(request: Request, env: ApiEnv): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
+    if (isMcpHost(request, env)) return mcp.fetch(request, env, ctx);
     return withCors(request, withSession(request, await route(request, env)));
   },
 

@@ -56,7 +56,7 @@ async function topicsOf(ctx: McpContext): Promise<{ id: string; label_en: string
 }
 
 /**
- * One MCP server for one request, scoped to the tenant the API key resolved to. Store tools call the store and
+ * One MCP server for one request, scoped to the tenant the API key or OAuth token resolved to. Store tools call the store and
  * search code in process; plays tools call the plays routes in process.
  */
 export async function buildServer(ctx: McpContext): Promise<McpServer> {
@@ -71,7 +71,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
     {
       instructions: [
         "The content brain of one creator: their published content (works, each on several platforms), the people who can amplify it, and the daily plays.",
-        "Everything is scoped to the creator whose API key you connected with. Nothing here sends a message to anyone.",
+        "Everything is scoped to the creator whose account or API key you connected with. Nothing here sends a message to anyone.",
         "If their space is new or they ask to set it up, call get_onboarding and follow its `next` steps.",
         `Their topics: ${topicList}.`,
       ].join(" "),
@@ -208,7 +208,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
     ({ within_days, from }) => {
       const params = new URLSearchParams({ within_days: String(within_days) });
       if (from) params.set("from", from);
-      return run(() => callPlays(ctx.env, ctx.request, "GET", `/occasions?${params}`));
+      return run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "GET", `/occasions?${params}`));
     },
   );
 
@@ -226,7 +226,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
       const params = new URLSearchParams();
       if (asset_id) params.set("asset_id", asset_id);
       else if (date) params.set("date", date);
-      return run(() => callPlays(ctx.env, ctx.request, "GET", `/plays?${params}`));
+      return run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "GET", `/plays?${params}`));
     },
   );
 
@@ -239,7 +239,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
         "Rerunning a day replaces the plays nobody has touched. Returns the saved plays and the `notification` to finish with.",
       inputSchema: newRun,
     },
-    (run_) => run(() => callPlays(ctx.env, ctx.request, "POST", "/plays", run_)),
+    (run_) => run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "POST", "/plays", run_)),
   );
 
   server.registerTool(
@@ -252,7 +252,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
       inputSchema: z.object({ play_id: id, reason: skipReason, note: z.string().max(300).optional() }),
     },
     ({ play_id, reason, note }) =>
-      run(() => callPlays(ctx.env, ctx.request, "PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null })),
+      run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null })),
   );
 
   registerOnboarding(server, db, ctx.env.INGEST, run);

@@ -155,7 +155,7 @@
     <script>
       const local = location.hostname === "localhost" && location.port === "8787";
       const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
-      const MCP_URL = "https://build40for40.com/day35/api/mcp";
+      const MCP_URL = "https://day35.build40for40.com/mcp";
       const SKILL_URL = "https://raw.githubusercontent.com/build40for40/day35/main/skills/morning-plays/SKILL.md";
       const SAY = "Set up my day35 space";
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -312,13 +312,16 @@
 
       const CHECKS = [
         { label: "Your answers", done: (s) => s.answers >= onboarding.questions.length, state: (s) => `${s.answers} of ${onboarding.questions.length}` },
-        { label: "Your key", done: (s) => s.api_keys > 0, state: (s) => (s.api_keys > 0 ? plural(s.api_keys, "live key") : "Not made yet") },
+        { label: "Claude plugged in", done: (s) => connected() || s.api_keys > 0,
+          state: (s) => [connected() && "Connector added", s.api_keys > 0 && plural(s.api_keys, "live key")].filter(Boolean).join(", ") || "Not yet" },
         { label: "Your shows, topics and people types", done: (s) => s.shows > 0 && s.topics > 0 && s.relationships > 1,
           state: (s) => `${plural(s.shows, "show")}, ${plural(s.topics, "topic")}, ${plural(Math.max(s.relationships - 1, 0), "relationship")}` },
         { label: "Your content", done: (s) => s.assets > 0, state: (s) => plural(s.assets, "episode or post", "episodes and posts") },
         { label: "Your amplifiers", done: (s) => s.audience_members > 0, state: (s) => plural(s.audience_members, "person", "people") },
       ];
       const allDone = (s) => CHECKS.every((c) => c.done(s));
+      const connectedKey = () => `day35-connected-${me.tenant.id}`;
+      const connected = () => localStorage.getItem(connectedKey()) === "yes";
 
       function renderChecks(list) {
         const s = me.setup;
@@ -348,18 +351,23 @@
         }, 5000);
       }
 
-      function keyCard() {
+      function connectCard() {
         const out = el("div");
-        const make = el("button", { type: "button", class: "primary" }, me.setup.api_keys > 0 ? "Make another key" : "Make my key");
+        const done = el("button", { type: "button", class: "primary" }, "Done, it's connected");
+        done.addEventListener("click", () => {
+          localStorage.setItem(connectedKey(), "yes");
+          renderChecks(document.getElementById("checks"));
+          toast("Claude's in. Nice.");
+        });
+        const make = el("button", { type: "button", class: "quiet" }, "Need an API key for a script instead?");
         make.addEventListener("click", async () => {
           make.disabled = true;
           try {
-            const { key } = await send("POST", "/keys", { name: "Claude" });
-            const command = `claude mcp add --transport http day35 ${MCP_URL} --header "Authorization: Bearer ${key}"`;
+            const { key } = await send("POST", "/keys", { name: "Script" });
             out.replaceChildren(el("div", { class: "key" },
-              el("p", { class: "warn" }, "This is the only time you'll see the key. It's baked into the command, so copy that now."),
-              el("pre", {}, command),
-              el("div", { class: "controls" }, el("button", { type: "button", class: "primary", onclick: () => copy(command) }, "Copy command"))));
+              el("p", { class: "warn" }, "This is the only time you'll see it. Send it as Authorization: Bearer, one key per script."),
+              el("pre", {}, key),
+              el("div", { class: "controls" }, el("button", { type: "button", onclick: () => copy(key) }, "Copy key"))));
             me = await api("/me");
             renderChecks(document.getElementById("checks"));
           } catch (error) {
@@ -369,8 +377,15 @@
           }
         });
         return el("section", { class: "card" },
-          el("h3", {}, "1. Give Claude a key"),
-          el("p", { class: "hint" }, "Claude needs one to read and fill your space. Paste the command it gives you into a terminal, and Claude Code is connected."),
+          el("h3", {}, "1. Plug Claude in"),
+          el("p", { class: "hint" }, "Add this URL as a connector and sign in with the same account you're using here."),
+          el("pre", {}, MCP_URL),
+          el("div", { class: "controls" }, el("button", { type: "button", onclick: () => copy(MCP_URL) }, "Copy URL")),
+          el("ol", { class: "howto" },
+            el("li", {}, "In Claude, open Settings, then Connectors, then ", el("strong", {}, "Add custom connector"), ". Paste the URL and hit Connect."),
+            el("li", {}, "Sign in when it asks. Check it says you, then Continue."),
+            el("li", {}, "In Claude Code it's ", el("code", {}, `claude mcp add --transport http day35 ${MCP_URL}`), ", then ", el("code", {}, "/mcp"), " to sign in.")),
+          el("div", { class: "controls" }, done),
           el("div", { class: "controls" }, make),
           out);
       }
@@ -381,13 +396,13 @@
         show(
           el("section", { class: "card allset", id: "allset", hidden: true },
             el("h3", {}, "You're all set 🎉"),
-            el("p", { class: "hint" }, "The brain is fed and Claude has the keys. Your plays land here from tomorrow morning."),
+            el("p", { class: "hint" }, "The brain is fed and Claude is plugged in. Your plays land here from tomorrow morning."),
             el("a", { class: "button primary", href: "/day35/plays/" }, "Go to my plays →")),
           el("section", { class: "card" },
             el("h3", {}, "Where you're at"),
             el("p", { class: "hint" }, "This ticks itself off as Claude fills your space in. Leave it open and watch."),
             list),
-          keyCard(),
+          connectCard(),
           el("section", { class: "card" },
             el("h3", {}, "2. Tell Claude to get on with it"),
             el("p", { class: "hint" }, unanswered

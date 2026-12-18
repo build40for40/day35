@@ -139,14 +139,14 @@ export function call(key: string | null, method: string, path: string, body?: un
 let rpcId = 0;
 
 /** One JSON-RPC message to the MCP endpoint, the 2025-06-18 way most clients still speak. Answers are SSE or JSON. */
-export function mcpRequest(key: string | null, method: string, params?: unknown): Request {
+export function mcpRequest(key: string | null, method: string, params?: unknown, url = `${BASE}/mcp`): Request {
   const headers = new Headers({
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
     "MCP-Protocol-Version": "2025-06-18",
   });
   if (key) headers.set("Authorization", `Bearer ${key}`);
-  return new Request(`${BASE}/mcp`, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method, params }) });
+  return new Request(url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method, params }) });
 }
 
 export async function rpcResult<T>(response: Response): Promise<T> {

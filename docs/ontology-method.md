@@ -167,33 +167,34 @@ Two podcasts (a French one and an English one) from a deep tech VC fund.
 
 A daily live build with guests, plus short videos, letters and notes. The content is unusual: a 5 hour stream is mostly setup chatter and debugging, and the "subject" of each day changes completely.
 
-[`seeds/40for40/`](../seeds/40for40) is a **starter**, drafted from how the content is structured, not yet from tagged assets. Treat it as step 4 done on paper and steps 5 and 6 still to run. It splits the topics into the facets the content actually has:
+[`seeds/40for40/`](../seeds/40for40) went through two rounds, and the second is the reference for how the method self-corrects.
 
-Treat the grouping below as the version that was tagged. The findings above say to split it into process topics and a separate domain.
+**Round 1, a starter drafted on paper** (21 topics, 10 days tagged, 65 hours, 476 moments). It did not survive contact with real content, which is what the round is for:
 
-- **How it is built:** `vibe_coding_craft`, `ai_tools_models`, `product_definition`, `design_brand`, `form_factors`, `ai_agents`, `shipping_infra`.
-- **How it went:** `build_failures`, `demo_results`.
-- **The people:** `problem_story`, `guest_story`, `first_time_builders`.
-- **What is built for** (the day's domain): `home_family_food`, `health_wellbeing`, `business_admin`, `creative_media`, `community_events`, `learning_education`.
-- **The series itself:** `unlocks_sponsors`, `behind_the_series`, `stream_production`.
+- **It mixed two facets.** The list held both *what happens in the stream* (defining the product, design, shipping, failures) and *what the day is for* (health, home, work, creators). Agents tagged the process every time, so `product_definition` was on 38% of moments and all 10 days, and the domain topics were almost never used.
+- **A repeating format breaks the reach test.** Every day has the same skeleton (define, design, ship, fail), so every process topic is on most assets and 12 of 21 topics were flagged too broad. For a series like this, judge reach by share of moments only.
+- **Silence is not a topic.** 21% of the time (lunch breaks, dead air, Whisper looping on "thank you") has no usable speech. Only 8% of moments were untagged, because agents folded long gaps into a few segments, so count untagged time as well as moments.
+- **Gaps:** four recurred across days, by our grouping: data sources and APIs (days 4, 9, 18), content and video production (2, 4), startup strategy and pitching (16, 29) and enterprise AI adoption (6, 28). The other 17 suggestions came from one day each and waited.
 
-The domain topics are the weakest part. They are guesses at what 40 apps will cover, so expect the first tagging run to change them. The list also has no sub-topics yet, on purpose.
+**Round 2, the rework** (33 topics, 3 days re-tagged). Changes, each from round 1's evidence:
 
-**First tagging round (10 days, 65 hours, 476 moments).** The starter did not survive contact with real content, which is what the round is for:
+- **Two facets inside the contract.** The contract has one topic list, so the seed uses a convention: topics whose id starts with `for_` say what the day is for and go on the whole asset only (9 of them, from the 35 public day titles). The other 24 go on segments only. The brief generator takes `--asset-prefix for_` and writes the two lists as two tables. A real second facet in the contract is still the cleaner answer, see [Known limits](#known-limits).
+- **Sub-topics from what the moments say.** `product_definition` got `idea_selection`, `users_and_use_case`, `scoping_the_mvp` and `architecture_and_roles`, from reading a sample of its 179 moment summaries. `design_brand` got `naming_and_positioning` and, after round 2 showed it was still the biggest topic, `visual_and_ui`.
+- **The recurring gaps became topics:** `data_and_apis`, `series_content` and `startup_strategy`.
 
-- **It mixed two facets.** The list held both *what happens in the stream* (defining the product, design, shipping, failures) and *what the day is for* (health, home, work, creators). Agents tagged the process every time, so `product_definition` was on 38% of moments and all 10 days, and the domain topics were almost never used (`health_wellbeing`, `business_admin` and `community_events` got zero). The fix is the method's own step 3: keep them as **two facets**, a per-asset `domain` (what the day's problem is for) next to the per-moment process topics. Today the contract has one topic list, so a second facet is a contract change (see [Known limits](#known-limits)).
-- **A repeating format breaks the reach test.** Every day has the same skeleton (define, design, ship, fail), so every process topic is on most assets and 12 of 21 topics were flagged too broad. For a series like this, judge reach by share of moments only, and expect sub-topics (for example inside `product_definition`) rather than merges.
-- **Silence is not a topic.** 21% of the time (lunch breaks, dead air, Whisper looping on "thank you") has no usable speech. Only 8% of moments are untagged, because the agents folded long gaps into a few segments, so count untagged time as well as untagged moments.
-- **Gaps:** only a few recurred across days, and by our grouping: data sources and APIs (days 4, 9, 18), content and video production (2, 4), startup strategy and pitching (16, 29) and enterprise AI adoption (6, 28). The other 17 suggestions came from one day each and wait.
-- **Tag confidence is low everywhere** (most tags are hesitant), so all 10 records need human review. Names are garbled in nearly every transcript.
+**What round 2 showed** (days 4, 16 and 28):
 
-The next step is not another tagging round. It is to split the seed into two facets, rewrite `product_definition` with sub-topics, and re-run.
+- **Asset topics now answer "what is this day for":** work and business (a cold-outreach tool), home, family and food with health (a seasonal recipe book), and learning with games (a multiplayer AI-learning game). Round 1 gave all three `product_definition`.
+- **`product_definition` fell from 23% of those moments to 2%** as its sub-topics took over, with `scoping_the_mvp` (9%), `idea_selection` (7%) and `architecture_and_roles` (7%) now the main process topics.
+- **`design_brand` was still 18% of moments**, the one topic over the 15% limit, so it got its second sub-topic. The other 12 flagged topics are each under 15% of moments. They are caught by the asset-share half of the reach test, which every day trips by design, plus the hesitation test, which stays unreliable until a person has calibrated the agents' confidence.
+- **Untagged time did not change** (30% on these three days). It is real silence, so it is a property of the content and not something a list can fix.
+- **Not yet shown:** that `visual_and_ui` brings `design_brand` under the limit, that the sub-topics hold up on the other seven days, and that anyone on the team agrees with the domain labels. The next step is to re-tag all ten days and have a host hand-check two of them.
 
 ## Known limits
 
 These are the places where the spine is still shaped by the first tenant. None is a reason to wait, but each is a reason to expect a contract change when a real tenant hits it.
 
-1. **There is one topic facet.** A tenant whose content has both a process and a subject (a daily build with a different problem each day) needs two, such as a per-asset `domain` beside the topics. A tenant-defined second facet is a likely contract 0.5, found by the 40 for 40 round.
+1. **There is one topic facet.** A tenant whose content has both a process and a subject (a daily build with a different problem each day) needs two. 40 for 40 works around it with a naming convention (`for_` topics on the asset, the rest on segments), which the brief generator understands but the checker does not enforce. A real per-asset `domain` field is a likely contract 0.5, and it would change what the store's import expects, so it needs Ben's agreement first.
 2. **Audience segments are fixed** (`lp`, `founder`, `talent`, `partner`, `journalist_pr`, `phd`, `industry_head`, `enthusiast`), and each carries its own fields. A tenant with different audiences has to map them onto these and narrow with sub-segments. A tenant-defined segment list is another likely contract 0.5 change.
 3. **`label_fr` is required** on every topic. A tenant with no French fills in a draft translation. It should become a per-tenant list of languages.
 4. **Platforms are a fixed list.** Anything else is `other`, narrowed with a sub-platform (Twitch and GitHub are sub-platforms of `other` for 40 for 40).
