@@ -34,13 +34,28 @@ Every asset in the store is already published. Each row is one published item on
 
 ## Audience
 
-The content is meant to reach three kinds of people: **Partners**, **LPs** and **Founders**. Partners are either **OVNI partners** (the team, who also host the shows and can amplify) or **other partners** (external VCs and co-investors). We store the same basics for each, plus a few fields per segment. Topics and language are shared with the assets, so "which assets suit this person" is a match on those.
+The content is meant to reach ten kinds of audience. Each person has a **segment** and a **status** (current or potential), so "current LPs" and "potential LPs" are the same segment with a different status.
 
-Based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). The profiles themselves, with names and contact details, are not stored in this public repo.
+| Segment | Statuses |
+| --- | --- |
+| **LP** | current, potential |
+| **Founder** | current, potential |
+| **Talent** (talent pool) | current, potential |
+| **Partner** | OVNI partner or other partner (see below) |
+| **Journalist or PR** | |
+| **PhD** | |
+| **Industry head** | |
+| **Tech and frontier enthusiast** (people from industry interested in tech and the new frontier) | |
+
+Partners are either **OVNI partners** (the team, who also host the shows and can amplify) or **other partners** (external VCs and co-investors).
+
+We store the same basics for each, plus a few fields per segment. Topics and language are shared with the assets, so "which assets suit this person" is a match on those.
+
+The first fields below are based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). We have no samples yet for the other segments. The profiles themselves, with names and contact details, are not stored in this public repo.
 
 **For anyone in the audience**
 
-- Segment (Partner, LP or Founder)
+- Segment and status (current or potential)
 - Role and organisation
 - City and country
 - Languages (the samples mix French, English, German, Spanish and Italian, so language matching matters)
@@ -78,6 +93,42 @@ Based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). The profiles 
 - Prior exits
 - Is it an OVNI portfolio company
 - Plans to expand to the US
+
+**Journalists and PR**
+
+- Outlet or agency
+- Beat (the topics they cover)
+- Reach of the outlet
+- Past coverage of OVNI or its shows
+- Embargo and press-release preferences
+
+**Talent (current and potential)**
+
+- Role or skill area
+- Seniority
+- Where they work now, or whether they work at OVNI or a portfolio company
+- Open to roles (yes, no or unknown)
+- Source (for example a guest, a founder's team or an event)
+
+**PhDs**
+
+- Field and research topic
+- University or lab
+- Year of study
+- Interest in startups or in spinning out
+
+**Industry heads**
+
+- Company and sector
+- Seniority
+- Whether they could be a customer, partner or guest for a portfolio company
+
+**Tech and frontier enthusiasts**
+
+- Industry they work in
+- Topics they follow
+- Where they found us (which asset or platform)
+- How engaged they are (subscriber, listener, event attendee)
 
 ## Analytics
 
