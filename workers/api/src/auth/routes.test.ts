@@ -13,7 +13,7 @@ const call = (workos: FakeWorkos | null, route: string, init: RequestInit = {}) 
 
 function signInCode(workos: FakeWorkos, organizationId?: string) {
   const user = fakeUser();
-  workos.codes.set("code_1", { user, organizationId, refreshToken: "refresh_1", sealedSession: `sealed_signed_in_${organizationId}` });
+  workos.codes.set("code_1", { user, organizationId, refreshToken: "refresh_1", sealedSession: `sealed_signed_in_${organizationId}`, sessionId: "session_test" });
   return user;
 }
 

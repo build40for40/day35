@@ -22,7 +22,7 @@ const stateCookie = (state: string, maxAge = 600) => `${STATE_COOKIE}=${state}; 
 export const spaceName = (user: AuthUser) => `${user.firstName?.trim() || user.email.split("@")[0]}'s space`;
 
 /** A user's tenant is the first of their organizations this API knows. A new user gets an organization of their own. */
-async function tenantFor(env: AuthEnv, workos: Workos, user: AuthUser, signedInOrg?: string): Promise<TenantRow> {
+export async function tenantFor(env: AuthEnv, workos: Workos, user: AuthUser, signedInOrg?: string): Promise<TenantRow> {
   const signedInTenant = signedInOrg ? await getTenant(env.DB, signedInOrg) : null;
   if (signedInTenant) return signedInTenant;
   for (const id of await workos.organizationIdsFor(user.id)) {

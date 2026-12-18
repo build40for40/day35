@@ -3,10 +3,18 @@
   "name": "day35-api",
   "account_id": "9b4d3e616e55585a0ae844f424717b43",
   "compatibility_date": "2026-11-04",
+  // OAuth client ID metadata documents are fetched only from public addresses.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "main": "src/index.ts",
+  "vars": {
+    // The URL MCP clients connect to with OAuth. Every token is bound to it, and its host serves sign-in and discovery.
+    "MCP_RESOURCE": "https://day35.build40for40.com/mcp"
+  },
   "routes": [
     { "pattern": "build40for40.com/day35/api", "zone_name": "build40for40.com" },
-    { "pattern": "build40for40.com/day35/api/*", "zone_name": "build40for40.com" }
+    { "pattern": "build40for40.com/day35/api/*", "zone_name": "build40for40.com" },
+    // The MCP server's own host, matching MCP_RESOURCE. Deploying creates the custom domain and its DNS record.
+    { "pattern": "day35.build40for40.com", "custom_domain": true }
   ],
   "workers_dev": false,
   "preview_urls": false,
@@ -19,6 +27,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // OAuth clients, grants and tokens for MCP sign-in. The namespace is called day35-oauth.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "5e4f29463dd440058d2ff77cae7876d8" }],
   "vectorize": [{ "binding": "VECTORS", "index_name": "day35" }],
   "queues": {
     "producers": [{ "binding": "INGEST", "queue": "day35-ingest" }],

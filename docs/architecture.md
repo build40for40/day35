@@ -48,6 +48,8 @@
 - **Tenant = WorkOS organization.** Signing up creates an organization and makes the user its admin, so inviting a producer or contractor later costs nothing. `tenant_id` is the organization id from the session.
 - **Sessions** live in a sealed cookie set by the API Worker.
 - **Machine credentials** for bridges and agents: tenant-scoped API keys, stored hashed in D1 (or WorkOS's own API keys if they fit). A key resolves to a tenant the same way a session does.
+- **MCP sign-in** is OAuth on the MCP host, `day35.build40for40.com`. The Worker is the OAuth authorization server for MCP clients (`@cloudflare/workers-oauth-provider`, grants and tokens in the `OAUTH_KV` namespace) and sends people to AuthKit to sign in. After AuthKit, a "signed in as" page lets them continue or sign out and switch account. Continue runs the same `tenantFor` as the website's callback, so a first sign-in creates the organization here too, and the grant's props carry `{ tenantId, userId }`. The AuthKit client needs `https://day35.build40for40.com/callback` as a redirect URI and `https://day35.build40for40.com/switch-account` as a logout URI.
+- **Why a subdomain:** the OAuth issuer is the host's origin, so its metadata and the protected resource document sit at the root of the host (`/.well-known/...`), and claude.ai has asked for the root documents first. On `build40for40.com` the root belongs to the site, and claiming it for one app would break the next. Cloudflare routes could send `build40for40.com/.well-known/oauth-protected-resource/day35/*` to this Worker, but not the root documents without taking them for the whole domain. Every past MCP day made the same call (see the kit's `mcp-server` skill).
 
 ## Getting content in
 
@@ -251,6 +253,18 @@ Everything is under `/day35/api`, and every request resolves to one tenant from 
 | `GET /me` | The user (null for an API key), their tenant, and `setup`: counts of the tenant's shows, active topics, relationships, assets, audience members and live API keys, which the setup page ticks its steps off from |
 | `POST /keys`, `DELETE /keys/:id` | Tenant-scoped API keys for bridges and agents |
 
+On the MCP host, `https://day35.build40for40.com`, the OAuth library and the sign-in pages:
+
+| Route | Does |
+| --- | --- |
+| `POST /mcp` | The MCP server, for an OAuth token or an API key. `401` with `WWW-Authenticate` pointing at the resource metadata otherwise. `/` answers the same for anything but a browser, which goes to `/day35/` |
+| `GET /.well-known/oauth-protected-resource/mcp` | Protected resource metadata (RFC 9728), also served at `/.well-known/oauth-protected-resource` |
+| `GET /.well-known/oauth-authorization-server` | Authorization server metadata (RFC 8414) |
+| `POST /register`, `POST /token` | Dynamic client registration, code and refresh token exchange |
+| `GET, POST /authorize` | Consent page, then AuthKit |
+| `GET /callback`, `POST /account` | Back from AuthKit, the "signed in as" page, and its continue or switch |
+| `GET /switch-account` | Where WorkOS logout returns, straight back to AuthKit in the same authorization |
+
 ### 2. Bridge in
 
 | Route | Does |
@@ -294,7 +308,7 @@ Built in `workers/api/src/store/`. Every route answers 401 without an API key or
 
 ### 6. Agent tools
 
-Served over MCP at `POST /mcp` (Streamable HTTP) from the API Worker, in `workers/api/src/mcp/`. It's stateless: each request builds a fresh server for the tenant of the API key, with `createMcpHandler` from `@modelcontextprotocol/server`, so there's no session and no Durable Object. The tools call the store and search code in process, never over HTTP, and search tools answer with a tool error while `VOYAGE_API_KEY` is missing.
+Served over MCP at `https://day35.build40for40.com/mcp` (Streamable HTTP) from the API Worker, in `workers/api/src/mcp/`, and still at `POST /day35/api/mcp` for API keys. It's stateless: each request builds a fresh server for the tenant of the OAuth grant or the API key (`resolveExternalToken` turns a `d35_` key into the same props a grant has), with `createMcpHandler` from `@modelcontextprotocol/server`, so there's no session and no Durable Object. The tools call the store and search code in process, never over HTTP, and search tools answer with a tool error while `VOYAGE_API_KEY` is missing.
 
 There's no `describe_schema` tool. The schema is fixed and versioned in `packages/ontology`, which already exports JSON Schema, so each tool's input and output schemas are generated from it and the agent learns every field and enum from the tool definitions themselves. The one part that varies per tenant, the topic list (and shows, once there's a second tenant), is written into the tools' enums when we build the tool list for that tenant. A `list_topics` lookup only earns its place if the list grows past what fits in a tool definition.
 
@@ -309,7 +323,7 @@ There's no `describe_schema` tool. The schema is fixed and versioned in `package
 | `update_tags` | `PATCH /assets/:id` | Writes tags with provenance and confidence, flagged for review below the threshold |
 | `log_contact` | `PATCH /audience/:id` | Records that someone was contacted |
 
-The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process with the caller's own `Authorization` header, falling back to `PLAYS_TOKEN` for saving, so they keep working once the plays routes read the tenant from the key. Until then every caller shares one set of plays. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process on a request marked with the tenant the MCP request already resolved to (`onBehalfOf` in `auth/session.ts`), since an OAuth token means nothing to the plays routes. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
 
 The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions and the server's instructions.
 
@@ -360,7 +374,7 @@ Ben loads a fake JSONL fixture into the deployed API and checks import, works, s
 
 ## Bindings and secrets
 
-What `workers/api/wrangler.jsonc` will need: `DB` (D1 `day35`), `VECTORS` (Vectorize `day35`) and `INGEST` (the `day35-ingest` queue, produced and consumed by the API Worker). `FILES` (R2 `day35-assets`) only when file hosting arrives.
+What `workers/api/wrangler.jsonc` will need: `DB` (D1 `day35`), `VECTORS` (Vectorize `day35`), `INGEST` (the `day35-ingest` queue, produced and consumed by the API Worker), `OAUTH_KV` (KV `day35-oauth`, for MCP sign-in) and the `MCP_RESOURCE` var. `FILES` (R2 `day35-assets`) only when file hosting arrives.
 
 Worker secrets: `VOYAGE_API_KEY`, `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY` and `WORKOS_API_KEY` (org secrets, so never add them to the repo), `WORKOS_CLIENT_ID` and `WORKOS_COOKIE_PASSWORD`. As everywhere in 40 for 40, a deploy passes a secret only when it's set, and a route that needs a missing one answers 503.
 
