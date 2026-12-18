@@ -34,7 +34,7 @@ Every asset in the store is already published. Each row is one published item on
 
 ## Audience
 
-The content is meant to reach three kinds of people: **Partners** (VC investors and co-investors), **LPs** and **Founders**. We store the same basics for each, plus a few fields per segment. Topics and language are shared with the assets, so "which assets suit this person" is a match on those.
+The content is meant to reach three kinds of people: **Partners**, **LPs** and **Founders**. Partners are either **OVNI partners** (the team, who also host the shows and can amplify) or **other partners** (external VCs and co-investors). We store the same basics for each, plus a few fields per segment. Topics and language are shared with the assets, so "which assets suit this person" is a match on those.
 
 Based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). The profiles themselves, with names and contact details, are not stored in this public repo.
 
@@ -53,6 +53,7 @@ Based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). The profiles 
 
 **Partners**
 
+- Partner type (OVNI partner or other partner)
 - Stage focus (pre-seed, seed)
 - Typical ticket size
 - Geography focus (for example Europe, or Europe to US)
@@ -97,6 +98,6 @@ The history of these numbers is kept separately, one reading per date.
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
 2. One fixed topic list with French aliases, or two lists?
-3. Is there a CRM to hold audience preferences, or do we start our own? The partner profiles are OVNI's own team, so is "Partner" meant to be other VCs like them, or the team as amplifiers?
+3. Is there a CRM to hold audience preferences, or do we start our own?
 4. Which platforms can we pull analytics from first, and how often?
 5. The plan mentions two more shows that aren't on the public page. Where are they?
