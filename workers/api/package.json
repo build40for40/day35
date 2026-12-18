@@ -1,0 +1,21 @@
+{
+  "name": "api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The day35 API Worker.",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm wrangler dev --port 8788",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "types": "pnpm wrangler types --env-interface Env",
+    "deploy": "pnpm wrangler deploy",
+    "wrangler": "env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_EMAIL wrangler --profile 40for40"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.12.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  }
+}
