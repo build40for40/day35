@@ -36,7 +36,11 @@ Two of the fixed lists are shaped by the first tenant and are the honest limits 
 
 ### 0. Onboard: get the inputs
 
-Nothing starts without these. See [What we need from a tenant](#what-we-need-from-a-tenant) for the full list. **A person decides** that the inputs are enough.
+Nothing starts without these. See [What we need from a tenant](#what-we-need-from-a-tenant) for the full list.
+
+**Pre-fill before you ask.** Most answers are already public. Fill the [intake template](onboarding-intake.md) from the tenant's website, newsletter, channels and feeds first, mark every answer `public`, `inferred` or `ask`, and then ask the tenant only to correct it and to supply the `ask` rows. [`seeds/40for40/onboarding.md`](../seeds/40for40/onboarding.md) was made this way from the 40 for 40 site and Substack, and its day titles already suggested changes to the starter topic list. Public pages only, nothing behind a login, and never a guess marked as a fact.
+
+**A person decides** that the inputs are enough.
 
 ### 1. Name the jobs
 
@@ -165,6 +169,8 @@ A daily live build with guests, plus short videos, letters and notes. The conten
 
 [`seeds/40for40/`](../seeds/40for40) is a **starter**, drafted from how the content is structured, not yet from tagged assets. Treat it as step 4 done on paper and steps 5 and 6 still to run. It splits the topics into the facets the content actually has:
 
+Treat the grouping below as the version that was tagged. The findings above say to split it into process topics and a separate domain.
+
 - **How it is built:** `vibe_coding_craft`, `ai_tools_models`, `product_definition`, `design_brand`, `form_factors`, `ai_agents`, `shipping_infra`.
 - **How it went:** `build_failures`, `demo_results`.
 - **The people:** `problem_story`, `guest_story`, `first_time_builders`.
@@ -173,18 +179,27 @@ A daily live build with guests, plus short videos, letters and notes. The conten
 
 The domain topics are the weakest part. They are guesses at what 40 apps will cover, so expect the first tagging run to change them. The list also has no sub-topics yet, on purpose.
 
-To run it: take the transcripts of ten days across the 35 (the Twitch transcripts are Whisper output with `[h:mm:ss]` lines and no speaker labels), generate the brief, tag, and run the checker. Expect `stream_production` and `behind_the_series` to be very broad on the live streams. That is the signal to split them or to cut the setup stretches out as untagged.
+**First tagging round (10 days, 65 hours, 476 moments).** The starter did not survive contact with real content, which is what the round is for:
+
+- **It mixed two facets.** The list held both *what happens in the stream* (defining the product, design, shipping, failures) and *what the day is for* (health, home, work, creators). Agents tagged the process every time, so `product_definition` was on 38% of moments and all 10 days, and the domain topics were almost never used (`health_wellbeing`, `business_admin` and `community_events` got zero). The fix is the method's own step 3: keep them as **two facets**, a per-asset `domain` (what the day's problem is for) next to the per-moment process topics. Today the contract has one topic list, so a second facet is a contract change (see [Known limits](#known-limits)).
+- **A repeating format breaks the reach test.** Every day has the same skeleton (define, design, ship, fail), so every process topic is on most assets and 12 of 21 topics were flagged too broad. For a series like this, judge reach by share of moments only, and expect sub-topics (for example inside `product_definition`) rather than merges.
+- **Silence is not a topic.** 21% of the time (lunch breaks, dead air, Whisper looping on "thank you") has no usable speech. Only 8% of moments are untagged, because the agents folded long gaps into a few segments, so count untagged time as well as untagged moments.
+- **Gaps:** only a few recurred across days, and by our grouping: data sources and APIs (days 4, 9, 18), content and video production (2, 4), startup strategy and pitching (16, 29) and enterprise AI adoption (6, 28). The other 17 suggestions came from one day each and wait.
+- **Tag confidence is low everywhere** (most tags are hesitant), so all 10 records need human review. Names are garbled in nearly every transcript.
+
+The next step is not another tagging round. It is to split the seed into two facets, rewrite `product_definition` with sub-topics, and re-run.
 
 ## Known limits
 
 These are the places where the spine is still shaped by the first tenant. None is a reason to wait, but each is a reason to expect a contract change when a real tenant hits it.
 
-1. **Audience segments are fixed** (`lp`, `founder`, `talent`, `partner`, `journalist_pr`, `phd`, `industry_head`, `enthusiast`), and each carries its own fields. A tenant with different audiences has to map them onto these and narrow with sub-segments. A tenant-defined segment list is the likely contract 0.5.
-2. **`label_fr` is required** on every topic. A tenant with no French fills in a draft translation. It should become a per-tenant list of languages.
-3. **Platforms are a fixed list.** Anything else is `other`, narrowed with a sub-platform (Twitch and GitHub are sub-platforms of `other` for 40 for 40).
-4. **Moments need `[hh:mm:ss]` lines.** Transcripts that stamp blocks, like `(3:51 - 11:57)`, need converting first, and a block with no inner timestamps gives only estimated moment times.
-5. **Agent confidence is uncalibrated** until a person has tagged a sample to compare against.
-6. **Topic suggestions need a second source.** One asset suggesting a topic is not a reason to add it.
+1. **There is one topic facet.** A tenant whose content has both a process and a subject (a daily build with a different problem each day) needs two, such as a per-asset `domain` beside the topics. A tenant-defined second facet is a likely contract 0.5, found by the 40 for 40 round.
+2. **Audience segments are fixed** (`lp`, `founder`, `talent`, `partner`, `journalist_pr`, `phd`, `industry_head`, `enthusiast`), and each carries its own fields. A tenant with different audiences has to map them onto these and narrow with sub-segments. A tenant-defined segment list is another likely contract 0.5 change.
+3. **`label_fr` is required** on every topic. A tenant with no French fills in a draft translation. It should become a per-tenant list of languages.
+4. **Platforms are a fixed list.** Anything else is `other`, narrowed with a sub-platform (Twitch and GitHub are sub-platforms of `other` for 40 for 40).
+5. **Moments need `[hh:mm:ss]` lines.** Transcripts that stamp blocks, like `(3:51 - 11:57)`, need converting first, and a block with no inner timestamps gives only estimated moment times.
+6. **Agent confidence is uncalibrated** until a person has tagged a sample to compare against.
+7. **Topic suggestions need a second source.** One asset suggesting a topic is not a reason to add it.
 
 ## Open questions
 
