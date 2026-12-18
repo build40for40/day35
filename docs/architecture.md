@@ -246,9 +246,9 @@ Everything is under `/day35/api`, and every request resolves to one tenant from 
 | Route | Does |
 | --- | --- |
 | `GET /auth/login` | Redirects to AuthKit |
-| `GET /auth/callback` | Exchanges the code, creates the organization on first sign-up, sets the session cookie |
+| `GET /auth/callback` | Exchanges the code, creates the organization on first sign-up, sets the session cookie and lands on the setup page, `/day35/start/` |
 | `POST /auth/logout` | Clears the session |
-| `GET /me` | The user, their tenant and role |
+| `GET /me` | The user (null for an API key), their tenant, and `setup`: counts of the tenant's shows, active topics, relationships, assets, audience members and live API keys, which the setup page ticks its steps off from |
 | `POST /keys`, `DELETE /keys/:id` | Tenant-scoped API keys for bridges and agents |
 
 ### 2. Bridge in

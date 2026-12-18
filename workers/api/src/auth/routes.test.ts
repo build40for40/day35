@@ -51,7 +51,7 @@ describe("sign-in", () => {
     expect(await getTenant(env.DB, org!.id)).toMatchObject({ id: org!.id, name: "Robin's space" });
 
     expect(response.status).toBe(302);
-    expect(response.headers.get("Location")).toBe("https://build40for40.com/day35/plays/");
+    expect(response.headers.get("Location")).toBe("https://build40for40.com/day35/start/");
     const cookies = response.headers.getSetCookie();
     expect(cookies).toContain(`day35_session=sealed_for_${org!.id}; Path=/day35; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
     expect(cookies.some((c) => c.startsWith("day35_auth_state=;") && c.includes("Max-Age=0"))).toBe(true);
@@ -81,7 +81,7 @@ describe("sign-in", () => {
   it("signs out through WorkOS and clears the cookie", async () => {
     const response = await call(new FakeWorkos(), "/auth/logout", { method: "POST", headers: { Cookie: "day35_session=sealed_ok" } });
     expect(response.status).toBe(303);
-    expect(response.headers.get("Location")).toContain("https://auth.example.com/logout");
+    expect(response.headers.get("Location")).toBe(`https://auth.example.com/logout?return_to=${encodeURIComponent("https://build40for40.com/day35/plays/")}`);
     expect(response.headers.get("Set-Cookie")).toContain("day35_session=; Path=/day35; Max-Age=0");
   });
 });
@@ -97,6 +97,7 @@ describe("/me", () => {
     expect(await response.json()).toEqual({
       user: { id: user.id, email: "host@example.com", first_name: "Robin", last_name: "Tester" },
       tenant: { id: tenantId, name: "Fake Fund" },
+      setup: { shows: 2, topics: 2, relationships: 3, assets: 0, audience_members: 0, api_keys: 0 },
     });
   });
 
@@ -105,7 +106,7 @@ describe("/me", () => {
     const { key } = await createKey(db, "Agent");
 
     const response = await call(new FakeWorkos(), "/me", { headers: { Authorization: `Bearer ${key}` } });
-    expect(await response.json()).toEqual({ user: null, tenant: { id: tenantId, name: "Fake Fund" } });
+    expect(await response.json()).toMatchObject({ user: null, tenant: { id: tenantId, name: "Fake Fund" }, setup: { api_keys: 1 } });
   });
 });
 
