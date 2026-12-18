@@ -46,13 +46,13 @@ describe("validateJsonl", () => {
   });
 
   it("checks topics against the tenant's list when given one", () => {
-    const report = validateJsonl(jsonl(asset({ topics: ["not_approved"] })), { topicIds: new Set(["example_topic"]) });
+    const report = validateJsonl(jsonl(asset({ topics: [{ topic: "not_approved", confidence: 0.9 }] })), { topicIds: new Set(["example_topic"]) });
     expect(report.ok).toBe(false);
     expect(validateJsonl(jsonl(asset()), { topicIds: new Set(["example_topic"]) }).ok).toBe(true);
   });
 
   it("lists assets that need a human review", () => {
-    const report = validateJsonl(jsonl(asset({ tag_confidence: 0.4, needs_review: true })));
+    const report = validateJsonl(jsonl(asset({ topics: [{ topic: "example_topic", confidence: 0.4 }], tag_confidence: 0.4, needs_review: true })));
     expect(report.ok).toBe(true);
     expect(report.needsReview).toEqual(["yt:fake-episode-1"]);
   });

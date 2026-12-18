@@ -1,6 +1,6 @@
 # Content store ontology: the extraction contract
 
-> **First draft, contract version 0.3.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
+> **First draft, contract version 0.4.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
 
 This file is the contract between the content store and whoever (or whatever) extracts data from the CMS into it. An extractor that follows it produces records the store accepts. Where this file says **MUST**, a record that breaks the rule is rejected. **SHOULD** means do it unless you have a reason, and say why.
 
@@ -55,15 +55,19 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 
 | Key | Type | Required | Rule |
 | --- | --- | --- | --- |
-| `topics` | string[] | yes | 1 to 3 ids from the tenant's topic list (see [Topics](#topics)). The topics that are the main thread of the whole asset, not every topic mentioned. |
+| `topics` | object[] | yes | 1 to 3 of `{ "topic": id, "confidence": 0 to 1 }`, ids from the tenant's topic list (see [Topics](#topics)). The topics that are the main thread of the whole asset, not every topic mentioned. A topic MUST NOT appear twice. A sub-topic and its parent MAY both appear. |
+| `topic_list_version` | integer | yes | The version of the tenant's topic list the tags were made against, from 1. When the list changes (a split, a new topic) the tenant's version goes up, and the checker lists the assets still on an older one so they can be re-tagged. |
+| `sub_kind` | slug | yes | `null`, or a value from the tenant's [sub-kind list](#sub-lists) whose parent is this asset's `kind`. |
+| `sub_platform` | slug | yes | `null`, or a value from the tenant's sub-platform list whose parent is this asset's `platform`. |
 | `topic_suggestions` | string[] | yes | Topics that fit but aren't in the list, one short phrase each. |
 | `keywords` | string[] | yes | Free-text keywords, lowercase, up to 10. |
 | `timeliness` | enum | yes | `evergreen`, `timely`, `unknown` |
 | `missing_derivatives` | enum[] | yes | Kinds from the `kind` list that would suit this asset but don't exist yet. Only for source assets (`parent_id` is `null`). |
 | `audience_segments` | enum[] | yes | The segments it suits, from the `segment` list in the Audience section. |
 | `tagged_by` | enum | yes | `human` or `agent` |
-| `tag_confidence` | number | yes | 0 to 1. Use `1` for human tags. |
-| `needs_review` | boolean | yes | `true` when `tagged_by` is `agent` and `tag_confidence` is below `0.7`. |
+| `tag_confidence` | number | yes | The lowest confidence among `topics`, so one doubtful tag shows. `0` for an agent that found no topic, `1` for a human tag. Derived, and the checker rejects a value that doesn't match. |
+| `needs_review` | boolean | yes | `true` when `tagged_by` is `agent` and either there are no `topics` or the lowest topic confidence is below `0.7`. |
+| `tag_history` | object[] | yes | Changes a person made to the tags, each `{ "at", "by", "moment_start_ms", "from": ids, "to": ids }` (`moment_start_ms` is `null` for the whole asset). The store writes it, so an extractor MUST write `[]`. It is what tells us how often a person overrides a tag. |
 
 ### Moments
 
@@ -125,6 +129,7 @@ Every person has a `segment` and, for some segments, a `status`.
 | `id` | string | yes | Stable and unique. |
 | `name` | string | no | Full name, so a guest can be matched to a member. `null` if unknown. |
 | `linkedin_url` | url | no | Their public LinkedIn profile. Also a match key. |
+| `sub_segment` | slug | yes | `null`, or a value from the tenant's sub-segment list whose parent is this member's `segment`. |
 | `segment` | enum | yes | `lp`, `founder`, `talent`, `partner`, `journalist_pr`, `phd`, `industry_head`, `enthusiast` |
 | `status` | enum | see above | `current`, `potential` |
 | `role` | string | no | |
@@ -237,11 +242,11 @@ The fields for `journalist_pr`, `talent`, `phd`, `industry_head` and `enthusiast
 
 ## Tenant lists
 
-Three lists belong to each tenant, not to the contract. The contract fixes their shape and every id is a lowercase slug. The values are the tenant's data: they come from a seed when the tenant is set up, and the tenant can change them later.
+Three lists, plus the optional [sub-lists](#sub-lists), belong to each tenant, not to the contract. The contract fixes their shape and every id is a lowercase slug. The values are the tenant's data: they come from a seed when the tenant is set up, and the tenant can change them later.
 
 | List | Record | Used by |
 | --- | --- | --- |
-| Topics | `{ "id", "label_en", "label_fr", "belongs", "not_belongs" }` | `topics` on assets, moments and audience members |
+| Topics | `{ "id", "parent_id", "label_en", "label_fr", "belongs", "not_belongs" }` | `topics` on assets, moments and audience members |
 | Shows | `{ "id", "label", "language" }`, with `language` from the asset `language` list | `show` on assets |
 | Relationships | `{ "id", "label" }` | `relationship_to_tenant` on audience members |
 
@@ -257,6 +262,27 @@ A seed is a folder `seeds/<tenant>/` with one JSON file per list, `topics.json`,
 
 A topic is a record rather than a label. The `belongs` and `not_belongs` lines are what the agent reads to decide, so they matter more than the name. `not_belongs` is `null` when there is nothing to warn about. Some topics are easy to over-apply (a broad theme that fits almost any interview), and their `not_belongs` line says when not to use them, so read it before tagging.
 
+`parent_id` is `null` for a top-level topic. A sub-topic names its parent, the parent MUST be top-level, and so topics go two levels deep at most.
+
+### Sub-lists
+
+Kinds, platforms and audience segments are fixed lists in the contract, because rules key off them (an email digest has email rates, an LP has LP fields). A tenant can still narrow them with its own sub-values, in `sub-kinds.json`, `sub-platforms.json` and `sub-segments.json` in its seed folder: `{ "id", "parent", "label" }`, where `parent` MUST be a value of the fixed list. An asset's `sub_kind` and `sub_platform`, and an audience member's `sub_segment`, are `null` or one of these, and the checker rejects one whose parent is not the record's own value.
+
+### Splitting a topic that is too broad
+
+The same rule applies to every tag list: when a tag is too broad to be useful, it grows sub-tags. Topics are the live case. Four tests say a topic is too broad, and it is flagged when two of them fail. The numbers are first guesses, kept in one place in the code so they can be calibrated on real extractions, like the `0.7` review threshold.
+
+| Test | Fails when |
+| --- | --- |
+| Reach | The topic is on more than 15% of moments, or on more than half of all assets. |
+| Mixed | An agent reading what the topic covers finds several different things, not one. |
+| Hesitation | More than a third of its uses are below `0.7` confidence. |
+| Overrides | More than a quarter of its uses were later removed by a person, from `tag_history`. |
+
+A flagged topic gets a split proposal, a `topic_proposal` record (`packages/ontology/schema/topic-proposal.schema.json`): the parent, at least two children each with the full topic record and example asset ids, which tests flagged it, and `status` (`proposed`, `approved` or `rejected`) with who decided and when. **A person approves every split**, an agent never applies one. A sub-topic needs at least 5 items in at least 2 assets, or it is too narrow to be worth having, and a topic used fewer than 3 times in a quarter is a candidate to merge back.
+
+The parent stays a real topic, so searching for it includes its children. After a split, items tagged only with the parent are the ones still to sort, and the checker lists them. Approving a split raises the tenant's topic list version, which is how `topic_list_version` shows which assets to re-tag.
+
 ## Instructions for the extraction agent
 
 You extract records from the CMS (and the CRM, for audience members) into the store. Follow these rules exactly.
@@ -268,14 +294,16 @@ You extract records from the CMS (and the CRM, for audience members) into the st
 5. **Never fabricate.** If a value isn't in the source, use `null` (or `[]` for arrays, `unknown` where an enum offers it). A missing value is correct. A guessed one is a defect. Never estimate analytics.
 6. **Use exact values.** Enums are matched exactly as listed. Normalise dates, languages, countries and rates as in Conventions. If a source value maps to no enum value, use `other` where it exists, otherwise `null`, and note it in the report.
 7. **Tags.**
-   - Pick `topics` only from the tenant's topic list. If the list doesn't exist yet or nothing fits, leave `topics` as `[]` and put your proposals in `topic_suggestions`.
-   - Set `tagged_by` to `agent` and `tag_confidence` honestly between 0 and 1. Set `needs_review` to `true` below `0.7`.
+   - Pick `topics` only from the tenant's topic list, each with its own honest `confidence` between 0 and 1. If the list doesn't exist yet or nothing fits, leave `topics` as `[]` and put your proposals in `topic_suggestions`. Prefer a sub-topic over its parent when one clearly fits.
+   - Set `topic_list_version` to the version of the list you used.
+   - Set `tagged_by` to `agent`, `tag_confidence` to the lowest topic confidence (`0` with no topics) and `needs_review` to `true` below `0.7` or with no topics.
+   - Use `sub_kind` and `sub_platform` only from the tenant's sub-lists, otherwise `null`.
    - Take names of people and companies from the text, don't infer them.
 8. **Language.** Set `language` from the content itself, not the show. A show's `language` in the tenant's list is a hint, but check. Don't translate titles or text.
 9. **Stable ids.** Extracting the same item twice MUST give the same `id`, so the store can update rather than duplicate.
-10. **Computed fields.** Don't fill `rank_percentile` or `top_decile`. The store computes them.
+10. **Computed fields.** Don't fill `rank_percentile` or `top_decile`, and write `tag_history` as `[]`. The store computes them.
 11. **Personal data.** Follow "Personal data" above. If a source field holds an email, phone or address, leave it out.
-12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.3", "record_type": "asset", ...}`.
+12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.4", "record_type": "asset", ...}`.
 13. **Report.** After every run, report: records written per type, records skipped with a reason for each, CMS fields you could not map to any key, enum values you had to map to `other`, and records with `needs_review` set. Do not hide problems to make the run look clean.
 14. **When in doubt, stop and ask.** If the CMS structure contradicts this contract (for example no way to tell published from draft), report it and don't guess.
 
@@ -290,7 +318,7 @@ pnpm --filter @day35/ontology validate path/to/records.jsonl \
   --topics seeds/<tenant>/topics.json --shows seeds/<tenant>/shows.json --relationships seeds/<tenant>/relationships.json
 ```
 
-Each list flag takes one of the tenant's list files and checks the records against it. It exits 1 if any record breaks the contract, names the failing line and field, and lists the assets that need a human review. The extraction agent MUST run it on its output and include the result in its report.
+Each list flag takes one of the tenant's list files and checks the records against it. Three more flags check the tag hierarchy: `--sub-kinds`, `--sub-platforms` and `--sub-segments` take the tenant's sub-lists, `--topic-version <n>` lists assets tagged against an older topic list, and `--broadness` (with `--topics`) prints which topics are too broad, which are too narrow, and how many tags are still to sort after a split. The checker exits 1 if any record breaks the contract, names the failing line and field, and lists the assets that need a human review. The extraction agent MUST run it on its output and include the result in its report.
 
 ## CMS mapping
 

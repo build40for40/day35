@@ -6,7 +6,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -32,6 +32,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -276,6 +287,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -303,7 +315,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -329,6 +341,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -587,6 +610,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -617,7 +641,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -643,6 +667,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -878,6 +913,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -905,7 +941,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -931,6 +967,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -1195,6 +1242,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -1225,7 +1273,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -1251,6 +1299,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -1482,6 +1541,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -1509,7 +1569,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -1535,6 +1595,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -1761,6 +1832,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -1788,7 +1860,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -1814,6 +1886,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -2035,6 +2118,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",
@@ -2061,7 +2145,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.3"
+          "const": "0.4"
         },
         "record_type": {
           "type": "string",
@@ -2087,6 +2171,17 @@
             {
               "type": "string",
               "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sub_segment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
             },
             {
               "type": "null"
@@ -2307,6 +2402,7 @@
         "id",
         "name",
         "linkedin_url",
+        "sub_segment",
         "role",
         "organisation",
         "city",

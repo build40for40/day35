@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RelationshipListSchema, ShowListSchema, TopicListSchema, listIds } from "../src/index.ts";
 
-const topic = (id: string, not_belongs: string | null = null) => ({ id, label_en: "Example", label_fr: "Exemple", belongs: "Fake things.", not_belongs });
+const topic = (id: string, parent_id: string | null = null, not_belongs: string | null = null) => ({ id, parent_id, label_en: "Example", label_fr: "Exemple", belongs: "Fake things.", not_belongs });
 
 describe("tenant lists", () => {
   it("accept lists in the seed shape", () => {
