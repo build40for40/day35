@@ -1,3 +1,5 @@
+import { textHash } from "@day35/chunker";
+
 export type VectorFilter = VectorizeVectorMetadataFilter;
 
 export interface VectorMatch {
@@ -27,8 +29,10 @@ export function vectorizeIndex(binding: VectorizeIndex): VectorIndex {
 }
 
 export const chunkVectorId = (chunkId: string) => `c:${chunkId}`;
-export const memberVectorId = (memberId: string) => `m:${memberId}`;
+/** Vector ids are unique across the index, not per namespace, so a member's id hashes its tenant in. */
+export const memberVectorId = async (tenantId: string, memberId: string): Promise<string> =>
+  `m:${(await textHash(`${tenantId}\u0000${memberId}`)).slice(0, 32)}`;
 
-export function idFromVector(vectorId: string, prefix: "c" | "m"): string | null {
+export function idFromVector(vectorId: string, prefix: "c"): string | null {
   return vectorId.startsWith(`${prefix}:`) ? vectorId.slice(prefix.length + 1) : null;
 }

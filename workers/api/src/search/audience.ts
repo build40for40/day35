@@ -3,7 +3,6 @@ import type { AssetRow, AudienceMemberRow, OwnedChannel } from "../db/rows.ts";
 import { SearchError, type SearchServices } from "./deps.ts";
 import { ftsQuery } from "./rrf.ts";
 import { audienceQuery, type AudienceQuery } from "./schema.ts";
-import { idFromVector } from "./vectors.ts";
 
 const CANDIDATES = 50;
 const SEGMENT_CANDIDATES = 200;
@@ -80,7 +79,7 @@ export async function searchAudience(
   const context = await buildContext(db, query);
 
   const [semantic, topics, segmentIds, keyword] = await Promise.all([
-    semanticCandidates(db.tenantId, services, context.semanticText),
+    semanticCandidates(db, services, context.semanticText),
     topicCandidates(db, context.topicIds),
     segmentCandidates(db, context.segments),
     keywordCandidates(db, context.keywordText),
@@ -234,13 +233,19 @@ async function buildContext(db: TenantDb, query: ReturnType<typeof audienceQuery
   return context;
 }
 
-async function semanticCandidates(tenantId: string, services: SearchServices, text: string | null): Promise<Map<string, number>> {
+async function semanticCandidates(db: TenantDb, services: SearchServices, text: string | null): Promise<Map<string, number>> {
   if (!text) return new Map();
   const [vector] = await services.embed([text], "query");
   if (!vector) return new Map();
-  const matches = await services.vectors.query(vector, { topK: CANDIDATES, namespace: tenantId, filter: { type: "member" } });
+  const matches = await services.vectors.query(vector, { topK: CANDIDATES, namespace: db.tenantId, filter: { type: "member" } });
+  if (matches.length === 0) return new Map();
+  const rows = await db.all<{ id: string; vector_id: string }>(
+    `SELECT id, vector_id FROM audience_members WHERE tenant_id = ?1 AND vector_id IN (SELECT value FROM json_each(?2))`,
+    JSON.stringify(matches.map((m) => m.id)),
+  );
+  const memberFor = new Map(rows.map((r) => [r.vector_id, r.id]));
   return new Map(matches.flatMap((m) => {
-    const id = idFromVector(m.id, "m");
+    const id = memberFor.get(m.id);
     return id ? [[id, m.score] as const] : [];
   }));
 }

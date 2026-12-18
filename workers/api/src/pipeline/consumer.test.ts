@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import type { AssetRow, ChunkRow, TenantDb, WorkMatchRow, WorkRow } from "../db/index.ts";
 import type { IngestMessage } from "../import/messages.ts";
+import { memberVectorId } from "../search/vectors.ts";
 import { seedTenant } from "../test/seed.ts";
 import { consumeBatch, handleMessage } from "./consumer.ts";
 import type { PipelineServices } from "./services.ts";
@@ -240,7 +241,9 @@ describe("delete messages", () => {
     const services = fakeServices();
     await insertMember(db, { id: "m-1", name: "Jo Example" });
     await run(services, { type: "audience", tenantId, audienceMemberId: "m-1" });
-    expect(services.vectors.ids(tenantId)).toEqual(["m:m-1"]);
+    const vectorId = await memberVectorId(tenantId, "m-1");
+    expect(services.vectors.ids(tenantId)).toEqual([vectorId]);
+    expect(await db.first("SELECT vector_id FROM audience_members WHERE tenant_id = ?1 AND id = 'm-1'")).toEqual({ vector_id: vectorId });
 
     await db.run("DELETE FROM audience_members WHERE tenant_id = ?1 AND id = 'm-1'");
     await run(services, { type: "delete", tenantId, audienceMemberId: "m-1" });

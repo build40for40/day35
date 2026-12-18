@@ -143,7 +143,7 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 ### Vectorize
 
-One index, `day35`, 1024 dimensions (the `voyage-4` default) with cosine similarity, one namespace per tenant. Vector ids are `c:<chunk id>` and `m:<audience member id>`. Metadata indexes, created before the first insert: `type`, `show`, `kind`, `language`, `timeliness`, `published_at`, and `topic`, the chunk's highest scoring topic, so the vector side can filter by topic too.
+One index, `day35`, 1024 dimensions (the `voyage-4` default) with cosine similarity, one namespace per tenant. Vector ids are unique across the whole index, not per namespace: `c:<chunk id>` (a chunk id already hashes its tenant in) and `m:<hash of tenant id and member id>`, which `audience_members.vector_id` maps back to the member. Metadata indexes, created before the first insert: `type`, `show`, `kind`, `language`, `timeliness`, `published_at`, and `topic`, the chunk's highest scoring topic, so the vector side can filter by topic too.
 
 ## Chunking
 
