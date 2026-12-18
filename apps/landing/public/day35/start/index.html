@@ -379,7 +379,7 @@
           el("ol", { class: "howto" },
             el("li", {}, "In Claude, open Settings, then Connectors, then ", el("strong", {}, "Add custom connector"), ". Paste the URL and hit Connect."),
             el("li", {}, "Sign in when it asks. Check it says you, then Continue."),
-            el("li", {}, "In Claude Code it's ", el("code", {}, `claude mcp add --transport http day35 ${MCP_URL}`), ", then ", el("code", {}, "/mcp"), " to sign in.")),
+            el("li", {}, "In Claude Code it's ", el("code", {}, `claude mcp add --transport http noonshot ${MCP_URL}`), ", then ", el("code", {}, "/mcp"), " to sign in.")),
           el("div", { class: "controls" }, done),
           el("div", { class: "controls" }, make),
           out);
@@ -407,7 +407,7 @@
             el("p", { class: "label" }, "Say this to Claude"),
             el("pre", { class: "say" }, SAY),
             el("div", { class: "controls" }, el("button", { type: "button", onclick: () => copy(SAY) }, "Copy")),
-            el("p", { class: "hint" }, "Or type ", el("code", {}, "/mcp__day35__onboard"), " in Claude Code. Got a spreadsheet of episodes or people? Drop it into the chat and Claude will sort it.")),
+            el("p", { class: "hint" }, "Or type ", el("code", {}, "/mcp__noonshot__onboard"), " in Claude Code. Got a spreadsheet of episodes or people? Drop it into the chat and Claude will sort it.")),
           el("section", { class: "card" },
             el("h3", {}, "3. Set up the morning run"),
             el("ol", { class: "howto" },
