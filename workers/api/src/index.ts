@@ -1,4 +1,6 @@
 import { handleAuth, withSession } from "./auth/index.ts";
+import type { IngestMessage } from "./import/messages.ts";
+import { consumeBatch, runDaily, servicesFromEnv, type PipelineEnv } from "./pipeline/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 
 const API = "/day35/api";
@@ -42,8 +44,11 @@ export default {
     return withCors(request, withSession(request, await route(request, env)));
   },
 
-  // The ingest consumer lands with the pipeline. Until then, messages are retried hourly instead of acked.
-  async queue(batch): Promise<void> {
-    batch.retryAll({ delaySeconds: 3600 });
+  async queue(batch, env): Promise<void> {
+    await consumeBatch(batch, env.DB, servicesFromEnv(env));
   },
-} satisfies ExportedHandler<PlaysEnv>;
+
+  async scheduled(_controller, env, ctx): Promise<void> {
+    ctx.waitUntil(runDaily(env.DB, servicesFromEnv(env)));
+  },
+} satisfies ExportedHandler<PlaysEnv & PipelineEnv, IngestMessage>;
