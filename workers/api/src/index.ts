@@ -1,13 +1,15 @@
 import { createVoyage } from "@day35/enrich";
 import { handleAuth, requireTenant, withSession, type AuthEnv } from "./auth/index.ts";
 import { readCookie, SESSION_COOKIE } from "./auth/session.ts";
+import type { IngestMessage } from "./import/messages.ts";
 import { handleImport } from "./import/routes.ts";
 import { handleMcp } from "./mcp/index.ts";
+import { consumeBatch, runDaily, servicesFromEnv, type PipelineEnv } from "./pipeline/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 import { handleSearch, vectorizeIndex, type SearchServices } from "./search/index.ts";
 import { handleStore } from "./store/index.ts";
 
-type ApiEnv = PlaysEnv & AuthEnv & { VOYAGE_API_KEY?: string };
+type ApiEnv = PlaysEnv & AuthEnv & PipelineEnv & { VOYAGE_API_KEY?: string };
 
 const API = "/day35/api";
 
@@ -77,8 +79,11 @@ export default {
     return withCors(request, withSession(request, await route(request, env)));
   },
 
-  // The ingest consumer lands with the pipeline. Until then, messages are retried hourly instead of acked.
-  async queue(batch): Promise<void> {
-    batch.retryAll({ delaySeconds: 3600 });
+  async queue(batch, env): Promise<void> {
+    await consumeBatch(batch, env.DB, servicesFromEnv(env));
   },
-} satisfies ExportedHandler<ApiEnv>;
+
+  async scheduled(_controller, env, ctx): Promise<void> {
+    ctx.waitUntil(runDaily(env.DB, servicesFromEnv(env)));
+  },
+} satisfies ExportedHandler<ApiEnv, IngestMessage>;

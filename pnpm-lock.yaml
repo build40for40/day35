@@ -230,6 +230,9 @@ importers:
 
   workers/api:
     dependencies:
+      '@day35/chunker':
+        specifier: workspace:*
+        version: link:../../packages/chunker
       '@day35/enrich':
         specifier: workspace:*
         version: link:../../packages/enrich
