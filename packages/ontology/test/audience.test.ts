@@ -25,7 +25,7 @@ describe("audience members", () => {
 
   it("requires status null for segments that have none", () => {
     expect(messages(partner({ status: "current" })).join()).toContain("status");
-    const journalist = base("journalist_pr", { status: null, outlet: null, beat: null, outlet_reach: null, past_ovni_coverage: null, press_preferences: null });
+    const journalist = base("journalist_pr", { status: null, outlet: null, beat: null, outlet_reach: null, past_coverage: null, press_preferences: null });
     expect(validateRecord(journalist).ok).toBe(true);
     expect(messages({ ...journalist, status: "current" }).join()).toContain("status");
   });
@@ -42,7 +42,7 @@ describe("audience members", () => {
   });
 
   it("rejects fields from another segment", () => {
-    expect(messages(lp({ partner_type: "ovni_partner" })).join()).toContain("partner_type");
+    expect(messages(lp({ partner_type: "team_partner" })).join()).toContain("partner_type");
   });
 
   it("uses ISO codes for languages and countries", () => {
@@ -54,8 +54,8 @@ describe("audience members", () => {
     expect(messages(partner({ ticket_min: 5, ticket_max: 1 })).join()).toContain("ticket_min");
   });
 
-  it("keeps 'none' on its own in relationship_to_ovni", () => {
-    expect(messages(lp({ relationship_to_ovni: ["none", "lp"] })).join()).toContain("none");
+  it("keeps 'none' on its own in relationship_to_tenant", () => {
+    expect(messages(lp({ relationship_to_tenant: ["none", "lp"] })).join()).toContain("none");
   });
 
   it("requires can_amplify when the person owns a channel", () => {

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { asset, jsonl } from "./fixtures.ts";
+import { asset, jsonl, lp } from "./fixtures.ts";
 
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), "ontology-cli-"));
@@ -29,19 +29,29 @@ describe("validate CLI", () => {
     expect(out).toContain("line 1: platform");
   });
 
-  it("checks topics against a list given with --topics", () => {
-    const topics = join(dir, "topics.json");
-    writeFileSync(topics, JSON.stringify(["something_else"]));
-    const { code, out } = run(jsonl(asset()), "--topics", topics);
+  function list(name: string, items: unknown) {
+    const path = join(dir, name);
+    writeFileSync(path, JSON.stringify(items));
+    return path;
+  }
+  const topics = list("topics.json", [{ id: "example_topic", label_en: "Example", label_fr: "Exemple", belongs: "Fake things.", not_belongs: null }]);
+  const shows = list("shows.json", [{ id: "example_show", label: "Example Show", language: "en" }]);
+  const relationships = list("relationships.json", [{ id: "lp", label: "LP" }, { id: "none", label: "No relationship" }]);
+  const lists = ["--topics", topics, "--shows", shows, "--relationships", relationships];
+
+  it("checks records against a tenant's list files", () => {
+    expect(run(jsonl(asset(), lp()), ...lists).code).toBe(0);
+    const { code, out } = run(jsonl(asset({ topics: ["made_up"], show: "other_show" }), lp({ relationship_to_tenant: ["stranger"] })), ...lists);
     expect(code).toBe(1);
-    expect(out).toContain("not in the approved topic list");
+    expect(out).toContain('"made_up" is not in the approved topic list');
+    expect(out).toContain('"other_show" is not one of this tenant\'s shows');
+    expect(out).toContain('"stranger" is not one of this tenant\'s relationships');
   });
 
-  it("accepts OVNI's starter topics with --topics starter", () => {
-    const { code, out } = run(jsonl(asset({ topics: ["fundraising"] })), "--topics", "starter");
-    expect(code).toBe(0);
-    expect(out).toContain("OK");
-    expect(run(jsonl(asset({ topics: ["made_up"] })), "--topics", "starter").code).toBe(1);
+  it("exits 2 when a list file is not in the seed shape", () => {
+    const { code, err } = run(jsonl(asset()), "--shows", list("bad-shows.json", ["example_show"]));
+    expect(code).toBe(2);
+    expect(err).toContain("--shows");
   });
 
   it("exits 2 with usage when no file is given", () => {

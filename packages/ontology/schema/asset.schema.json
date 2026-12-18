@@ -4,7 +4,7 @@
   "properties": {
     "contract_version": {
       "type": "string",
-      "const": "0.2"
+      "const": "0.3"
     },
     "record_type": {
       "type": "string",

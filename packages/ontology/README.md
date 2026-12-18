@@ -2,9 +2,11 @@
 
 The machine-checkable version of [`docs/ontology.md`](../../docs/ontology.md). The document is the contract and this package enforces it, so they change together and share a contract version.
 
-- `src/` has the Zod schemas for asset and audience records, a validator and a CLI.
+- `src/` has the Zod schemas for asset and audience records, the shape of a tenant's lists (topics, shows, relationships), a validator and a CLI.
 - `schema/` has the same record shapes as JSON Schema, for tools that can't run TypeScript. Regenerate with `pnpm --filter @day35/ontology schema`. A test fails if the files are out of date.
 - `test/` uses obviously fake records. Real audience data never goes in this repo.
+
+The package holds structure only. A tenant's own topics, shows and relationships are data, kept in `seeds/<tenant>/` at the repo root or loaded by the tenant, and the validator takes them as arguments.
 
 ## Check an extraction
 
@@ -12,14 +14,15 @@ An extractor writes JSON Lines, one record per line. Check it with:
 
 ```bash
 pnpm --filter @day35/ontology validate path/to/records.jsonl
-pnpm --filter @day35/ontology validate path/to/records.jsonl --topics path/to/topics.json
+pnpm --filter @day35/ontology validate path/to/records.jsonl \
+  --topics seeds/ovni/topics.json --shows seeds/ovni/shows.json --relationships seeds/ovni/relationships.json
 ```
 
-`topics.json` is an array of approved topic ids. Leave the flag out until the topic list exists. The command prints the run report (valid and invalid counts, the failing lines and which assets need a human review) and exits 1 if anything fails.
+Each flag takes one of a tenant's list files, in the shape of the files in `seeds/<tenant>/`, and checks the records against that list. Leave a flag out to skip that check. Paths are relative to where you run pnpm. The command prints the run report (valid and invalid counts, the failing lines and which assets need a human review), exits 1 if a record fails, and exits 2 if a list file is not in the seed shape.
 
 ## What it enforces
 
-Beyond keys, types and enums, the validator enforces the contract's cross-field rules (`needs_review` matches the confidence, a derivative can't list missing derivatives, metrics only on the kinds they apply to, no duplicates) and cross-record rules (unique ids, a parent that exists, topics from the approved list). The JSON Schema files can't express those rules.
+Beyond keys, types and enums, the validator enforces the contract's cross-field rules (`needs_review` matches the confidence, a derivative can't list missing derivatives, metrics only on the kinds they apply to, no duplicates) and cross-record rules (unique ids, a parent that exists, topics, shows and relationships from the tenant's lists). The JSON Schema files can't express those rules.
 
 ## Using it from code
 
@@ -28,4 +31,13 @@ import { validateRecord } from "@day35/ontology";
 
 const result = validateRecord(JSON.parse(line));
 if (!result.ok) console.error(result.issues);
+```
+
+Load a tenant's list files with `TopicListSchema`, `ShowListSchema` and `RelationshipListSchema`, and pass their ids to the validator:
+
+```ts
+import { TopicListSchema, listIds, validateJsonl } from "@day35/ontology";
+
+const topics = TopicListSchema.parse(topicsJson);
+const report = validateJsonl(source, { topicIds: listIds(topics) });
 ```

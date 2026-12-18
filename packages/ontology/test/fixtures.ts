@@ -1,13 +1,14 @@
 // Obviously fake records. Never put real people or real audience data in this repo, which is public.
+import { CONTRACT_VERSION } from "../src/index.ts";
 
 export function asset(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    contract_version: "0.2",
+    contract_version: CONTRACT_VERSION,
     record_type: "asset",
     id: "yt:fake-episode-1",
     title: "Fake episode with Example Guest",
     kind: "episode",
-    show: "fault_lines",
+    show: "example_show",
     episode_number: 1,
     language: "en",
     platform: "youtube",
@@ -49,7 +50,7 @@ export function asset(overrides: Record<string, unknown> = {}): Record<string, u
 
 export function lp(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    contract_version: "0.2",
+    contract_version: CONTRACT_VERSION,
     record_type: "audience_member",
     id: "crm:fake-lp-1",
     name: null,
@@ -63,7 +64,7 @@ export function lp(overrides: Record<string, unknown> = {}): Record<string, unkn
     languages: ["fr", "en"],
     topics: ["example_topic"],
     preferred_channel: "email",
-    relationship_to_ovni: ["lp"],
+    relationship_to_tenant: ["lp"],
     last_contacted_at: null,
     can_amplify: false,
     owned_channels: [],
@@ -84,7 +85,7 @@ export function partner(overrides: Record<string, unknown> = {}): Record<string,
     id: "crm:fake-partner-1",
     segment: "partner",
     status: null,
-    partner_type: "ovni_partner",
+    partner_type: "team_partner",
     stage_focus: ["pre_seed", "seed"],
     ticket_min: 250000,
     ticket_max: 2000000,
