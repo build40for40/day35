@@ -48,6 +48,11 @@ describe("MCP server", () => {
     for (const t of tools) expect(t.description.length, t.name).toBeGreaterThan(80);
   });
 
+  it("tells ChatGPT every tool needs the person signed in", async () => {
+    const { tools } = await mcp<{ tools: (Tool & { _meta?: unknown })[] }>(await seedStore(), "tools/list");
+    for (const t of tools) expect(t._meta, t.name).toEqual({ securitySchemes: [{ type: "oauth2", scopes: [] }] });
+  });
+
   it("searches content in process", async () => {
     const tenant = await seedStore();
     const { results } = await tool<{ results: { chunk_id: string; work: { id: string }; assets: unknown[] }[] }>(tenant, "search_content", {

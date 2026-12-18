@@ -15,6 +15,7 @@ import {
   setVocabulary,
   vocabularyInput,
 } from "../onboarding/index.ts";
+import { SIGNED_IN } from "./security.ts";
 
 const ONBOARD_PROMPT = [
   "Set up my day35 space with me, the content brain that suggests what to post every morning.",
@@ -31,6 +32,7 @@ export function registerOnboarding(server: McpServer, db: TenantDb, queue: Queue
   server.registerTool(
     "get_onboarding",
     {
+      _meta: SIGNED_IN,
       title: "Get onboarding",
       description:
         "Where the creator's setup stands: the setup questions with their answers so far (null when unanswered), what each answer is used for, " +
@@ -44,6 +46,7 @@ export function registerOnboarding(server: McpServer, db: TenantDb, queue: Queue
   server.registerTool(
     "save_answer",
     {
+      _meta: SIGNED_IN,
       title: "Save answer",
       description:
         "Save the creator's reply to one setup question, in their own words (tidy filler, don't rewrite). Saving a blank answer clears it. " +
@@ -60,6 +63,7 @@ export function registerOnboarding(server: McpServer, db: TenantDb, queue: Queue
   server.registerTool(
     "set_vocabulary",
     {
+      _meta: SIGNED_IN,
       title: "Set vocabulary",
       description:
         "Save the creator's shows, topics and relationships, the lists everything else is tagged against. Each list you send replaces that whole list, " +
@@ -72,6 +76,7 @@ export function registerOnboarding(server: McpServer, db: TenantDb, queue: Queue
   server.registerTool(
     "add_content",
     {
+      _meta: SIGNED_IN,
       title: "Add content",
       description:
         `Add up to ${MAX_ITEMS} published items (episodes, videos, posts, newsletters), one per platform: the YouTube and Spotify copies of an episode are two items. ` +
@@ -85,6 +90,7 @@ export function registerOnboarding(server: McpServer, db: TenantDb, queue: Queue
   server.registerTool(
     "add_amplifiers",
     {
+      _meta: SIGNED_IN,
       title: "Add amplifiers",
       description:
         `Add up to ${MAX_ITEMS} people who could amplify the creator's content: who they are, how the creator knows them and the channels they own. ` +
