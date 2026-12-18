@@ -1,6 +1,6 @@
 # Content store ontology: the extraction contract
 
-> **First draft, contract version 0.1.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
+> **First draft, contract version 0.2.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
 
 This file is the contract between the content store and whoever (or whatever) extracts data from the CMS into it. An extractor that follows it produces records the store accepts. Where this file says **MUST**, a record that breaks the rule is rejected. **SHOULD** means do it unless you have a reason, and say why.
 
@@ -33,7 +33,7 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 | `id` | string | yes | Stable and unique. Use the CMS id. If the CMS has none, use `<platform>:<platform item id>`. Re-extracting the same item MUST give the same `id`. |
 | `title` | string | yes | As published on the platform. |
 | `kind` | enum | yes | `episode`, `short`, `highlight_video`, `carousel`, `pdf`, `email_digest`, `post`, `other` |
-| `show` | enum | no | `fault_lines`, `ovnis`, `other`. `null` if the asset belongs to no show. |
+| `show` | slug | no | The id of one of the tenant's shows. OVNI's are `fault_lines`, `ovnis`, `other`. `null` if the asset belongs to no show. The tenant's list is data, so another tenant has its own. |
 | `episode_number` | integer | no | The show's own episode number. For a derivative, copy the source episode's number. `null` otherwise. |
 | `language` | enum | yes | `en`, `fr`, `other` |
 | `platform` | enum | yes | `youtube`, `spotify`, `apple_podcasts`, `linkedin`, `newsletter`, `website`, `instagram`, `tiktok`, `x`, `other` |
@@ -41,6 +41,7 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 | `published_at` | datetime | yes | When it went live. If the platform only gives a date, use `T00:00:00Z`. |
 | `parent_id` | string | no | The `id` of the asset this was made from (a short's source episode). `null` for a source asset. The parent MUST also be in the store. |
 | `text` | string | no | Transcript or body text, where one exists. |
+| `moments` | object[] | yes | Topic-tagged stretches of an `episode`, `short` or `highlight_video`, in order. `[]` if there is no transcript with timestamps. See [Moments](#moments). |
 
 ### People and companies
 
@@ -54,7 +55,7 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 
 | Key | Type | Required | Rule |
 | --- | --- | --- | --- |
-| `topics` | string[] | yes | 1 to 3 values from the controlled topic list. The list is not defined yet. Until it is, leave `[]` and use `topic_suggestions`. |
+| `topics` | string[] | yes | 1 to 3 ids from the tenant's topic list (see [Topics](#topics)). The topics that are the main thread of the whole asset, not every topic mentioned. |
 | `topic_suggestions` | string[] | yes | Topics that fit but aren't in the list, one short phrase each. |
 | `keywords` | string[] | yes | Free-text keywords, lowercase, up to 10. |
 | `timeliness` | enum | yes | `evergreen`, `timely`, `unknown` |
@@ -63,6 +64,19 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 | `tagged_by` | enum | yes | `human` or `agent` |
 | `tag_confidence` | number | yes | 0 to 1. Use `1` for human tags. |
 | `needs_review` | boolean | yes | `true` when `tagged_by` is `agent` and `tag_confidence` is below `0.7`. |
+
+### Moments
+
+A moment is a stretch of an episode about one thing, so search can land on the 90 seconds that matter and an agent can pick a clip. Each is `{ "start_ms", "end_ms", "summary", "topics", "clip_worthy" }`.
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `start_ms`, `end_ms` | integer | Milliseconds from the start. `end_ms` MUST be after `start_ms`. Moments MUST be in order and MUST NOT overlap. |
+| `summary` | string | One plain sentence on what is discussed. |
+| `topics` | object[] | 0 to 2 of `{ "topic": id, "confidence": 0 to 1 }`, from the same topic list as the asset. Empty when nothing fits. Be honest about confidence: it is how the store knows what to check. |
+| `clip_worthy` | boolean | `true` only for a moment that would stand alone as a short clip: one clear idea, a strong claim or a memorable story. |
+
+Aim for roughly 8 to 15 moments in a 45 minute episode, each at least two minutes, and cover the whole transcript. The store matches moments to its search chunks by time, so a chunk inherits the topics of the moment it falls in. Only audio and video kinds can have moments.
 
 ### Analytics
 
@@ -109,6 +123,8 @@ Every person has a `segment` and, for some segments, a `status`.
 | Key | Type | Required | Rule |
 | --- | --- | --- | --- |
 | `id` | string | yes | Stable and unique. |
+| `name` | string | no | Full name, so a guest can be matched to a member. `null` if unknown. |
+| `linkedin_url` | url | no | Their public LinkedIn profile. Also a match key. |
 | `segment` | enum | yes | `lp`, `founder`, `talent`, `partner`, `journalist_pr`, `phd`, `industry_head`, `enthusiast` |
 | `status` | enum | see above | `current`, `potential` |
 | `role` | string | no | |
@@ -118,7 +134,7 @@ Every person has a `segment` and, for some segments, a `status`.
 | `languages` | string[] | yes | ISO 639-1 codes. |
 | `topics` | string[] | yes | Topics they care about, from the same controlled list as assets. |
 | `preferred_channel` | enum | no | `email`, `whatsapp`, `pdf`, `linkedin`, `other` |
-| `relationship_to_ovni` | enum[] | yes | Any of `portfolio_founder`, `lp`, `co_investor`, `team`, `none`. |
+| `relationship_to_ovni` | slug[] | yes | Ids from the tenant's relationship list. OVNI's are `portfolio_founder`, `lp`, `co_investor`, `team`, `none`. `none` cannot be combined with another. |
 | `last_contacted_at` | datetime | no | |
 | `can_amplify` | boolean | yes | `true` if they run a podcast, newsletter or channel others follow. |
 | `owned_channels` | object[] | yes | Each is `{ "type": "podcast" or "newsletter" or "youtube" or "social", "name": string, "audience_size": integer or null }`. |
@@ -216,7 +232,18 @@ The fields for `journalist_pr`, `talent`, `phd`, `industry_head` and `enthusiast
 ### Personal data
 
 - Audience records are personal data. Store only the keys above. **Do not extract or store email addresses, phone numbers, home addresses or any key not listed here.**
+- `name` and `linkedin_url` are the only personal identifiers allowed, because without them a guest can't be matched to a member. They are public professional details and not contact data.
 - Real audience data never goes in this repository, which is public. Only the shape does.
+
+## Topics
+
+A topic is a record: `{ id, label_en, label_fr, belongs, not_belongs }`. The `belongs` and `not_belongs` lines are what the agent reads to decide, so they matter more than the name. The list is **tenant data**. OVNI's starter list has 25 topics in three groups and lives in code, in [`packages/ontology/src/topics.ts`](../packages/ontology/src/topics.ts), so the document does not repeat it.
+
+- Frontier tech: `photonics`, `semiconductors_compute`, `quantum`, `robotics`, `ai_software`, `space_defence`, `cybersecurity`, `energy_climate`, `synbio_materials`, `medtech_health`
+- Building and funding companies: `fundraising`, `funds_lps`, `vc_craft`, `first_time_founders`, `exits`, `scaling_us`, `hiring_talent`, `product_gtm`, `resilience_mindset`, `cap_table_diversity`
+- The bigger picture: `lab_to_startup`, `europe_policy`, `leadership_life`, `sport_performance`, `arts_culture`
+
+Three topics are easy to over-apply, so read their `not_belongs` line before using them: `funds_lps` (only when how the fund works is the subject), `vc_craft` (the practice of investing) and `leadership_life` (only when the person's own story is the subject). The French names are a first draft and need a French speaker's check.
 
 ## Instructions for the extraction agent
 
@@ -236,7 +263,7 @@ You extract records from the CMS (and the CRM, for audience members) into the st
 9. **Stable ids.** Extracting the same item twice MUST give the same `id`, so the store can update rather than duplicate.
 10. **Computed fields.** Don't fill `rank_percentile` or `top_decile`. The store computes them.
 11. **Personal data.** Follow "Personal data" above. If a source field holds an email, phone or address, leave it out.
-12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.1", "record_type": "asset", ...}`.
+12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.2", "record_type": "asset", ...}`.
 13. **Report.** After every run, report: records written per type, records skipped with a reason for each, CMS fields you could not map to any key, enum values you had to map to `other`, and records with `needs_review` set. Do not hide problems to make the run look clean.
 14. **When in doubt, stop and ask.** If the CMS structure contradicts this contract (for example no way to tell published from draft), report it and don't guess.
 
@@ -259,7 +286,7 @@ Not written yet. It needs a sample of the CMS schema. The first extraction run s
 ## Open questions
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
-2. The controlled topic list: one list with French aliases, or two? Who owns it?
+2. Who signs off the topic list, and how a tenant adds a topic. Starter list v1 was revised after tagging 10 Fault Lines transcripts (added `vc_craft`).
 3. Is there a CRM to hold audience data, or do we start our own?
 4. Which platforms can we pull analytics from first, and how often?
 5. The plan mentions two more shows that aren't on the public page. Where are they?

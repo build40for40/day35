@@ -11,7 +11,7 @@ describe("validateRecord", () => {
   });
 
   it("rejects another contract version", () => {
-    expect(validateRecord(asset({ contract_version: "0.2" })).ok).toBe(false);
+    expect(validateRecord(asset({ contract_version: "0.1" })).ok).toBe(false);
   });
 });
 
@@ -70,5 +70,18 @@ describe("JSON Schema files", () => {
       const path = fileURLToPath(new URL(`../schema/${name}.schema.json`, import.meta.url));
       expect(readFileSync(path, "utf8"), `${name} schema is out of date`).toBe(json);
     }
+  });
+
+  it("checks moment topics, shows and relationships against the tenant's lists", () => {
+    const moment = { start_ms: 0, end_ms: 1000, summary: "A fake moment.", topics: [{ topic: "nope", confidence: 0.9 }], clip_worthy: false };
+    const report = validateJsonl(jsonl(asset({ moments: [moment], show: "other_show" }), lp({ relationship_to_ovni: ["stranger"] })), {
+      topicIds: new Set(["example_topic"]),
+      showIds: new Set(["fault_lines"]),
+      relationshipIds: new Set(["lp"]),
+    });
+    const text = formatReport(report);
+    expect(text).toContain('"nope" is not in the approved topic list');
+    expect(text).toContain('"other_show" is not one of this tenant\'s shows');
+    expect(text).toContain('"stranger" is not one of this tenant\'s relationships');
   });
 });

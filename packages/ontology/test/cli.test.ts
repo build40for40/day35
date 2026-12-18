@@ -37,6 +37,13 @@ describe("validate CLI", () => {
     expect(out).toContain("not in the approved topic list");
   });
 
+  it("accepts OVNI's starter topics with --topics starter", () => {
+    const { code, out } = run(jsonl(asset({ topics: ["fundraising"] })), "--topics", "starter");
+    expect(code).toBe(0);
+    expect(out).toContain("OK");
+    expect(run(jsonl(asset({ topics: ["made_up"] })), "--topics", "starter").code).toBe(1);
+  });
+
   it("exits 2 with usage when no file is given", () => {
     const result = spawnSync("node", [cli], { encoding: "utf8" });
     expect(result.status).toBe(2);

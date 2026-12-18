@@ -9,6 +9,10 @@ export type ContractRecord = ExtractedAsset | AudienceMember;
 export type Options = {
   /** The approved topic ids. When given, every asset topic must be one of them. Left out until the list exists. */
   topicIds?: ReadonlySet<string>;
+  /** The tenant's show ids. When given, an asset's show must be one of them. */
+  showIds?: ReadonlySet<string>;
+  /** The tenant's relationship ids. When given, every audience member relationship must be one of them. */
+  relationshipIds?: ReadonlySet<string>;
   /** Asset ids already in the store, so a derivative can point at a parent from an earlier run. */
   knownAssetIds?: ReadonlySet<string>;
 };
@@ -79,11 +83,23 @@ export function validateJsonl(source: string, options: Options = {}): Report {
         issues.push({ path: "parent_id", message: `"${record.parent_id}" is not in this run or the store` });
       }
       if (options.topicIds) {
-        for (const topic of record.topics) {
+        const used = [...record.topics, ...record.moments.flatMap((m) => m.topics.map((t) => t.topic))];
+        for (const topic of new Set(used)) {
           if (!options.topicIds.has(topic)) issues.push({ path: "topics", message: `"${topic}" is not in the approved topic list` });
         }
       }
+      if (options.showIds && record.show !== null && !options.showIds.has(record.show)) {
+        issues.push({ path: "show", message: `"${record.show}" is not one of this tenant's shows` });
+      }
       if (record.needs_review) report.needsReview.push(record.id);
+    }
+
+    if (record.record_type === "audience_member" && options.relationshipIds) {
+      for (const relationship of record.relationship_to_ovni) {
+        if (!options.relationshipIds.has(relationship)) {
+          issues.push({ path: "relationship_to_ovni", message: `"${relationship}" is not one of this tenant's relationships` });
+        }
+      }
     }
 
     if (issues.length > 0) report.crossRecord.push({ line, issues });

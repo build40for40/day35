@@ -6,7 +6,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -15,6 +15,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -96,13 +118,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -258,6 +274,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -285,7 +303,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -294,6 +312,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -375,13 +415,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -551,6 +585,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -581,7 +617,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -590,6 +626,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -671,13 +729,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -824,6 +876,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -851,7 +905,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -860,6 +914,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -941,13 +1017,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -1123,6 +1193,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -1153,7 +1225,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -1162,6 +1234,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -1243,13 +1337,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -1392,6 +1480,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -1419,7 +1509,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -1428,6 +1518,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -1509,13 +1621,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -1653,6 +1759,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -1680,7 +1788,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -1689,6 +1797,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -1770,13 +1900,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -1909,6 +2033,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",
@@ -1935,7 +2061,7 @@
       "properties": {
         "contract_version": {
           "type": "string",
-          "const": "0.1"
+          "const": "0.2"
         },
         "record_type": {
           "type": "string",
@@ -1944,6 +2070,28 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedin_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "role": {
           "anyOf": [
@@ -2025,13 +2173,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": [
-              "portfolio_founder",
-              "lp",
-              "co_investor",
-              "team",
-              "none"
-            ]
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "last_contacted_at": {
@@ -2163,6 +2305,8 @@
         "contract_version",
         "record_type",
         "id",
+        "name",
+        "linkedin_url",
         "role",
         "organisation",
         "city",

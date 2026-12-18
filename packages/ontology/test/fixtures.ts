@@ -2,7 +2,7 @@
 
 export function asset(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    contract_version: "0.1",
+    contract_version: "0.2",
     record_type: "asset",
     id: "yt:fake-episode-1",
     title: "Fake episode with Example Guest",
@@ -15,6 +15,7 @@ export function asset(overrides: Record<string, unknown> = {}): Record<string, u
     published_at: "2026-12-17T07:00:00Z",
     parent_id: null,
     text: null,
+    moments: [],
     guest: "Example Guest",
     people_mentioned: [],
     companies_mentioned: ["Example Co"],
@@ -48,9 +49,11 @@ export function asset(overrides: Record<string, unknown> = {}): Record<string, u
 
 export function lp(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    contract_version: "0.1",
+    contract_version: "0.2",
     record_type: "audience_member",
     id: "crm:fake-lp-1",
+    name: null,
+    linkedin_url: null,
     segment: "lp",
     status: "current",
     role: null,
