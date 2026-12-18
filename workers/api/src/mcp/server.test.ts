@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { fakeServices } from "../search/test-fixtures.ts";
 import { keyedTenant, mcpRequest, rpcResult, seedStore, type StoreTenant } from "../test/store-fixtures.ts";
+import { addDays, londonDate } from "../plays/time.ts";
 import { handleMcp } from "./server.ts";
 
 interface Tool {
@@ -103,8 +104,9 @@ describe("MCP server", () => {
 
   it("wraps the plays routes", async () => {
     const tenant = await keyedTenant();
-    const { occasions } = await tool<{ occasions: unknown[] }>(tenant, "list_occasions", { within_days: 366 });
-    expect(occasions.length).toBeGreaterThan(0);
+    await tenant.db.run("INSERT INTO occasions (tenant_id, id, name, next_date) VALUES (?1, 'slush', 'Slush', ?2)", addDays(londonDate(), 10));
+    const { occasions } = await tool<{ occasions: { name: string }[] }>(tenant, "list_occasions", { within_days: 366 });
+    expect(occasions.map((o) => o.name)).toEqual(["Slush"]);
 
     const saved = await tool<{ plays: { id: string }[]; notification: { title: string } }>(tenant, "save_plays", {
       run_date: "2026-01-01",

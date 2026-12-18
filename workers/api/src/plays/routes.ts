@@ -1,25 +1,40 @@
 import { z } from "zod";
+import { requireTenant, type AuthEnv } from "../auth/index.ts";
+import { readCookie, SESSION_COOKIE } from "../auth/session.ts";
+import { D1PlayStore } from "./d1-store.ts";
 import { DEMO_TENANT, demoStore } from "./fixtures.ts";
 import { actionUpdate, newRun, playUpdate, type Play } from "./schema.ts";
 import type { PlayStore } from "./store.ts";
 import { londonDate } from "./time.ts";
 
-export type PlaysEnv = Env & {
-  /** Bearer token for saving a morning run, until tenant API keys exist. Unset means saving answers 503. */
+export type PlaysEnv = AuthEnv & {
+  /** Bearer token that saves to the demo tenant, for running the playbook by hand. Unset means only real tenants can save. */
   PLAYS_TOKEN?: string;
 };
 
-// Fake data for now: one demo store per isolate, reseeded when the London date changes.
+// The demo tenant runs on fake data: one in-memory store per isolate, reseeded when the London date changes.
 let cached: { date: string; store: Promise<PlayStore> } | null = null;
-function store(): Promise<PlayStore> {
+function demo(): Promise<PlayStore> {
   const today = londonDate();
   if (cached?.date !== today) cached = { date: today, store: demoStore() };
   return cached.store;
 }
 
-/** Ben's WorkOS session and API keys replace this. Until then everyone sees the demo tenant. */
-function tenantFor(_request: Request): string {
-  return DEMO_TENANT;
+type Caller = { tenant: string; canSave: boolean; store: PlayStore };
+
+/**
+ * Who's asking. An API key or a session cookie is a real tenant, with its plays in D1.
+ * `PLAYS_TOKEN` saves to the demo, and anyone else reads and ticks the demo, so the public Play page still shows something.
+ */
+async function callerFor(request: Request, env: PlaysEnv): Promise<Caller | Response> {
+  const authorization = request.headers.get("Authorization");
+  if (env.PLAYS_TOKEN && authorization === `Bearer ${env.PLAYS_TOKEN}`) return { tenant: DEMO_TENANT, canSave: true, store: await demo() };
+  if (authorization || readCookie(request, SESSION_COOKIE)) {
+    const auth = await requireTenant(request, env);
+    if (auth instanceof Response) return auth;
+    return { tenant: auth.tenantId, canSave: true, store: new D1PlayStore(env.DB) };
+  }
+  return { tenant: DEMO_TENANT, canSave: false, store: await demo() };
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -51,17 +66,18 @@ export function notification(plays: Play[], date: string, origin: string) {
 export async function handlePlays(request: Request, route: string, env: PlaysEnv): Promise<Response | null> {
   const url = new URL(request.url);
   const method = request.method;
-  const tenant = tenantFor(request);
   const parts = route.split("/").filter(Boolean);
+  if (parts[0] !== "plays" && !(parts[0] === "occasions" && parts.length === 1)) return null;
+
+  const caller = await callerFor(request, env);
+  if (caller instanceof Response) return caller;
+  const { tenant, store: plays } = caller;
 
   if (parts[0] === "occasions" && parts.length === 1 && method === "GET") {
     const from = url.searchParams.get("from") ?? londonDate();
     const withinDays = Math.min(Number(url.searchParams.get("within_days") ?? 30) || 30, 366);
-    return json({ occasions: await (await store()).listOccasions(tenant, { from, withinDays }) });
+    return json({ occasions: await plays.listOccasions(tenant, { from, withinDays }) });
   }
-
-  if (parts[0] !== "plays") return null;
-  const plays = await store();
 
   // GET /plays?date=YYYY-MM-DD or ?asset_id=...
   if (parts.length === 1 && method === "GET") {
@@ -73,8 +89,7 @@ export async function handlePlays(request: Request, route: string, env: PlaysEnv
 
   // POST /plays saves a morning run.
   if (parts.length === 1 && method === "POST") {
-    if (!env.PLAYS_TOKEN) return json({ error: "Saving plays isn't switched on yet" }, 503);
-    if (request.headers.get("Authorization") !== `Bearer ${env.PLAYS_TOKEN}`) return json({ error: "Unauthorised" }, 401);
+    if (!caller.canSave) return json({ error: "Send an API key as Authorization: Bearer <key>, or sign in" }, 401);
     const parsed = newRun.safeParse(await body(request));
     if (!parsed.success) return invalid(parsed.error);
     const saved = await plays.saveRun(tenant, parsed.data);
