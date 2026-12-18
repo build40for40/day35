@@ -104,7 +104,7 @@ describe("MCP server", () => {
   it("wraps the plays routes", async () => {
     const tenant = await keyedTenant();
     const { occasions } = await tool<{ occasions: unknown[] }>(tenant, "list_occasions", { within_days: 366 });
-    expect(occasions.length).toBeGreaterThan(0);
+    expect(occasions).toEqual([]);
 
     const saved = await tool<{ plays: { id: string }[]; notification: { title: string } }>(tenant, "save_plays", {
       run_date: "2026-01-01",

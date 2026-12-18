@@ -139,7 +139,6 @@
       .reasons button { font-size: 0.82rem; min-height: 36px; padding: 6px 10px; }
 
       .empty, .error { text-align: center; color: var(--soft); padding: 40px 12px; border: 1px dashed var(--line); border-radius: 18px; }
-      .demo { font-size: 0.82rem; color: var(--soft); margin-top: 28px; }
       .toast {
         position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
         background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 999px;
@@ -162,7 +161,6 @@
       <p class="date" id="date"></p>
       <div id="notif"></div>
       <div id="plays" aria-live="polite"><p class="empty">Warming up the brain…</p></div>
-      <p class="demo">Demo data for now: every name, number and link is made up, and ticks reset now and then. The real store lands later today.</p>
     </main>
     <div class="toast" id="toast" role="status"></div>
 
@@ -353,11 +351,14 @@
         history.replaceState(null, "", url);
         try {
           const data = await api(`/plays?date=${date}`);
-          renderNotif(data.notification);
           if (data.plays.length === 0) {
-            list.replaceChildren(el("p", { class: "empty" }, "No plays this day. Either the brain was asleep or you were."));
+            document.getElementById("notif").replaceChildren();
+            list.replaceChildren(
+              el("p", { class: "empty" }, "No plays this day. They land after a morning run. ",
+                el("a", { href: "/day35/start/" }, "New here? Set up your space")));
             return;
           }
+          renderNotif(data.notification);
           list.replaceChildren(...data.plays.map(renderPlay));
           if (focusId) document.getElementById(`play-${focusId}`)?.scrollIntoView({ behavior: "smooth" });
         } catch (error) {

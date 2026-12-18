@@ -1,6 +1,6 @@
 import { exports } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
-import { DEMO_TENANT, demoRun, demoStore } from "./fixtures.ts";
+import { beforeAll, describe, expect, it } from "vitest";
+import { demoOccasions, demoRun } from "./test-fixtures.ts";
 import { notification } from "./routes.ts";
 import { newRun, type Play } from "./schema.ts";
 import { MemoryPlayStore } from "./store.ts";
@@ -80,14 +80,15 @@ describe("the memory store", () => {
   });
 
   it("finds an asset's past plays, for the cooldown check", async () => {
-    const store = await demoStore(NOW);
-    const bench = await store.listPlays(DEMO_TENANT, { assetId: "demo:linkedin:bench" });
+    const store = new MemoryPlayStore();
+    await store.saveRun("t", demoRun(TODAY), NOW);
+    const bench = await store.listPlays("t", { assetId: "demo:linkedin:bench" });
     expect(bench).toHaveLength(1);
   });
 
   it("lists occasions coming up within the window", async () => {
-    const store = await demoStore(NOW);
-    const soon = await store.listOccasions(DEMO_TENANT, { from: TODAY, withinDays: 14 });
+    const store = new MemoryPlayStore({ occasions: demoOccasions("t", TODAY) });
+    const soon = await store.listOccasions("t", { from: TODAY, withinDays: 14 });
     expect(soon.map((m) => m.name)).toEqual(["Demo Day", "Slush"]);
   });
 });
@@ -112,7 +113,21 @@ describe("the notification", () => {
 });
 
 describe("the plays routes", () => {
-  it("lists today's demo plays with a notification", async () => {
+  const save = (run: unknown) =>
+    call("/plays", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer test-token" }, body: JSON.stringify(run) });
+
+  beforeAll(async () => {
+    const yesterday = addDays(londonDate(), -1);
+    await save({ run_date: yesterday, plays: demoRun(yesterday).plays.slice(0, 1) });
+    await save({ plays: demoRun(londonDate()).plays });
+  });
+
+  it("starts with no plays on a day nobody ran", async () => {
+    const body = (await (await call(`/plays?date=${addDays(londonDate(), -30)}`)).json()) as { plays: Play[] };
+    expect(body.plays).toEqual([]);
+  });
+
+  it("lists today's plays with a notification", async () => {
     const response = await call("/plays");
     expect(response.status).toBe(200);
     const body = (await response.json()) as { date: string; plays: Play[]; notification: { title: string } };
@@ -124,7 +139,7 @@ describe("the plays routes", () => {
   it("lists yesterday's plays by date", async () => {
     const response = await call(`/plays?date=${addDays(londonDate(), -1)}`);
     const body = (await response.json()) as { plays: Play[] };
-    expect(body.plays.map((p) => p.rung)).toEqual(["fresh"]);
+    expect(body.plays).toHaveLength(1);
   });
 
   it("gets, ticks off and skips a play", async () => {
@@ -175,9 +190,9 @@ describe("the plays routes", () => {
     expect(response.status).toBe(400);
   });
 
-  it("lists occasions coming up", async () => {
-    const body = (await (await call("/occasions?within_days=14")).json()) as { occasions: { name: string }[] };
-    expect(body.occasions.map((m) => m.name)).toEqual(["Demo Day", "Slush"]);
+  it("lists no occasions until there's a way to add one", async () => {
+    const body = (await (await call("/occasions?within_days=14")).json()) as { occasions: unknown[] };
+    expect(body.occasions).toEqual([]);
   });
 
   it("allows the local landing page through CORS, and nobody else", async () => {
