@@ -12,7 +12,7 @@
 
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Switch space");
-  select.style.cssText = "font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 8px; min-height: 36px; padding: 0 8px; max-width: 100%;";
+  select.style.cssText = "font: inherit; color: inherit; background: transparent; border: 1px solid var(--faint, currentColor); border-radius: 18px; min-height: 36px; padding: 0 12px; max-width: 100%;";
   for (const space of spaces) {
     const option = new Option(space.role === "owner" ? space.name : `${space.name} (member)`, space.id, space.current, space.current);
     select.append(option);
