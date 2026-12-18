@@ -1,4 +1,3 @@
-import { createVoyage } from "@day35/enrich";
 import { handleAuth, requireTenant, withSession, type AuthEnv } from "./auth/index.ts";
 import { workosFor } from "./auth/workos.ts";
 import { readCookie, SESSION_COOKIE } from "./auth/session.ts";
@@ -11,6 +10,7 @@ import { isMcpHost, mcpHost } from "./mcp/oauth.ts";
 import { consumeBatch, runDaily, servicesFromEnv, type PipelineEnv } from "./pipeline/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 import { handleSearch, vectorizeIndex, type SearchServices } from "./search/index.ts";
+import { searchVoyage } from "./search/voyage.ts";
 import { handleStore } from "./store/index.ts";
 
 type ApiEnv = PlaysEnv & AuthEnv & PipelineEnv & { VOYAGE_API_KEY?: string; ANALYTICS_KEY_ENCRYPTION_KEY?: string };
@@ -39,7 +39,7 @@ function withCors(request: Request, response: Response): Response {
 const TENANT_ROUTES = /^\/(mcp|onboarding|import|vocabulary|search|assets|works|audience|topics|work-matches|gaps|related|analytics)(\/|$)/;
 
 const searchServices = (env: ApiEnv): SearchServices | null =>
-  env.VOYAGE_API_KEY ? { ...createVoyage({ apiKey: env.VOYAGE_API_KEY }), vectors: vectorizeIndex(env.VECTORS) } : null;
+  env.VOYAGE_API_KEY ? { ...searchVoyage({ apiKey: env.VOYAGE_API_KEY }), vectors: vectorizeIndex(env.VECTORS) } : null;
 
 const mcp = mcpHost({ workos: workosFor, search: searchServices });
 
