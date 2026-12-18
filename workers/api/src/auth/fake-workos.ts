@@ -38,6 +38,10 @@ export class FakeWorkos implements Workos {
     return `https://auth.example.com/logout?return_to=${encodeURIComponent(returnTo)}`;
   }
 
+  sessionLogoutUrl(sessionId: string, returnTo: string): string {
+    return `https://auth.example.com/logout?session_id=${sessionId}&return_to=${encodeURIComponent(returnTo)}`;
+  }
+
   async organizationIdsFor(userId: string): Promise<string[]> {
     return this.memberships.get(userId) ?? [];
   }

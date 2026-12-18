@@ -5,7 +5,7 @@ export const SESSION_COOKIE = "day35_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-export type Caller = { tenantId: string; via: "key" } | { tenantId: string; via: "session"; user: AuthUser };
+export type Caller = { tenantId: string; via: "key" | "mcp" } | { tenantId: string; via: "session"; user: AuthUser };
 
 const json = (body: unknown, status: number) => Response.json(body, { status });
 const unauthorised = () => json({ error: "Sign in, or send an API key as Authorization: Bearer <key>" }, 401);
@@ -34,6 +34,17 @@ export function withSession(request: Request, response: Response): Response {
   return updated;
 }
 
+const vouched = new WeakMap<Request, string>();
+
+/**
+ * Marks a request this Worker built itself, for a tenant it has already resolved. The MCP server uses it to call
+ * other routes in process, since an OAuth token in its `Authorization` header means nothing to them.
+ */
+export function onBehalfOf(request: Request, tenantId: string): Request {
+  vouched.set(request, tenantId);
+  return request;
+}
+
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("Origin");
   if (!origin) return true;
@@ -43,6 +54,9 @@ function sameOrigin(request: Request): boolean {
 }
 
 export async function identify(request: Request, env: AuthEnv, workos: Workos | null, { keys }: { keys: boolean }): Promise<Caller | Response> {
+  const tenantId = keys ? vouched.get(request) : undefined;
+  if (tenantId) return { tenantId, via: "mcp" };
+
   const bearer = request.headers.get("Authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (keys && bearer) {
     const tenantId = await tenantForKey(env.DB, bearer);

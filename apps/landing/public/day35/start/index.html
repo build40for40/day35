@@ -181,7 +181,7 @@
     <script>
       const local = location.hostname === "localhost" && location.port === "8787";
       const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
-      const MCP_URL = "https://build40for40.com/day35/api/mcp";
+      const MCP_URL = "https://day35.build40for40.com/mcp";
       const SKILL_URL = "https://raw.githubusercontent.com/build40for40/day35/main/skills/morning-plays/SKILL.md";
       const CONTRACT_VERSION = "0.4";
       const BATCH = 500;
@@ -297,9 +297,13 @@
           state: (s) => `${plural(s.shows, "show")}, ${plural(s.topics, "topic")}, ${plural(s.relationships, "relationship")}` },
         { id: "content", title: "Bring your content in", done: (s) => s.assets > 0, state: (s) => plural(s.assets, "episode or post", "episodes and posts") },
         { id: "people", title: "Add your amplifiers", done: (s) => s.audience_members > 0, state: (s) => plural(s.audience_members, "person", "people") },
-        { id: "claude", title: "Connect Claude", done: (s) => s.api_keys > 0, state: (s) => (s.api_keys > 0 ? plural(s.api_keys, "live key") : "No key yet") },
+        { id: "claude", title: "Connect Claude", done: (s) => connected() || s.api_keys > 0,
+          state: (s) => [connected() && "Connector added", s.api_keys > 0 && plural(s.api_keys, "live key")].filter(Boolean).join(", ") || "Not connected yet" },
         { id: "plays", title: "Your first morning plays", done: () => false, state: () => "Lands after the first morning run" },
       ];
+
+      const connectedKey = () => `day35-connected-${me.tenant.id}`;
+      const connected = () => localStorage.getItem(connectedKey()) === "yes";
 
       function renderStatus() {
         const s = me.setup;
@@ -728,10 +732,16 @@
       // Step 4: Claude
 
       function claudeStep() {
+        const connectedButton = el("button", { type: "button", class: "primary" }, "Done, it's connected");
+        connectedButton.addEventListener("click", () => {
+          localStorage.setItem(connectedKey(), "yes");
+          renderStatus();
+          toast("Claude's in. Nice.");
+        });
         const out = el("div");
-        const make = el("button", { type: "button", class: "primary", id: "make-key" }, "Make my key");
+        const make = el("button", { type: "button", id: "make-key" }, "Make my key");
         make.addEventListener("click", busy(make, async () => {
-          const { key } = await send("POST", "/keys", { name: "Claude morning plays" });
+          const { key } = await send("POST", "/keys", { name: "Script" });
           const command = `claude mcp add --transport http day35 ${MCP_URL} --header "Authorization: Bearer ${key}"`;
           out.replaceChildren(el("div", { class: "key" },
             el("p", { class: "warn" }, "This is the only time you'll see it. Copy it somewhere safe now."),
@@ -744,7 +754,16 @@
         }));
 
         return step("claude", 3,
-          el("p", {}, "Claude is the brain. It needs a key to read your store and save your plays. Keys are like toothbrushes: one per Claude, never shared."),
+          el("p", {}, "Claude is the brain. Add this URL as a connector and sign in with the same account you're using here, so it reads your store and saves your plays."),
+          el("pre", {}, MCP_URL),
+          el("div", { class: "buttons" }, el("button", { type: "button", onclick: () => copy(MCP_URL) }, "Copy URL")),
+          el("ol", { class: "howto" },
+            el("li", {}, "In Claude, open Settings, then Connectors, then ", el("strong", {}, "Add custom connector"), ". Paste the URL and hit Connect."),
+            el("li", {}, "Sign in when it asks. Check it says you, then Continue."),
+            el("li", {}, "In Claude Code it's ", el("code", {}, `claude mcp add --transport http day35 ${MCP_URL}`), ", then ", el("code", {}, "/mcp"), " to sign in.")),
+          el("div", { class: "buttons" }, connectedButton),
+          el("p", { class: "label" }, "Scripts and the CMS bridge"),
+          el("p", {}, "Things that can't sign in send an API key instead. Keys are like toothbrushes: one per script, never shared."),
           el("div", { class: "buttons" }, make),
           out,
           el("p", { class: "label" }, "Then set up the morning run"),
@@ -773,7 +792,7 @@
           el("div", { class: "progress" }, el("div", { class: "bar" }, el("span")), el("span", { id: "count" })),
           el("div", { class: "allset", id: "allset", hidden: true },
             el("strong", {}, "You're all set 🎉"),
-            el("p", {}, "The brain is fed and Claude has the keys. Your plays live here from tomorrow morning."),
+            el("p", {}, "The brain is fed and Claude is plugged in. Your plays live here from tomorrow morning."),
             el("a", { class: "button primary", href: "/day35/plays/" }, "Go to my plays →")),
           ...steps);
         renderStatus();

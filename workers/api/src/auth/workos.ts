@@ -18,6 +18,8 @@ export interface SignIn {
   organizationId?: string;
   refreshToken: string;
   sealedSession: string;
+  /** The AuthKit session, from the access token's `sid`, for ending it with `sessionLogoutUrl`. */
+  sessionId: string | null;
 }
 
 /** `sealedSession` is set when the access token had expired and the session was refreshed. */
@@ -33,9 +35,20 @@ export interface Workos {
   switchOrganization(refreshToken: string, organizationId: string): Promise<string>;
   checkSession(sealedSession: string): Promise<SessionCheck>;
   logoutUrl(sealedSession: string, returnTo: string): Promise<string | null>;
+  /** Ends an AuthKit session, then sends the browser to `returnTo`, which must be one of the client's logout URIs. */
+  sessionLogoutUrl(sessionId: string, returnTo: string): string;
   organizationIdsFor(userId: string): Promise<string[]>;
   createOrganization(name: string): Promise<{ id: string; name: string }>;
   addAdmin(organizationId: string, userId: string): Promise<void>;
+}
+
+function sessionIdOf(accessToken: string): string | null {
+  try {
+    const { sid } = JSON.parse(atob((accessToken.split(".")[1] ?? "").replaceAll("-", "+").replaceAll("_", "/"))) as { sid?: unknown };
+    return typeof sid === "string" && sid ? sid : null;
+  } catch {
+    return null;
+  }
 }
 
 const user = ({ id, email, firstName, lastName }: AuthUser): AuthUser => ({ id, email, firstName, lastName });
@@ -56,7 +69,13 @@ export function workosFor(env: AuthEnv): Workos | null {
     async signIn(code) {
       const auth = await users.authenticateWithCode({ code, clientId, session });
       if (!auth.sealedSession) throw new Error("WorkOS returned no sealed session");
-      return { user: user(auth.user), organizationId: auth.organizationId, refreshToken: auth.refreshToken, sealedSession: auth.sealedSession };
+      return {
+        user: user(auth.user),
+        organizationId: auth.organizationId,
+        refreshToken: auth.refreshToken,
+        sealedSession: auth.sealedSession,
+        sessionId: sessionIdOf(auth.accessToken),
+      };
     },
 
     async switchOrganization(refreshToken, organizationId) {
@@ -77,6 +96,8 @@ export function workosFor(env: AuthEnv): Workos | null {
     },
 
     logoutUrl: (sealedSession, returnTo) => load(sealedSession).getLogoutUrl({ returnTo }).catch(() => null),
+
+    sessionLogoutUrl: (sessionId, returnTo) => users.getLogoutUrl({ sessionId, returnTo }),
 
     async organizationIdsFor(userId) {
       const memberships = await users.listOrganizationMemberships({ userId, statuses: ["active"] });
