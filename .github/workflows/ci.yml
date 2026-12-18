@@ -52,6 +52,7 @@ jobs:
           VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANALYTICS_KEY_ENCRYPTION_KEY: ${{ secrets.ANALYTICS_KEY_ENCRYPTION_KEY }}
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: workers/api
@@ -64,6 +65,7 @@ jobs:
             VOYAGE_API_KEY
             TYPESAFE_API_KEY
             ANTHROPIC_API_KEY
+            ANALYTICS_KEY_ENCRYPTION_KEY
       - uses: build40for40/actions/deploy-worker@v1
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}

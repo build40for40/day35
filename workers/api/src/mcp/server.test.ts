@@ -28,22 +28,32 @@ async function tool<T = unknown>(tenant: StoreTenant, name: string, args: Record
   return JSON.parse(result.content[0]!.text) as T;
 }
 
+async function execute<T = unknown>(tenant: StoreTenant, code: string, search = true): Promise<T> {
+  return tool<T>(tenant, "execute", { code }, search);
+}
+
+async function executeError(tenant: StoreTenant, code: string): Promise<string> {
+  return toolError(tenant, "execute", { code });
+}
+
 async function toolError(tenant: StoreTenant, name: string, args: Record<string, unknown> = {}, search = true): Promise<string> {
   const result = await mcp<ToolResult>(tenant, "tools/call", { name, arguments: args }, search);
   expect(result.isError).toBe(true);
   return result.content[0]!.text;
 }
 
-const STORE_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "update_tags", "log_contact"];
-const PLAYS_TOOLS = ["add_note", "forget_note", "list_notes", "list_occasions", "list_plays", "save_plays", "skip_play"];
-const ONBOARDING_TOOLS = ["get_onboarding", "save_answer", "set_vocabulary", "add_content", "add_amplifiers"];
-const MEMBER_TOOLS = ["list_members", "remove_member", "list_invites", "create_invite", "revoke_invite"];
+const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "list_notes", "get_onboarding", "list_members", "list_invites"];
 
 describe("MCP server", () => {
-  it("lists every store, plays, onboarding and member tool, with the tenant's topics in the search filter", async () => {
+  it("lists the read tools and one execute tool, with the tenant's topics in the search filter", async () => {
     const tenant = await seedStore();
-    const { tools } = await mcp<{ tools: Tool[] }>(tenant, "tools/list");
-    expect(tools.map((t) => t.name).sort()).toEqual([...STORE_TOOLS, ...PLAYS_TOOLS, ...ONBOARDING_TOOLS, ...MEMBER_TOOLS].sort());
+    const { tools } = await mcp<{ tools: (Tool & { annotations?: { readOnlyHint?: boolean } })[] }>(tenant, "tools/list");
+    expect(tools.map((t) => t.name).sort()).toEqual([...READ_TOOLS, "execute"].sort());
+    for (const t of tools) expect(t.annotations?.readOnlyHint, t.name).toBe(t.name !== "execute");
+    const execute = tools.find((t) => t.name === "execute")!;
+    for (const name of ["updateTags", "logContact", "savePlays", "skipPlay", "addNote", "forgetNote", "saveAnswer", "setVocabulary", "addContent", "addAmplifiers", "removeMember", "createInvite", "revokeInvite"]) {
+      expect(execute.description).toContain(`${name}: (input`);
+    }
     const search = tools.find((t) => t.name === "search_content")!;
     expect(search.inputSchema.properties.filters!.properties!.topic!.enum).toEqual(["deeptech", "fundraising"]);
     for (const t of tools) expect(t.description.length, t.name).toBeGreaterThan(80);
@@ -91,22 +101,45 @@ describe("MCP server", () => {
     expect(gaps.missing_platform!.map((w) => w.id)).toEqual(["w4", "w3"]);
   });
 
-  it("updates tags and logs a contact", async () => {
+  it("updates tags and logs a contact through execute", async () => {
     const tenant = await seedStore();
-    const asset = await tool<{ needs_review: boolean; topics: { id: string }[] }>(tenant, "update_tags", {
-      asset_id: "w3-youtube",
-      tagged_by: "agent",
-      topics: [{ id: "deeptech", confidence: 0.95 }],
-    });
+    const asset = await execute<{ needs_review: boolean; topics: { id: string }[] }>(
+      tenant,
+      `async () => day35.updateTags({ asset_id: "w3-youtube", tagged_by: "agent", topics: [{ id: "deeptech", confidence: 0.95 }] })`,
+    );
     expect(asset).toMatchObject({ needs_review: false, topics: [{ id: "deeptech" }] });
-    expect(await toolError(tenant, "update_tags", { asset_id: "w3-youtube", topics: [{ id: "crypto" }] })).toMatch(/Unknown topic ids: crypto/);
+    expect(await executeError(tenant, `async () => day35.updateTags({ asset_id: "w3-youtube", topics: [{ id: "crypto" }] })`)).toMatch(
+      /day35.updateTags: Unknown topic ids: crypto/,
+    );
 
-    const member = await tool<{ days_since_contact: number; contacts: unknown[] }>(tenant, "log_contact", {
-      audience_member_id: "m-nina",
-      channel: "whatsapp",
-    });
+    const member = await execute<{ days_since_contact: number; contacts: unknown[] }>(
+      tenant,
+      `async () => day35.logContact({ audience_member_id: "m-nina", channel: "whatsapp" })`,
+    );
     expect(member).toMatchObject({ days_since_contact: 0, contacts: [{ channel: "whatsapp" }] });
-    expect(await toolError(tenant, "log_contact", { audience_member_id: "m-olive" })).toMatch(/opted out/);
+    expect(await executeError(tenant, `async () => day35.logContact({ audience_member_id: "m-olive" })`)).toMatch(/opted out/);
+  });
+
+  it("chains reads and writes in one script, and says what saved before a failure", async () => {
+    const tenant = await seedStore();
+    const contacted = await execute<string[]>(
+      tenant,
+      `async () => {
+        const { amplifiers } = await day35.findAmplifiers({ asset_id: "w3-youtube" });
+        const sophie = amplifiers.find((a) => a.id === "m-sophie");
+        const member = await day35.logContact({ audience_member_id: sophie.id, channel: "email", asset_id: "w3-youtube" });
+        return member.contacts.map((c) => c.channel);
+      }`,
+    );
+    expect(contacted).toEqual(["email"]);
+
+    const error = await executeError(
+      tenant,
+      `async () => { await day35.logContact({ audience_member_id: "m-nina" }); await day35.getAsset({ asset_id: "nope" }); }`,
+    );
+    expect(error).toMatch(/day35.getAsset: No asset nope/);
+    expect(error).toMatch(/Finished before it: day35.logContact\./);
+    expect(await executeError(tenant, `async () => day35.skipPlay({ play_id: "p1", reason: "bored" })`)).toMatch(/day35.skipPlay: .*reason/s);
   });
 
   it("wraps the plays routes", async () => {
@@ -115,22 +148,25 @@ describe("MCP server", () => {
     const { occasions } = await tool<{ occasions: { name: string }[] }>(tenant, "list_occasions", { within_days: 366 });
     expect(occasions.map((o) => o.name)).toEqual(["Slush"]);
 
-    const saved = await tool<{ plays: { id: string }[]; notification: { title: string } }>(tenant, "save_plays", {
-      run_date: "2026-01-01",
-      plays: [{ rung: "caught_up", headline: "All caught up", why_now: "Everything is out everywhere.", trigger: { kind: "none", label: "Nothing today" } }],
-    });
+    const saved = await execute<{ plays: { id: string }[]; notification: { title: string } }>(
+      tenant,
+      `async () => day35.savePlays({
+        run_date: "2026-01-01",
+        plays: [{ rung: "caught_up", headline: "All caught up", why_now: "Everything is out everywhere.", trigger: { kind: "none", label: "Nothing today" } }],
+      })`,
+    );
     expect(saved.plays).toHaveLength(1);
     const playId = saved.plays[0]!.id;
 
     const listed = await tool<{ plays: { id: string }[] }>(tenant, "list_plays", { date: "2026-01-01" });
     expect(listed.plays.map((p) => p.id)).toContain(playId);
 
-    const skipped = await tool(tenant, "skip_play", { play_id: playId, reason: "wrong_tone", note: "Too chirpy" });
+    const skipped = await execute(tenant, `async () => day35.skipPlay({ play_id: ${JSON.stringify(playId)}, reason: "wrong_tone", note: "Too chirpy" })`);
     expect(skipped).toMatchObject({ id: playId, status: "skipped", skip_reason: "wrong_tone", skip_note: "Too chirpy" });
-    expect(await toolError(tenant, "skip_play", { play_id: "nope", reason: "other" })).toMatch(/Not found/);
-    const note = await tool<{ id: string }>(tenant, "add_note", { body: "Ask founders only once it's posted", play_id: playId });
+    expect(await executeError(tenant, `async () => day35.skipPlay({ play_id: "nope", reason: "other" })`)).toMatch(/Not found/);
+    const note = await execute<{ id: string }>(tenant, `async () => day35.addNote({ body: "Ask founders only once it's posted", play_id: ${JSON.stringify(playId)} })`);
     expect((await tool<{ notes: { body: string }[] }>(tenant, "list_notes", {})).notes.map((n) => n.body)).toEqual(["Ask founders only once it's posted"]);
-    await tool(tenant, "forget_note", { note_id: note.id });
+    await execute(tenant, `async () => day35.forgetNote({ note_id: ${JSON.stringify(note.id)} })`);
     expect((await tool<{ notes: unknown[] }>(tenant, "list_notes", {})).notes).toEqual([]);
   });
 
@@ -138,7 +174,7 @@ describe("MCP server", () => {
     await seedStore();
     const other = await keyedTenant();
     expect(await toolError(other, "get_asset", { asset_id: "w1-youtube" })).toBe("No asset w1-youtube");
-    expect(await toolError(other, "log_contact", { audience_member_id: "m-nina" })).toBe("No audience member m-nina");
+    expect(await executeError(other, `async () => day35.logContact({ audience_member_id: "m-nina" })`)).toMatch(/^Error: day35.logContact: No audience member m-nina/);
     expect((await tool<{ results: unknown[] }>(other, "search_content", { query: "quantum research" })).results).toEqual([]);
   });
 });

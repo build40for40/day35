@@ -3,8 +3,9 @@ import { recomputeRanks } from "../pipeline/ranks.ts";
 import { METRIC_KEYS, type MetricKey, type Metrics } from "./metrics.ts";
 import { mergeResults, defaultRegistry, type SourceRegistry } from "./registry.ts";
 import { createRobotsGate } from "./robots.ts";
+import { decryptSecret } from "./secrets.ts";
 import { SETTLED_REASONS } from "./reasons.ts";
-import type { AssetRef, MetricSource, NotAvailableReason, SourceContext, SourceResult } from "./types.ts";
+import type { AssetRef, MetricSource, NotAvailableReason, SourceContext, SourceResult, UnipileAccess } from "./types.ts";
 
 /** How many assets one run takes per tenant. Each is at most one page request, so a run stays well inside a Worker's limits. */
 export const BATCH_SIZE = 25;
@@ -50,6 +51,8 @@ export interface CollectOptions {
   assetId?: string;
   /** Collect assets even if they were tried recently. */
   force?: boolean;
+  /** The Worker secret that encrypts tenants' stored credentials. Without it a saved Unipile connection can't be used. */
+  encryptionKey?: string;
 }
 
 type DueRow = AssetRef & Record<MetricKey, number | null>;
@@ -93,6 +96,15 @@ async function countDue(db: TenantDb, opts: CollectOptions, now: Date): Promise<
     ...params,
   );
   return row?.n ?? 0;
+}
+
+/** The tenant's Unipile connection with its key decrypted, or all nulls when there is none or it can't be read. */
+async function loadUnipileAccess(db: TenantDb, encryptionKey: string | undefined): Promise<UnipileAccess> {
+  const none: UnipileAccess = { dsn: null, apiKey: null, accountId: null };
+  const row = await db.first<{ dsn_host: string; account_id: string; api_key_enc: string }>("SELECT dsn_host, account_id, api_key_enc FROM unipile_connections WHERE tenant_id = ?1");
+  if (!row || !encryptionKey) return none;
+  const apiKey = await decryptSecret(row.api_key_enc, encryptionKey, db.tenantId);
+  return apiKey ? { dsn: row.dsn_host, apiKey, accountId: row.account_id } : none;
 }
 
 async function callSource(source: MetricSource, asset: AssetRef, ctx: SourceContext): Promise<SourceResult> {
@@ -179,7 +191,8 @@ export async function collectTenant(db: TenantDb, opts: CollectOptions): Promise
   const fetchFn = opts.fetch ?? fetch;
   const registry = opts.registry ?? defaultRegistry;
   const started = nowFn();
-  const ctx: SourceContext = { fetch: fetchFn, robots: createRobotsGate(fetchFn), now: nowFn };
+  const unipile = await loadUnipileAccess(db, opts.encryptionKey);
+  const ctx: SourceContext = { fetch: fetchFn, robots: createRobotsGate(fetchFn), now: nowFn, unipile };
 
   const rows = await dueAssets(db, opts, started, Math.min(Math.max(opts.limit ?? BATCH_SIZE, 1), 100));
   const results: AssetOutcome[] = [];

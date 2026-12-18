@@ -34,7 +34,7 @@ Send the highest rung you can fill. The notification goes out **every day**, so 
 
 ## Tools
 
-The content and audience tools come from the store's MCP server (see `docs/architecture.md`, "Agent tools"). The plays tools wrap the plays routes (see `docs/plays.md`). Names may shift while the MCP server is being built, so match by purpose.
+The content and audience tools come from the store's MCP server (see `docs/architecture.md`, "Agent tools"). The plays tools wrap the plays routes (see `docs/plays.md`). Reads are tools of their own. Every save goes through `execute`, which runs a short script against `day35.*` and can chain several saves in one call.
 
 | Purpose | Tool |
 | --- | --- |
@@ -46,9 +46,9 @@ The content and audience tools come from the store's MCP server (see `docs/archi
 | Who should push this, and why | `find_amplifiers` |
 | One person: segment, topics, channel, consent, last contact | `get_audience_member` |
 | What the host told you before | `list_notes` (`GET /plays/notes`) |
-| Remember a correction | `add_note` (`POST /plays/notes`), `forget_note` |
-| Save the run | `save_plays` (`POST /plays`) |
-| Skip a play with a reason | `skip_play` (`PATCH /plays/:id`) |
+| Save the run | `execute` calling `day35.savePlays` (`POST /plays`) |
+| Skip a play with a reason | `execute` calling `day35.skipPlay` (`PATCH /plays/:id`) |
+| Remember a correction | `execute` calling `day35.addNote` or `day35.forgetNote` |
 
 You also have web search for today's news.
 
@@ -74,7 +74,7 @@ You also have web search for today's news.
    - A public post about other people's news tags them: list each company or person in the action's `mentions`, as the host would type them after an @. Portfolio helping portfolio is the point, so the people in it reshare it.
    - Calls get 3 talking points, not a script.
    - Never invent facts, numbers or quotes. A clip's `quote` is copied from the transcript.
-8. **Save** with `save_plays`: `{ "plays": [...] }`, best first. It returns `checks`, the lessons the host already taught that this run breaks. Fix every check at level `fix` and save again; rerunning the same day replaces the plays nobody has touched yet, so it's safe. A `consider` check is usually right too.
+8. **Save** with `execute`: a script that calls `day35.savePlays({ plays: [...] })`, best first, and returns its `notification` and `checks`. The checks are lessons the host already taught that this run breaks: fix every one at level `fix` and save again (rerunning the same day replaces the plays nobody has touched yet, so it's safe). A `consider` check is usually right too.
 9. **Finish** with the notification and nothing else, because your last message is what lands on their phone:
 
 ```
@@ -83,7 +83,7 @@ You also have web search for today's news.
 <notification.url>
 ```
 
-`save_plays` returns the `notification` for you. Don't add a preamble or a summary.
+`day35.savePlays` returns the `notification` for you. Don't add a preamble or a summary.
 
 ## The play shape
 
@@ -144,10 +144,10 @@ In Claude, connect the store's MCP server, then create a scheduled task for 6:00
 
 > Run my morning plays.
 
-The notification Claude sends when the task finishes is the morning message. Replying in that conversation is how the host steers it. "Make the Sophie one less formal" gets a rewritten draft in the chat to copy. "Skip the bench photo, I posted it last month" gets the play skipped with `posted_recently` through `skip_play` (`PATCH /plays/:id`), so tomorrow's run remembers.
+The notification Claude sends when the task finishes is the morning message. Replying in that conversation is how the host steers it. "Make the Sophie one less formal" gets a rewritten draft in the chat to copy. "Skip the bench photo, I posted it last month" gets the play skipped with `posted_recently` through `execute` (`day35.skipPlay`, `PATCH /plays/:id`), so tomorrow's run remembers.
 
 ## Learning from the host
 
-A correction is worth more than a play. When the host says something that should hold every morning, not just today ("never message founders before it's posted", "the LP group hates emoji"), save it with `add_note` in their words, one lesson per note, and say "Noted, from tomorrow on." Don't note one-offs ("make this one shorter"). If a new note replaces an old one, `forget_note` the old. The host can also leave notes from the Play page.
+A correction is worth more than a play. When the host says something that should hold every morning, not just today ("never message founders before it's posted", "the LP group hates emoji"), save it with `day35.addNote` in their words, one lesson per note, and say "Noted, from tomorrow on." Don't note one-offs ("make this one shorter"). If a new note replaces an old one, `day35.forgetNote` the old. The host can also leave notes from the Play page.
 
 When a lesson can be checked, it also becomes a case in `evals/` (see its README), so it never quietly comes back.

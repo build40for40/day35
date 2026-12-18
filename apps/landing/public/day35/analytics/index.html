@@ -172,7 +172,7 @@
         ["email_open_rate", "Best open rate"],
         ["change", "Biggest mover"],
       ];
-      const SOURCE_NAMES = { "public-page": "the public page", import: "your import" };
+      const SOURCE_NAMES = { "public-page": "the public page", unipile: "Unipile", import: "your import" };
 
       const state = { filters: { show: "", kind: "", platform: "", sort: "published_at" }, offset: 0, items: [], total: 0, sources: [], shows: new Map() };
       let me = null;
@@ -278,6 +278,9 @@
         return el("div", { class: "empty" },
           el("strong", {}, "We couldn't read this one publicly. Connect a source to see it."),
           reason ? el("p", {}, reason) : null,
+          asset.platform === "linkedin" && asset.status.reason === "not_connected"
+            ? el("p", {}, "Got your own Unipile account? Connect it (PUT /analytics/connections/unipile with your Unipile address, API key and LinkedIn account id) and we'll read impressions and reactions through it. It uses your own LinkedIn session, so LinkedIn can restrict the account. Your call.")
+            : null,
           planned.length
             ? el("p", {}, `Not switched on yet, but coming for ${PLATFORMS[asset.platform] ?? asset.platform}: ${planned.map((s) => `${s.label} (adds ${s.unlocks.slice(0, 3).join(", ")})`).join("; ")}.`)
             : null);

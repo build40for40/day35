@@ -20,19 +20,19 @@ export const QUESTIONS = [
     id: "shows",
     question: "What do you make?",
     hint: "Your podcasts, newsletters, channels and series. Say what language each one is in and how often it comes out.",
-    use: "The shows list, through set_vocabulary.",
+    use: "The shows list, through day35.setVocabulary.",
   },
   {
     id: "content",
     question: "Where does it all live?",
     hint: "Links to your YouTube channel, podcast feed, newsletter archive or a spreadsheet. Say where the transcripts are if you have them.",
-    use: "Where to find their content to add with add_content. Read public feeds and pages with your own tools.",
+    use: "Where to find their content to add with day35.addContent. Read public feeds and pages with your own tools.",
   },
   {
     id: "topics",
     question: "What do you keep coming back to?",
     hint: "The themes you talk about, in your own words. Bonus points for what doesn't count, like “fundraising, but not crypto”.",
-    use: "The topics list, through set_vocabulary: their words become labels, and what counts and doesn't becomes belongs and not_belongs.",
+    use: "The topics list, through day35.setVocabulary: their words become labels, and what counts and doesn't becomes belongs and not_belongs.",
   },
   {
     id: "questions",
@@ -44,7 +44,7 @@ export const QUESTIONS = [
     id: "people",
     question: "Who could give your stuff a shove?",
     hint: "Name some people, how you know them (guest, client, investor, mate) and where they post. If anyone has asked not to be contacted, say so.",
-    use: "The relationships list, through set_vocabulary, and the amplifiers to add with add_amplifiers. Anyone who asked not to be contacted is opted_out.",
+    use: "The relationships list, through day35.setVocabulary, and the amplifiers to add with day35.addAmplifiers. Anyone who asked not to be contacted is opted_out.",
   },
   {
     id: "off_limits",

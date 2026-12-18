@@ -40,8 +40,20 @@ export type SourceResult =
   | { ok: true; captured_at: string; metrics: Metrics }
   | { ok: false; reason: NotAvailableReason; detail?: string };
 
+/**
+ * What the Unipile source needs, resolved by the collector from the tenant's own saved connection (the key decrypted in
+ * memory for this run only). All null when the tenant hasn't connected one or it can't be read.
+ */
+export interface UnipileAccess {
+  dsn: string | null;
+  apiKey: string | null;
+  accountId: string | null;
+}
+
 export interface SourceContext {
   fetch: typeof fetch;
+  /** Only set for sources that need a connection. Never logged. */
+  unipile?: UnipileAccess;
   /** Reads robots.txt once per host per run; shared by every asset in the run. */
   robots: RobotsGate;
   now: () => Date;

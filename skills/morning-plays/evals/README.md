@@ -2,7 +2,7 @@
 
 How the host's feedback stays learned. Three layers, from quickest to sturdiest:
 
-1. **Notes.** The host's corrections for their own space, saved with `add_note` and read first every morning. Taste, not rules.
+1. **Notes.** The host's corrections for their own space, saved with `day35.addNote` and read first every morning. Taste, not rules.
 2. **The playbook** (`../SKILL.md`). Lessons that hold for every host.
 3. **Evals, here.** Every lesson that can be checked becomes a case, so a playbook change that brings an old mistake back fails before it ships.
 
@@ -10,7 +10,7 @@ How the host's feedback stays learned. Three layers, from quickest to sturdiest:
 
 ## Two kinds of check
 
-- **Code checks** are exact. They live in `workers/api/src/plays/checks.ts`, run on every `save_plays` (the response's `checks`, which the playbook must fix before finishing) and in the API's tests, which load every case's `rejected-run.json` and expect the rules in its `rejected_run_trips` to fire.
+- **Code checks** are exact. They live in `workers/api/src/plays/checks.ts`, run on every `day35.savePlays` (the response's `checks`, which the playbook must fix before finishing) and in the API's tests, which load every case's `rejected-run.json` and expect the rules in its `rejected_run_trips` to fire.
 - **Judged checks** need taste ("would a founder find this annoying?"). Each case lists them in `case.json` under `judged`, and Claude grades a run against them with the host's words in `expect.md`.
 
 ## A case
