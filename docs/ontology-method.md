@@ -186,7 +186,7 @@ A daily live build with guests, plus short videos, letters and notes. The conten
 
 - **Asset topics now answer "what is this day for":** work and business (a cold-outreach tool), home, family and food with health (a seasonal recipe book), and learning with games (a multiplayer AI-learning game). Round 1 gave all three `product_definition`.
 - **`product_definition` fell from 23% of those moments to 2%** as its sub-topics took over, with `scoping_the_mvp` (9%), `idea_selection` (7%) and `architecture_and_roles` (7%) now the main process topics.
-- **`design_brand` was still 18% of moments**, the one topic over the 15% limit, so it got its second sub-topic. The other 12 flagged topics fail only on the asset-share test, which every day trips by design.
+- **`design_brand` was still 18% of moments**, the one topic over the 15% limit, so it got its second sub-topic. The other 12 flagged topics are each under 15% of moments. They are caught by the asset-share half of the reach test, which every day trips by design, plus the hesitation test, which stays unreliable until a person has calibrated the agents' confidence.
 - **Untagged time did not change** (30% on these three days). It is real silence, so it is a property of the content and not something a list can fix.
 - **Not yet shown:** that `visual_and_ui` brings `design_brand` under the limit, that the sub-topics hold up on the other seven days, and that anyone on the team agrees with the domain labels. The next step is to re-tag all ten days and have a host hand-check two of them.
 
