@@ -24,8 +24,19 @@ export interface SignIn {
 
 /** `sealedSession` is set when the access token had expired and the session was refreshed. */
 export type SessionCheck =
-  | { ok: true; user: AuthUser; organizationId?: string; sealedSession?: string }
+  | { ok: true; user: AuthUser; organizationId?: string; role?: string; sealedSession?: string }
   | { ok: false };
+
+/** The WorkOS role that makes someone a tenant's owner. Everyone else joins with `member`. */
+export const OWNER_ROLE = "admin";
+export const MEMBER_ROLE = "member";
+
+export interface Membership {
+  id: string;
+  user: AuthUser;
+  role: string;
+  createdAt: string;
+}
 
 /** The slice of WorkOS the API uses, so tests can swap in a fake. */
 export interface Workos {
@@ -40,6 +51,10 @@ export interface Workos {
   organizationIdsFor(userId: string): Promise<string[]>;
   createOrganization(name: string): Promise<{ id: string; name: string }>;
   addAdmin(organizationId: string, userId: string): Promise<void>;
+  addMember(organizationId: string, userId: string): Promise<void>;
+  listMembers(organizationId: string): Promise<Membership[]>;
+  /** False when the membership doesn't exist or belongs to another organization. */
+  removeMember(organizationId: string, membershipId: string): Promise<boolean>;
 }
 
 function sessionIdOf(accessToken: string): string | null {
@@ -87,12 +102,12 @@ export function workosFor(env: AuthEnv): Workos | null {
     async checkSession(sealedSession) {
       const cookie = load(sealedSession);
       const auth = await cookie.authenticate();
-      if (auth.authenticated) return { ok: true, user: user(auth.user), organizationId: auth.organizationId };
+      if (auth.authenticated) return { ok: true, user: user(auth.user), organizationId: auth.organizationId, role: auth.role };
       if (String(auth.reason) !== "invalid_jwt") return { ok: false };
 
       const refreshed = await cookie.refresh({ cookiePassword }).catch(() => null);
       if (!refreshed?.authenticated || !refreshed.sealedSession) return { ok: false };
-      return { ok: true, user: user(refreshed.user), organizationId: refreshed.organizationId, sealedSession: refreshed.sealedSession };
+      return { ok: true, user: user(refreshed.user), organizationId: refreshed.organizationId, role: refreshed.role, sealedSession: refreshed.sealedSession };
     },
 
     logoutUrl: (sealedSession, returnTo) => load(sealedSession).getLogoutUrl({ returnTo }).catch(() => null),
@@ -110,7 +125,31 @@ export function workosFor(env: AuthEnv): Workos | null {
     },
 
     async addAdmin(organizationId, userId) {
-      await users.createOrganizationMembership({ organizationId, userId, roleSlug: "admin" });
+      await users.createOrganizationMembership({ organizationId, userId, roleSlug: OWNER_ROLE });
+    },
+
+    async addMember(organizationId, userId) {
+      await users.createOrganizationMembership({ organizationId, userId, roleSlug: MEMBER_ROLE });
+    },
+
+    async listMembers(organizationId) {
+      const memberships = await users.listOrganizationMemberships({ organizationId, statuses: ["active"], limit: 100 });
+      const all = await memberships.autoPagination();
+      return Promise.all(
+        all.map(async (m) => ({
+          id: m.id,
+          user: user(m.user ?? (await users.getUser(m.userId))),
+          role: m.role.slug,
+          createdAt: new Date(m.createdAt).toISOString(),
+        })),
+      );
+    },
+
+    async removeMember(organizationId, membershipId) {
+      const membership = await users.getOrganizationMembership(membershipId).catch(() => null);
+      if (membership?.organizationId !== organizationId) return false;
+      await users.deleteOrganizationMembership(membershipId);
+      return true;
     },
   };
 }

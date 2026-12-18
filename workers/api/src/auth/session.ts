@@ -1,11 +1,13 @@
 import { tenantForKey } from "../keys/keys.ts";
-import { workosFor, type AuthEnv, type AuthUser, type Workos } from "./workos.ts";
+import { OWNER_ROLE, workosFor, type AuthEnv, type AuthUser, type Workos } from "./workos.ts";
 
 export const SESSION_COOKIE = "day35_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-export type Caller = { tenantId: string; via: "key" | "mcp" } | { tenantId: string; via: "session"; user: AuthUser };
+export type Role = "owner" | "member";
+
+export type Caller = { tenantId: string; via: "key" | "mcp" } | { tenantId: string; via: "session"; user: AuthUser; role: Role };
 
 const json = (body: unknown, status: number) => Response.json(body, { status });
 const unauthorised = () => json({ error: "Sign in, or send an API key as Authorization: Bearer <key>" }, 401);
@@ -72,7 +74,7 @@ export async function identify(request: Request, env: AuthEnv, workos: Workos | 
   if (session.sealedSession) refreshedCookies.set(request, sessionCookie(session.sealedSession));
   // SameSite=Lax still lets other build40for40.com apps post here, so writes check the origin too.
   if (!SAFE_METHODS.has(request.method) && !sameOrigin(request)) return json({ error: "Wrong origin" }, 403);
-  return { tenantId: session.organizationId, via: "session", user: session.user };
+  return { tenantId: session.organizationId, via: "session", user: session.user, role: session.role === OWNER_ROLE ? "owner" : "member" };
 }
 
 /**

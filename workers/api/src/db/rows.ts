@@ -19,6 +19,20 @@ export interface ApiKeyRow {
   revoked_at: string | null;
 }
 
+export interface InviteRow {
+  id: string;
+  tenant_id: string;
+  token_hash: string;
+  label: string | null;
+  created_by: string;
+  inviter_name: string;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+  used_by: string | null;
+  revoked_at: string | null;
+}
+
 export interface TopicRow {
   tenant_id: string;
   id: string;
