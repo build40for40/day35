@@ -34,7 +34,7 @@ Send the highest rung you can fill. The notification goes out **every day**, so 
 
 ## Tools
 
-The content and audience tools come from the store's MCP server (see `docs/architecture.md`, "Agent tools"). The plays tools wrap the plays routes (see `docs/plays.md`). Names may shift while the MCP server is being built, so match by purpose.
+The content and audience tools come from the store's MCP server (see `docs/architecture.md`, "Agent tools"). The plays tools wrap the plays routes (see `docs/plays.md`). Reads are tools of their own. Every save goes through `execute`, which runs a short script against `day35.*` and can chain several saves in one call.
 
 | Purpose | Tool |
 | --- | --- |
@@ -45,8 +45,8 @@ The content and audience tools come from the store's MCP server (see `docs/archi
 | Gaps: missing platforms, top-decile not reposted, people not contacted | `list_gaps` |
 | Who should push this, and why | `find_amplifiers` |
 | One person: segment, topics, channel, consent, last contact | `get_audience_member` |
-| Save the run | `save_plays` (`POST /plays`) |
-| Skip a play with a reason | `skip_play` (`PATCH /plays/:id`) |
+| Save the run | `execute` calling `day35.savePlays` (`POST /plays`) |
+| Skip a play with a reason | `execute` calling `day35.skipPlay` (`PATCH /plays/:id`) |
 
 You also have web search for today's news.
 
@@ -69,7 +69,7 @@ You also have web search for today's news.
    - Group messages say what you want from the group ("a comment in the first hour helps").
    - Calls get 3 talking points, not a script.
    - Never invent facts, numbers or quotes. A clip's `quote` is copied from the transcript.
-8. **Save** with `save_plays`: `{ "plays": [...] }`, best first. Rerunning the same day replaces the plays nobody has touched yet, so it's safe to run again.
+8. **Save** with `execute`: a script that calls `day35.savePlays({ plays: [...] })`, best first, and returns its `notification`. Rerunning the same day replaces the plays nobody has touched yet, so it's safe to run again.
 9. **Finish** with the notification and nothing else, because your last message is what lands on their phone:
 
 ```
@@ -78,7 +78,7 @@ You also have web search for today's news.
 <notification.url>
 ```
 
-`save_plays` returns the `notification` for you. Don't add a preamble or a summary.
+`day35.savePlays` returns the `notification` for you. Don't add a preamble or a summary.
 
 ## The play shape
 
@@ -134,4 +134,4 @@ In Claude, connect the store's MCP server, then create a scheduled task for 6:00
 
 > Run my morning plays.
 
-The notification Claude sends when the task finishes is the morning message. Replying in that conversation is how the host steers it. "Make the Sophie one less formal" gets a rewritten draft in the chat to copy. "Skip the bench photo, I posted it last month" gets the play skipped with `posted_recently` through `skip_play` (`PATCH /plays/:id`), so tomorrow's run remembers.
+The notification Claude sends when the task finishes is the morning message. Replying in that conversation is how the host steers it. "Make the Sophie one less formal" gets a rewritten draft in the chat to copy. "Skip the bench photo, I posted it last month" gets the play skipped with `posted_recently` through `execute` (`day35.skipPlay`, `PATCH /plays/:id`), so tomorrow's run remembers.

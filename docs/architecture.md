@@ -325,14 +325,22 @@ There's no `describe_schema` tool. The schema is fixed and versioned in `package
 | `get_audience_member` | `GET /audience/:id` | Segment, topics, channels, last contact |
 | `related` | `GET /related` | Works that share topics or people with a given asset, work or member |
 | `list_gaps` | `GET /gaps` | Missing platforms, missing derivatives, top decile work not reposted lately, members not contacted lately |
-| `update_tags` | `PATCH /assets/:id` | Writes tags with provenance and confidence, flagged for review below the threshold |
-| `log_contact` | `PATCH /audience/:id` | Records that someone was contacted |
+| `execute` | The `day35.*` API below | Runs the agent's script, so every save goes through one tool |
 
-The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process on a request marked with the tenant the MCP request already resolved to (`onBehalfOf` in `auth/session.ts`), since an OAuth token means nothing to the plays routes. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+Reads are tools of their own, marked read-only, so a lookup never asks for approval. Every write goes through `execute`, our usual pattern for token efficiency (the kit's `agent-memory` skill, Day 24's coach): the agent writes one async arrow function that calls `day35.*`, and it runs in a fresh Dynamic Worker isolate (the `LOADER` binding, `@cloudflare/codemode`) with no network and no bindings. Each `day35.*` call runs back on the host, checked against the same Zod schema as before, so a multi-step save is one round trip and only what the script returns comes back. The API holds every read too, so a script can find someone and log the contact in one call. `execute`'s description carries the `day35.*` declarations, generated from those schemas (`workers/api/src/mcp/execute.ts`, with the operations in `operations.ts`).
 
-Onboarding has its own tools, in `workers/api/src/mcp/onboarding.ts`, so a creator can be set up by talking to Claude instead of filling in forms. `get_onboarding` returns the setup questions, the answers so far and the `next` steps. `save_answer` keeps a reply in the creator's words. `set_vocabulary` replaces whichever of the shows, topics and relationships lists it's given, with ids slugged from labels and `none` always kept. `add_content` and `add_amplifiers` take a few fields per item (a title, a URL and a date, or a name and how the creator knows them), draft full contract records from them and run them through the same import as `POST /import`. The `onboard` prompt walks an agent through all of it, and the setup page hands over to it.
+| `day35.*` write | Backed by | Purpose |
+| --- | --- | --- |
+| `updateTags` | `PATCH /assets/:id` | Writes tags with provenance and confidence, flagged for review below the threshold |
+| `logContact` | `PATCH /audience/:id` | Records that someone was contacted |
+| `savePlays`, `skipPlay` | `POST /plays`, `PATCH /plays/:id` | The morning run, and a skip with its reason |
+| `saveAnswer`, `setVocabulary`, `addContent`, `addAmplifiers` | The onboarding code | Setting a creator up by talking to them |
 
-The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions and the server's instructions.
+The same MCP server also serves the plays reads from [plays.md](plays.md) (`list_occasions`, `list_plays`) and its writes (`day35.savePlays`, `day35.skipPlay`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process on a request marked with the tenant the MCP request already resolved to (`onBehalfOf` in `auth/session.ts`), since an OAuth token means nothing to the plays routes. `search_content`, `list_gaps`, `find_amplifiers` and `day35.logContact` are the store calls that skill makes.
+
+Onboarding has its own operations, in `workers/api/src/mcp/onboarding.ts`, so a creator can be set up by talking to Claude instead of filling in forms. The `get_onboarding` tool returns the setup questions, the answers so far and the `next` steps. `day35.saveAnswer` keeps a reply in the creator's words. `day35.setVocabulary` replaces whichever of the shows, topics and relationships lists it's given, with ids slugged from labels and `none` always kept. `day35.addContent` and `day35.addAmplifiers` take a few fields per item (a title, a URL and a date, or a name and how the creator knows them), draft full contract records from them and run them through the same import as `POST /import`. The `onboard` prompt walks an agent through all of it, and the setup page hands over to it.
+
+The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions, `execute`'s description and the server's instructions.
 
 ### 7. Later: the feedback loop
 

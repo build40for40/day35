@@ -24,13 +24,13 @@ function nextSteps(questions: Onboarding["questions"], setup: SetupStatus): stri
   const steps: string[] = [];
   const unanswered = questions.filter((q) => q.answer === null);
   if (unanswered.length > 0) {
-    steps.push(`Ask the creator, one at a time, and save each reply with save_answer: ${unanswered.map((q) => `${q.id} ("${q.question}")`).join(", ")}.`);
+    steps.push(`Ask the creator, one at a time, and save each reply with day35.saveAnswer: ${unanswered.map((q) => `${q.id} ("${q.question}")`).join(", ")}.`);
   }
   if (setup.shows === 0 || setup.topics === 0 || setup.relationships <= 1) {
-    steps.push("Draft their shows, topics and relationships from the answers, show the creator the draft in plain words, then save it with set_vocabulary.");
+    steps.push("Draft their shows, topics and relationships from the answers, show the creator the draft in plain words, then save it with day35.setVocabulary.");
   }
-  if (setup.assets === 0) steps.push("Find their published content from the `content` answer and add it with add_content.");
-  if (setup.audience_members === 0) steps.push("Add the people from the `people` answer with add_amplifiers.");
+  if (setup.assets === 0) steps.push("Find their published content from the `content` answer and add it with day35.addContent.");
+  if (setup.audience_members === 0) steps.push("Add the people from the `people` answer with day35.addAmplifiers.");
   if (steps.length === 0) steps.push("Setup's done. Point the creator at the morning-plays skill and a daily scheduled task, and they'll get plays from tomorrow.");
   return steps;
 }
