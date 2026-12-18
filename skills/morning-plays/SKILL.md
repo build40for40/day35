@@ -115,7 +115,7 @@ You also have web search for today's news.
 }
 ```
 
-- `headline` is the whole pitch: what to do and why now, in one line of at most 90 characters. It's the lock screen line and the only words on the card, so it has to make sense alone. "Slush is in 2 weeks. Send Sophie last year's photo." "Calcore just raised. Perfect excuse to email Claire." Not a label ("Year in review season") and not a teaser.
+- `headline` is the whole pitch: what to do and why now, in one line of at most 90 characters. It's the lock screen line and the only words on the card, so it has to make sense alone. "Slush is in 2 weeks. Send Sophie last year's photo." "Calcore just raised. Perfect excuse to email Claire." Not a label ("Year in review season") and not a teaser. Name things instead of counting them: "Turn Lightspring, Ground A and Blynt into one carousel", not "your three 2026 bets", which sounds like the only three.
 - `why_now` is your reasoning, one or two sentences, shown only when they tap "why?". Put the facts here, not in the headline, unless a fact is the reason ("Only in French, and it's your best post this month").
 - `asset.image_url` is half the card: always pass the asset's image or thumbnail when the store has one. Without one the page draws a small copy of the post from its title.
 - `trigger.kind` is `occasion`, `news`, `gap`, `evergreen`, `reconnect` or `none`.

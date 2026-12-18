@@ -46,7 +46,6 @@
       #next { grid-area: next; }
       @media (min-width: 900px) {
         .layout { max-width: none; grid-template-columns: minmax(0, 420px) minmax(0, 500px); grid-template-areas: "card moves" "next moves"; grid-template-rows: auto 1fr; justify-content: center; column-gap: 48px; align-items: start; }
-        #card { position: sticky; top: 16px; }
       }
 
       /* The play card: the picture on top, one line under it. */
@@ -415,7 +414,7 @@
         const box = document.getElementById("next");
         if (others.length === 0) { box.replaceChildren(); return; }
         box.replaceChildren(
-          el("h2", { class: "cap" }, others.some(isOpen) ? "Up next" : "Also today"),
+          el("h2", { class: "cap" }, others.filter(isOpen).length ? `${others.filter(isOpen).length} more today` : "Also today"),
           el("div", { class: "nexts" }, others.map((p) =>
             el("button", { type: "button", class: `nextcard is-${p.status}`, "aria-label": p.headline, onclick: () => choose(p.id) },
               p.status === "done" ? el("span", { class: "badge cap" }, "✓") : null,
