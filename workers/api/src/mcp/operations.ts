@@ -18,6 +18,8 @@ import {
   tagUpdate,
   updateTags,
 } from "../store/index.ts";
+import type { Workos } from "../auth/workos.ts";
+import { memberOperations } from "./members.ts";
 import { onboardingOperations } from "./onboarding.ts";
 import { callPlays } from "./plays.ts";
 
@@ -28,6 +30,9 @@ export interface McpContext {
   request: Request;
   /** Null while `VOYAGE_API_KEY` is missing: the search tools then answer with an error. */
   search: SearchServices | null;
+  /** The WorkOS user behind an OAuth grant, for the owner-only member operations. Absent for API keys. */
+  userId?: string;
+  workos?: Workos | null;
 }
 
 export interface Operation {
@@ -210,6 +215,7 @@ export async function operations(ctx: McpContext): Promise<Operations> {
       run: ({ play_id, reason, note }) => plays("PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null }),
     }),
     ...onboardingOperations(db, ctx.env.INGEST),
+    ...memberOperations({ db, workos: ctx.workos ?? null, userId: ctx.userId }),
   };
 
   return { topicList, ops };

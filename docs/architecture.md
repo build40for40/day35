@@ -335,10 +335,13 @@ Reads are tools of their own, marked read-only, so a lookup never asks for appro
 | `logContact` | `PATCH /audience/:id` | Records that someone was contacted |
 | `savePlays`, `skipPlay` | `POST /plays`, `PATCH /plays/:id` | The morning run, and a skip with its reason |
 | `saveAnswer`, `setVocabulary`, `addContent`, `addAmplifiers` | The onboarding code | Setting a creator up by talking to them |
+| `removeMember`, `createInvite`, `revokeInvite` | The members code | The owner managing who's in their space |
 
 The same MCP server also serves the plays reads from [plays.md](plays.md) (`list_occasions`, `list_plays`) and its writes (`day35.savePlays`, `day35.skipPlay`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process on a request marked with the tenant the MCP request already resolved to (`onBehalfOf` in `auth/session.ts`), since an OAuth token means nothing to the plays routes. `search_content`, `list_gaps`, `find_amplifiers` and `day35.logContact` are the store calls that skill makes.
 
 Onboarding has its own operations, in `workers/api/src/mcp/onboarding.ts`, so a creator can be set up by talking to Claude instead of filling in forms. The `get_onboarding` tool returns the setup questions, the answers so far and the `next` steps. `day35.saveAnswer` keeps a reply in the creator's words. `day35.setVocabulary` replaces whichever of the shows, topics and relationships lists it's given, with ids slugged from labels and `none` always kept. `day35.addContent` and `day35.addAmplifiers` take a few fields per item (a title, a URL and a date, or a name and how the creator knows them), draft full contract records from them and run them through the same import as `POST /import`. The `onboard` prompt walks an agent through all of it, and the setup page hands over to it.
+
+The owner's member operations, in `workers/api/src/mcp/members.ts`, do what the Members page does: the `list_members` and `list_invites` tools, and `day35.removeMember`, `day35.createInvite` (which returns the one-time link once, for the owner to send) and `day35.revokeInvite`. Every call checks with WorkOS that the user behind the OAuth grant owns the space, so members and API keys get an error. The old `/day35/api/mcp` path carries no user, so it can't use them either.
 
 The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions, `execute`'s description and the server's instructions.
 

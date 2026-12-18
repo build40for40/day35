@@ -1,5 +1,6 @@
 import { DynamicWorkerExecutor, generateTypesFromJsonSchema, type ExecuteResult } from "@cloudflare/codemode";
 import { z } from "zod";
+import { MemberError } from "../members/members.ts";
 import { SearchError } from "../search/index.ts";
 import { StoreError } from "../store/index.ts";
 import type { Operation } from "./operations.ts";
@@ -44,7 +45,7 @@ async () => {
 ${apiTypes(ops)}`;
 }
 
-const KNOWN_ERRORS = [z.ZodError, StoreError, SearchError, PlaysError];
+const KNOWN_ERRORS = [z.ZodError, StoreError, SearchError, PlaysError, MemberError];
 
 /** The functions a script can call. Each checks its input against the operation's schema and throws a message the agent can act on. */
 export function scriptApi(ops: Record<string, Operation>, onCall: (name: string) => void = () => {}): Record<string, (input?: unknown) => Promise<unknown>> {

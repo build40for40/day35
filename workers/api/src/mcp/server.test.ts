@@ -42,7 +42,7 @@ async function toolError(tenant: StoreTenant, name: string, args: Record<string,
   return result.content[0]!.text;
 }
 
-const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "get_onboarding"];
+const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "get_onboarding", "list_members", "list_invites"];
 
 describe("MCP server", () => {
   it("lists the read tools and one execute tool, with the tenant's topics in the search filter", async () => {
@@ -51,7 +51,7 @@ describe("MCP server", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([...READ_TOOLS, "execute"].sort());
     for (const t of tools) expect(t.annotations?.readOnlyHint, t.name).toBe(t.name !== "execute");
     const execute = tools.find((t) => t.name === "execute")!;
-    for (const name of ["updateTags", "logContact", "savePlays", "skipPlay", "saveAnswer", "setVocabulary", "addContent", "addAmplifiers"]) {
+    for (const name of ["updateTags", "logContact", "savePlays", "skipPlay", "saveAnswer", "setVocabulary", "addContent", "addAmplifiers", "removeMember", "createInvite", "revokeInvite"]) {
       expect(execute.description).toContain(`${name}: (input`);
     }
     const search = tools.find((t) => t.name === "search_content")!;

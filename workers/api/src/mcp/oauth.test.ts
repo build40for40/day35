@@ -106,6 +106,14 @@ describe("OAuth tokens on the MCP", () => {
     expect(JSON.parse(plays.content[0]!.text)).toMatchObject({ date: "2026-12-18", plays: [] });
   });
 
+  it("carry the signed-in user to the member tools, which an API key can't use", async () => {
+    const host = fakeHost();
+    const tenant = await keyedTenant();
+    const token = await connect(host, fakeSignIn(tenant.tenantId));
+    expect((await callTool(token, "list_members")).content[0]!.text).toMatch(/Sign-in isn't switched on/);
+    expect((await callTool(tenant.key, "list_members")).content[0]!.text).toMatch(/API key can't/);
+  });
+
   it("don't work on the old path, which only takes keys and the session cookie", async () => {
     const host = fakeHost();
     const tenant = await keyedTenant();

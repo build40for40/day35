@@ -33,8 +33,8 @@ export function mcpHost(deps: McpHostDeps) {
       apiRoute: env.MCP_RESOURCE,
       apiHandler: {
         fetch(request, env, ctx) {
-          const { tenantId } = ctx.props as McpProps;
-          return handleMcp({ env, tenantId, request, search: deps.search(env) });
+          const { tenantId, userId } = ctx.props as McpProps;
+          return handleMcp({ env, tenantId, request, search: deps.search(env), userId, workos: deps.workos(env) });
         },
       },
       defaultHandler: {

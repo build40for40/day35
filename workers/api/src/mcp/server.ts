@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { SearchError } from "../search/index.ts";
+import { MemberError } from "../members/members.ts";
 import { StoreError } from "../store/index.ts";
 import { EXECUTE_ANNOTATIONS, executeDescription, executeInput, renderScriptRun, runScript } from "./execute.ts";
 import { registerOnboardPrompt } from "./onboarding.ts";
@@ -19,7 +20,7 @@ async function run(work: () => Promise<unknown>): Promise<CallToolResult> {
     return text(await work());
   } catch (error) {
     if (error instanceof z.ZodError) return failure(`Invalid input: ${z.prettifyError(error)}`);
-    if (error instanceof StoreError || error instanceof SearchError || error instanceof PlaysError) return failure(error.message);
+    if (error instanceof StoreError || error instanceof SearchError || error instanceof PlaysError || error instanceof MemberError) return failure(error.message);
     throw error;
   }
 }
