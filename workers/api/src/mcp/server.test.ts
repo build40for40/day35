@@ -42,7 +42,7 @@ async function toolError(tenant: StoreTenant, name: string, args: Record<string,
   return result.content[0]!.text;
 }
 
-const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "get_onboarding", "list_members", "list_invites"];
+const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "list_notes", "get_onboarding", "list_members", "list_invites"];
 
 describe("MCP server", () => {
   it("lists the read tools and one execute tool, with the tenant's topics in the search filter", async () => {
@@ -51,7 +51,7 @@ describe("MCP server", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([...READ_TOOLS, "execute"].sort());
     for (const t of tools) expect(t.annotations?.readOnlyHint, t.name).toBe(t.name !== "execute");
     const execute = tools.find((t) => t.name === "execute")!;
-    for (const name of ["updateTags", "logContact", "savePlays", "skipPlay", "saveAnswer", "setVocabulary", "addContent", "addAmplifiers", "removeMember", "createInvite", "revokeInvite"]) {
+    for (const name of ["updateTags", "logContact", "savePlays", "skipPlay", "addNote", "forgetNote", "saveAnswer", "setVocabulary", "addContent", "addAmplifiers", "removeMember", "createInvite", "revokeInvite"]) {
       expect(execute.description).toContain(`${name}: (input`);
     }
     const search = tools.find((t) => t.name === "search_content")!;
@@ -164,6 +164,10 @@ describe("MCP server", () => {
     const skipped = await execute(tenant, `async () => day35.skipPlay({ play_id: ${JSON.stringify(playId)}, reason: "wrong_tone", note: "Too chirpy" })`);
     expect(skipped).toMatchObject({ id: playId, status: "skipped", skip_reason: "wrong_tone", skip_note: "Too chirpy" });
     expect(await executeError(tenant, `async () => day35.skipPlay({ play_id: "nope", reason: "other" })`)).toMatch(/Not found/);
+    const note = await execute<{ id: string }>(tenant, `async () => day35.addNote({ body: "Ask founders only once it's posted", play_id: ${JSON.stringify(playId)} })`);
+    expect((await tool<{ notes: { body: string }[] }>(tenant, "list_notes", {})).notes.map((n) => n.body)).toEqual(["Ask founders only once it's posted"]);
+    await execute(tenant, `async () => day35.forgetNote({ note_id: ${JSON.stringify(note.id)} })`);
+    expect((await tool<{ notes: unknown[] }>(tenant, "list_notes", {})).notes).toEqual([]);
   });
 
   it("keeps each tenant to its own store", async () => {

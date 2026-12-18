@@ -2,7 +2,8 @@ import { z } from "zod";
 import { requireTenant, type AuthEnv } from "../auth/index.ts";
 import { readCookie, SESSION_COOKIE } from "../auth/session.ts";
 import { D1PlayStore } from "./d1-store.ts";
-import { actionUpdate, newRun, playUpdate, type Play } from "./schema.ts";
+import { checkRun } from "./checks.ts";
+import { actionUpdate, newNote, newRun, playUpdate, type Play } from "./schema.ts";
 import { MemoryPlayStore, type PlayStore } from "./store.ts";
 import { londonDate } from "./time.ts";
 
@@ -90,7 +91,19 @@ export async function handlePlays(request: Request, route: string, env: PlaysEnv
     const saved = await plays.saveRun(tenant, parsed.data);
     const date = saved[0]!.run_date;
     const all = await plays.listPlays(tenant, { runDate: date });
-    return json({ date, notification: notification(all, date, url.origin), plays: saved }, 201);
+    return json({ date, notification: notification(all, date, url.origin), plays: saved, checks: checkRun(parsed.data) }, 201);
+  }
+
+  // /plays/notes: what the host told the brain. Anyone can leave one on the shared demo, like ticking a send.
+  if (parts[1] === "notes") {
+    if (parts.length === 2 && method === "GET") return json({ notes: await plays.listNotes(tenant) });
+    if (parts.length === 2 && method === "POST") {
+      const parsed = newNote.safeParse(await body(request));
+      if (!parsed.success) return invalid(parsed.error);
+      return json(await plays.addNote(tenant, parsed.data), 201);
+    }
+    if (parts.length === 3 && method === "DELETE") return (await plays.deleteNote(tenant, parts[2]!)) ? json({ ok: true }) : notFound();
+    return notFound();
   }
 
   const id = parts[1]!;

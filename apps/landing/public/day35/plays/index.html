@@ -154,6 +154,33 @@
 
       .pill { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--faint); background: none; color: var(--bone); font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 
+      /* A remix: the thing you'll post, with what it's made from. */
+      .mini.cover { background: var(--bone); color: #141416; align-items: flex-start; text-align: left; padding: 22px 24px; }
+      .mini.cover .fmt { color: #6B675E; margin-bottom: 10px; }
+      .mini.cover .title { font: 500 clamp(1.4rem, 5.5vw, 1.9rem)/1.1 var(--serif); letter-spacing: -0.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      .mini.cover .dots { display: flex; gap: 5px; margin-top: 14px; }
+      .mini.cover .dots i { width: 6px; height: 6px; border-radius: 50%; background: #C9C4B8; }
+      .mini.cover .dots i:first-child { background: #141416; }
+      .nextcard .mini.cover { padding: 12px; }
+      .nextcard .mini.cover .title { font-size: 15px; }
+      .nextcard .mini.cover .fmt, .nextcard .mini.cover .dots { display: none; }
+      .madefrom { margin: 12px 18px 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+      .madefrom button { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+      .madefrom ul { margin: 6px 0 0; padding-left: 16px; }
+      .madefrom a { color: var(--blue); }
+      .tagline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 12px; }
+      .tagline span { background: rgba(143, 176, 214, 0.14); color: var(--blue); border-radius: 12px; padding: 4px 9px; }
+      .linkask { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .linkask label { color: var(--muted); font-size: 12.5px; }
+      .linkask input, .notebox textarea { width: 100%; box-sizing: border-box; background: #111114; color: var(--bone); border: 1px solid var(--faint); border-radius: 12px; padding: 12px; font: 400 14px/1.4 var(--sys); }
+      .linkask .send { margin-top: 0; }
+      .notebox { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .notebox textarea { min-height: 70px; resize: vertical; }
+      .notebox .pill { align-self: flex-start; }
+      .finish .notebox { max-width: 420px; margin: 24px auto 0; text-align: left; }
+      #next { border-top: 1px solid var(--faint); padding-top: 18px; margin-top: 8px; }
+      #next:empty { display: none; }
+
       .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); display: flex; align-items: center; gap: 14px; background: var(--bone); color: var(--bg); padding: 10px 12px 10px 18px; border-radius: 24px; font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 10; white-space: nowrap; }
       .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
       .toast button { background: var(--bg); color: var(--bone); border: 0; border-radius: 16px; padding: 7px 12px; font: inherit; cursor: pointer; }
@@ -198,7 +225,8 @@
       const SKIP = { posted_recently: "Posted it recently", wrong_tone: "Wrong tone", not_relevant: "Not relevant", no_time: "No time today", other: "Just bench it" };
       const LISTEN = new Set(["youtube", "spotify", "apple_podcasts", "tiktok"]);
 
-      const state = { plays: [], current: null, why: false, benching: false, seen: new Set() };
+      const state = { plays: [], current: null, why: false, benching: false, sources: false, seen: new Set() };
+      const FORMAT = { carousel: "Carousel", short: "Short", quote_card: "Quote card", thread: "Thread", post: "Post" };
 
       // Builds an element with text set safely: nothing from the API is ever parsed as HTML.
       function el(tag, attrs = {}, ...children) {
@@ -259,6 +287,14 @@
       // The asset's own picture. Without one, a small copy of the post, so you recognise it.
       function art(play) {
         const box = el("div", { class: "art" });
+        if (play.cover) {
+          const slides = 1 + (play.cover.slides?.length || 0);
+          box.append(el("div", { class: "mini cover" },
+            el("span", { class: "fmt cap" }, `${FORMAT[play.cover.format] || "Post"}${play.cover.format === "carousel" ? ` · ${slides} slides` : ""}`),
+            el("span", { class: "title" }, play.cover.title),
+            play.cover.format === "carousel" ? el("span", { class: "dots" }, Array.from({ length: Math.min(slides, 8) }, () => el("i"))) : null));
+          return box;
+        }
         const asset = play.asset;
         const fallback = () => {
           if (!asset) return el("div", { class: "mini done" }, "✓");
@@ -286,7 +322,14 @@
           el("p", {}, play.why_now),
           play.asset?.evidence ? el("p", { class: "muted" }, play.asset.evidence) : null,
           httpsOnly(play.trigger.url) ? el("p", {}, el("a", { href: play.trigger.url, target: "_blank", rel: "noopener" }, `${play.trigger.label} ↗`)) : null,
-          httpsOnly(play.asset?.url) ? el("p", {}, el("a", { href: play.asset.url, target: "_blank", rel: "noopener" }, "The original ↗")) : null) : null;
+          httpsOnly(play.asset?.url) && !play.made_from?.length ? el("p", {}, el("a", { href: play.asset.url, target: "_blank", rel: "noopener" }, "The original ↗")) : null,
+          noteBox(play.id, "Not quite right? Tell me, and every morning after this follows it.")) : null;
+
+        const sources = play.made_from || [];
+        const madeFrom = sources.length ? el("div", { class: "madefrom" },
+          `Made from ${sources.length === 1 ? "your post" : `${sources.length} of your posts`}: ${sources.map((a) => a.title).join(" · ")} `,
+          el("button", { type: "button", onclick: () => { state.sources = !state.sources; render(); } }, state.sources ? "Hide" : "See them"),
+          state.sources ? el("ul", {}, sources.map((a) => el("li", {}, httpsOnly(a.url) ? el("a", { href: a.url, target: "_blank", rel: "noopener" }, `${a.title} ↗`) : a.title))) : null) : null;
 
         const bench = play.status === "skipped"
           ? el("button", { type: "button", class: "link cap", onclick: () => setPlay(play, { status: "open" }, "Back in") }, "Unbench")
@@ -297,11 +340,12 @@
 
         const status = play.status === "done" ? "✓ Played" : play.status === "skipped" ? `Benched${play.skip_reason ? `: ${SKIP[play.skip_reason].toLowerCase()}` : ""}` : `${index + 1} of ${state.plays.length}`;
         document.getElementById("card").replaceChildren(
-          el("div", { class: "where cap" }, el("span", {}, date === londonToday() ? "Today" : shortDate(date)), el("span", {}, status)),
+          el("div", { class: "where cap" }, el("span", {}, date === londonToday() ? (index === 0 ? "★ Best play today" : "Also today") : shortDate(date)), el("span", {}, status)),
           el("article", { class: `card r-${play.rung}` },
             el("div", { class: "art-wrap", style: "position:relative" },
               el("div", { class: "tags" }, el("span", { class: `tag cap ${play.rung}` }, RARITY[play.rung]), when ? el("span", { class: "tag cap" }, when) : el("span")),
               art(play)),
+            madeFrom,
             el("h1", { class: "headline" }, play.headline),
             el("div", { class: "cfoot" },
               el("button", { type: "button", class: "link cap", "aria-expanded": String(state.why), onclick: () => { state.why = !state.why; render(); } }, state.why ? "Hide why" : "Why?"),
@@ -312,9 +356,14 @@
 
       // ── Moves ─────────────────────────────────────────────────
 
-      function preview(action) {
-        const text = el("div", { class: "pv-text" }, action.draft);
-        const more = action.draft.length > 240
+      // A follow-up's {link} becomes the live post's link once the host has pasted it.
+      const LINK = "{link}";
+      const needsLink = (action, parent) => action.draft.includes(LINK) && !parent?.link;
+      const draftOf = (action, parent) => (parent?.link ? action.draft.split(LINK).join(parent.link) : action.draft);
+
+      function preview(action, draft = action.draft) {
+        const text = el("div", { class: "pv-text" }, draft);
+        const more = draft.length > 240
           ? el("button", { type: "button", class: "more", onclick: (e) => { const open = text.classList.toggle("open"); e.currentTarget.textContent = open ? "Show less" : "Read all"; } }, "Read all")
           : null;
         const name = firstName(action.audience_label);
@@ -349,11 +398,11 @@
       }
 
       // The one button: copies the draft, opens the app with it where the app allows, and marks it sent.
-      function sendButton(play, action) {
-        const text = encodeURIComponent(action.draft);
+      function sendButton(play, action, draft = action.draft) {
+        const text = encodeURIComponent(draft);
         const name = firstName(action.audience_label);
         const go = (label, href) => {
-          const attrs = { class: "send", onclick: () => { copy(action.draft); markSent(play, action); } };
+          const attrs = { class: "send", onclick: () => { copy(draft); markSent(play, action); } };
           return href ? el("a", { ...attrs, href, target: "_blank", rel: "noopener" }, label) : el("button", { ...attrs, type: "button" }, label);
         };
         switch (action.channel) {
@@ -366,6 +415,39 @@
           case "call": return go(`Called ${name} ✓`);
           default: return go("Copy and mark sent ✓");
         }
+      }
+
+      // One paste, and every follow-up of that post carries the link.
+      function linkAsk(play, parent) {
+        const input = el("input", { type: "url", inputmode: "url", placeholder: "https://www.linkedin.com/posts/…", "aria-label": "Your post's link" });
+        const save = async () => {
+          const link = input.value.trim();
+          if (!/^https:\/\/\S+$/.test(link)) { toast("That needs to be a link"); input.focus(); return; }
+          await setAction(play, parent, { status: "done", link });
+          toast("Link added");
+        };
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+        return el("div", { class: "linkask" },
+          el("label", {}, `Paste the link to your post and this message carries it.`),
+          input,
+          el("button", { type: "button", class: "send", onclick: save }, "Add the link"));
+      }
+
+      // Tell the brain. Saved as a note the morning run reads before it picks anything.
+      function noteBox(playId, prompt) {
+        const area = el("textarea", { placeholder: "Never ask founders before it's posted…", "aria-label": prompt });
+        return el("div", { class: "notebox" },
+          el("label", { class: "muted" }, prompt),
+          area,
+          el("button", { type: "button", class: "pill", onclick: async () => {
+            const body = area.value.trim();
+            if (!body) return;
+            try {
+              await api("/plays/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body, play_id: playId }) });
+              area.value = "";
+              toast("Noted, from tomorrow on");
+            } catch (error) { toast(`That didn't save. ${error.message}`); }
+          } }, "Remember this"));
       }
 
       function copy(text) {
@@ -399,10 +481,11 @@
           state.seen.add(action.id);
           const parent = action.follows ? byId[action.follows] : null;
           return el("article", { class: `move${fresh ? " dealt" : ""}` },
-            parent ? el("p", { class: "then cap" }, `Then, now ${firstName(parent.audience_label)} has it`) : null,
+            parent ? el("p", { class: "then cap" }, parent.reach === "public" ? "Now it's live" : `Then, now ${firstName(parent.audience_label)} has it`) : null,
             el("div", { class: "mhead" }, el("h2", { class: "mname" }, action.audience_label), el("span", { class: "cap" }, `${CHANNEL[action.channel]} · ${REACH[action.reach]}`)),
-            preview(action),
-            sendButton(play, action));
+            preview(action, draftOf(action, parent)),
+            action.mentions?.length ? el("div", { class: "tagline" }, "Tag as you post:", action.mentions.map((m) => el("span", {}, `@${m}`))) : null,
+            needsLink(action, parent) ? linkAsk(play, parent) : sendButton(play, action, draftOf(action, parent)));
         }));
         box.querySelectorAll(".move.dealt").forEach((node, i) => { node.style.animationDelay = `${i * 70}ms`; });
       }
@@ -414,7 +497,7 @@
         const box = document.getElementById("next");
         if (others.length === 0) { box.replaceChildren(); return; }
         box.replaceChildren(
-          el("h2", { class: "cap" }, others.filter(isOpen).length ? `${others.filter(isOpen).length} more today` : "Also today"),
+          el("h2", { class: "cap" }, !play ? "Today's plays" : others.filter(isOpen).length ? `${others.filter(isOpen).length} more if you've got time` : "Also today"),
           el("div", { class: "nexts" }, others.map((p) =>
             el("button", { type: "button", class: `nextcard is-${p.status}`, "aria-label": p.headline, onclick: () => choose(p.id) },
               p.status === "done" ? el("span", { class: "badge cap" }, "✓") : null,
@@ -426,7 +509,8 @@
         document.getElementById("card").replaceChildren(el("div", { class: "finish" },
           el("div", { class: "hand", "aria-hidden": "true" }, "✋"),
           el("h1", {}, "Done."),
-          el("p", { class: "cap" }, "High five. See you tomorrow.")));
+          el("p", { class: "cap" }, "High five. See you tomorrow."),
+          noteBox(null, "Anything I should do differently tomorrow?")));
         document.getElementById("moves").replaceChildren();
         renderNext(null);
       }
@@ -443,6 +527,7 @@
         state.current = id;
         state.why = false;
         state.benching = false;
+        state.sources = false;
         render();
         if (matchMedia("(max-width: 899px)").matches) scrollTo({ top: 0, behavior: "smooth" });
       }

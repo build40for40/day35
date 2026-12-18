@@ -22,6 +22,9 @@ export const skipReason = z.enum(["posted_recently", "wrong_tone", "not_relevant
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 const text = (max: number) => z.string().trim().min(1).max(max);
 
+/** Where a follow-up's draft takes the link to the post it follows, once the host pastes it. */
+export const LINK = "{link}";
+
 export const trigger = z.object({
   kind: triggerKind,
   label: text(200),
@@ -49,6 +52,16 @@ export const playAsset = z.object({
   evidence: z.string().max(300).nullable().default(null),
 });
 
+/** A remix is a new thing to post, made from older posts. The card shows this instead of a source's picture. */
+export const coverFormat = z.enum(["carousel", "short", "quote_card", "thread", "post"]);
+export const cover = z.object({
+  format: coverFormat,
+  /** The cover's words: the first slide of a carousel, the hook of a short. */
+  title: text(140),
+  /** The rest of the slides, in order, when it's a carousel. */
+  slides: z.array(text(400)).max(12).default([]),
+});
+
 export const newAction = z.object({
   reach,
   channel,
@@ -63,6 +76,8 @@ export const newAction = z.object({
   draft: text(3000),
   /** For a follow-up step, the index of the action it follows in the same Play (a collab post after the reconnect). */
   follows: z.int().nonnegative().nullable().default(null),
+  /** People and companies to tag, for a public post: "Lightspring", "Grégoire (Lightspring)". */
+  mentions: z.array(text(80)).max(12).default([]),
 });
 
 export const newPlay = z.object({
@@ -72,6 +87,10 @@ export const newPlay = z.object({
   why_now: text(600),
   trigger,
   asset: playAsset.nullable().default(null),
+  /** Set when the play is a remix: what the host is about to post. */
+  cover: cover.nullable().default(null),
+  /** The posts a remix is made from, `asset` first if it's one of them. */
+  made_from: z.array(playAsset).max(6).default([]),
   actions: z.array(newAction).max(8).default([]),
 });
 
@@ -90,6 +109,9 @@ export const newRun = z
         if (action.follows !== null && action.follows >= a) {
           ctx.addIssue({ code: "custom", path: ["plays", p, "actions", a, "follows"], message: "must point at an earlier action" });
         }
+        if (action.draft.includes(LINK) && action.follows === null) {
+          ctx.addIssue({ code: "custom", path: ["plays", p, "actions", a, "draft"], message: `${LINK} needs an action to follow, whose link it is` });
+        }
       });
     });
   });
@@ -97,6 +119,14 @@ export const newRun = z
 export const actionUpdate = z.object({
   status: actionStatus,
   outcome: outcome.nullable().default(null),
+  /** The live post's link. Left out, the saved link stays. */
+  link: z.url().max(2000).nullable().optional(),
+});
+
+/** Something the host told the brain. The morning run reads every note before it picks anything. */
+export const newNote = z.object({
+  body: text(500),
+  play_id: z.string().max(200).nullable().default(null),
 });
 
 export const playUpdate = z.discriminatedUnion("status", [
@@ -117,8 +147,12 @@ export type PlayAction = Omit<NewAction, "follows"> & {
   follows: string | null;
   status: z.infer<typeof actionStatus>;
   outcome: z.infer<typeof outcome> | null;
+  link: string | null;
   updated_at: string;
 };
+
+export type NewNote = z.infer<typeof newNote>;
+export type Note = NewNote & { id: string; tenant_id: string; created_at: string };
 
 export type Play = Omit<NewPlay, "actions"> & {
   id: string;

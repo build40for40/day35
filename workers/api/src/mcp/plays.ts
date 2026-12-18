@@ -18,7 +18,7 @@ export async function callPlays(
   env: PlaysEnv,
   caller: Request,
   tenantId: string,
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<unknown> {

@@ -70,7 +70,7 @@ export async function operations(ctx: McpContext): Promise<Operations> {
     if (!search) throw new StoreError(503, "Search isn't switched on yet: the API has no VOYAGE_API_KEY");
     return search;
   };
-  const plays = (method: "GET" | "POST" | "PATCH", path: string, body?: unknown) => callPlays(ctx.env, ctx.request, ctx.tenantId, method, path, body);
+  const plays = (method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown) => callPlays(ctx.env, ctx.request, ctx.tenantId, method, path, body);
 
   const contentFilters = contentQuery.shape.filters.unwrap();
   const contentInput =
@@ -202,7 +202,9 @@ export async function operations(ctx: McpContext): Promise<Operations> {
       title: "Save plays",
       description:
         "Save the morning run: 1 to 3 plays, best first, each with why now, the asset (and clip) and drafted actions along the reach dial. " +
-        "Rerunning a day replaces the plays nobody has touched. Returns the saved plays and the `notification` to finish with.",
+        "A remix (a carousel made from three posts) sets `cover` and `made_from`. A follow-up asking people to engage with a post follows it and puts `{link}` in its draft. " +
+        "Rerunning a day replaces the plays nobody has touched. Returns the saved plays, the `notification` to finish with, and `checks`: " +
+        "fix every check at level `fix` and save again before you finish.",
       schema: newRun,
       run: (input) => plays("POST", "/plays", input),
     }),
@@ -213,6 +215,29 @@ export async function operations(ctx: McpContext): Promise<Operations> {
         "`wrong_tone` means change the angle, `not_relevant` means don't pair that hook and asset again. Returns the play.",
       schema: z.object({ play_id: id, reason: skipReason, note: z.string().max(300).optional() }),
       run: ({ play_id, reason, note }) => plays("PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null }),
+    }),
+    listNotes: op({
+      tool: "list_notes",
+      title: "List notes",
+      description:
+        "What the creator has told the brain about their plays (\"never ask founders to reshare before it's posted\", \"no French to the LPs\"), newest first. " +
+        "Read these before picking anything each morning: they beat the playbook's defaults.",
+      schema: z.object({}),
+      run: () => plays("GET", "/plays/notes"),
+    }),
+    addNote: op({
+      title: "Add note",
+      description:
+        "Remember something the creator said about their plays, so every later morning follows it. One lesson per note, in their words, " +
+        "tidied only for filler. Add it when they correct a play, not for one-off chat. Returns the note.",
+      schema: z.object({ body: z.string().trim().min(1).max(500), play_id: id.optional() }),
+      run: ({ body, play_id }) => plays("POST", "/plays/notes", { body, play_id: play_id ?? null }),
+    }),
+    forgetNote: op({
+      title: "Forget note",
+      description: "Forget a note the creator no longer wants followed, or one a newer note replaces.",
+      schema: z.object({ note_id: id }),
+      run: ({ note_id }) => plays("DELETE", `/plays/notes/${encodeURIComponent(note_id)}`),
     }),
     ...onboardingOperations(db, ctx.env.INGEST),
     ...memberOperations({ db, workos: ctx.workos ?? null, userId: ctx.userId }),

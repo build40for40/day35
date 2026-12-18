@@ -57,6 +57,8 @@ export function demoRun(today: string): NewRun {
           "Demo Day is next week and every founder in the batch is about to start raising. Your bench post is the most founder-friendly thing you've ever published.",
         trigger: { kind: "occasion", label: "Demo Day", url: null, date: addDays(today, 6) },
         asset: bench,
+        cover: null,
+        made_from: [],
         actions: [
           {
             reach: "public",
@@ -69,6 +71,7 @@ export function demoRun(today: string): NewRun {
             draft:
               "Five years ago I was asleep on this bench in SF, between two pitch meetings, raising my first fund.\n\nTo every European founder heading into Demo Day next week: I've been exactly where you are. My DMs are open.",
             follows: null,
+            mentions: [],
           },
           {
             reach: "group",
@@ -79,8 +82,9 @@ export function demoRun(today: string): NewRun {
             audience_size: 50,
             why: "Last message to the group was 3 weeks ago.",
             draft:
-              "Demo Day is next week, so I'm reposting an old favourite. A like or a comment in the first hour helps a lot: https://example.com/demo/bench-post",
-            follows: null,
+              "Demo Day is next week, so I'm reposting an old favourite. A like or a comment in the first hour helps a lot: {link}",
+            follows: 0,
+            mentions: [],
           },
           {
             reach: "one_to_one",
@@ -90,8 +94,9 @@ export function demoRun(today: string): NewRun {
             segment: "founder",
             audience_size: 1,
             why: "Portfolio founder, raising now, and he comments on everything you post.",
-            draft: "Reposting the bench photo for Demo Day week. Would love an early comment from someone who's lived it 😄",
-            follows: null,
+            draft: "Reposting the bench photo for Demo Day week. Would love an early comment from someone who's lived it 😄 {link}",
+            follows: 0,
+            mentions: [],
           },
         ],
       },
@@ -102,6 +107,8 @@ export function demoRun(today: string): NewRun {
           "Today's headline is about AI labs buying power stations. Ada called it on your show two years ago, 32 minutes in.",
         trigger: { kind: "news", label: "AI labs are buying power stations", url: "https://example.com/demo/news", date: today },
         asset: interview,
+        cover: null,
+        made_from: [],
         actions: [
           {
             reach: "public",
@@ -114,6 +121,7 @@ export function demoRun(today: string): NewRun {
             draft:
               "Two years ago on Fault Lines, Ada Example said the AI race would end up being about power stations. Today it is. 44 seconds that aged very well 👇",
             follows: null,
+            mentions: [],
           },
           {
             reach: "one_to_one",
@@ -126,6 +134,7 @@ export function demoRun(today: string): NewRun {
             draft:
               "Hi Claire,\n\nSaw today's news and thought of you. We had Ada Example on Fault Lines two years ago predicting exactly this, the clip is 44 seconds: https://example.com/demo/fault-lines-12\n\nWould love your take, and a coffee soon?",
             follows: null,
+            mentions: [],
           },
         ],
       },
@@ -135,6 +144,8 @@ export function demoRun(today: string): NewRun {
         why_now: "Slush is coming up and you've got a photo of the two of you from last year. Good excuse to say hello.",
         trigger: { kind: "reconnect", label: "Slush", url: null, date: addDays(today, 14) },
         asset: slushPhoto(today),
+        cover: null,
+        made_from: [],
         actions: [
           {
             reach: "one_to_one",
@@ -146,6 +157,7 @@ export function demoRun(today: string): NewRun {
             why: "LP, European seed, last contact 7 weeks ago.",
             draft: "Found this from last year 🥶 Are you going again? Would be great to catch up there.",
             follows: null,
+            mentions: [],
           },
           {
             reach: "public",
@@ -158,6 +170,7 @@ export function demoRun(today: string): NewRun {
             draft:
               "One year on from freezing outside Hall 1 together. Back at Slush in two weeks, come and find us if you're building in Europe.",
             follows: 0,
+            mentions: [],
           },
         ],
       },
@@ -201,4 +214,44 @@ export function demoOccasions(tenantId: string, today: string): Occasion[] {
       notes: null,
     },
   ];
+}
+
+const seedPost = (id: string, title: string) => ({ id, title, kind: "post", platform: "linkedin", url: `https://example.com/demo/${id}` }) as const;
+
+/**
+ * A remix done right: a carousel made from three seed posts, tagging the companies, with the reshare asks
+ * waiting for the post to be live and carrying its link. Raw input, so a test can break one lesson at a time.
+ */
+export function remixRun(today: string) {
+  const sources = [seedPost("seed-a", "Seed for Northwind"), seedPost("seed-b", "Pre-seed for Brightkite"), seedPost("seed-c", "Pre-seed for Quayside")];
+  return {
+    run_date: today,
+    plays: [
+      {
+        rung: "timely",
+        headline: "Year in review time. Turn Northwind, Brightkite and Quayside into one carousel.",
+        why_now: "Everyone posts a year in review until New Year. Each seed was announced once, and together they tell one story.",
+        trigger: { kind: "occasion", label: "Year in review season" },
+        asset: sources[0],
+        cover: { format: "carousel", title: "Europe is building the hard stuff", slides: ["Northwind: chips", "Brightkite: drones", "Quayside: ports"] },
+        made_from: sources,
+        actions: [
+          {
+            reach: "public",
+            channel: "linkedin",
+            audience_label: "Your LinkedIn",
+            draft: "Three bets from 2026 and the one idea behind them.",
+            mentions: ["Northwind", "Brightkite", "Quayside"],
+          },
+          {
+            reach: "group",
+            channel: "whatsapp",
+            audience_label: "The founders",
+            draft: "Just posted our 2026 recap and you're in it: {link} A reshare right now would really help.",
+            follows: 0,
+          },
+        ],
+      },
+    ],
+  };
 }
