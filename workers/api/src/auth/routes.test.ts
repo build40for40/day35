@@ -1,6 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { getTenant } from "../db/index.ts";
+import { getTenant, lastSpace, rememberSpace } from "../db/index.ts";
 import { createKey } from "../keys/keys.ts";
 import { createInvite } from "../members/invites.ts";
 import { seedTenant } from "../test/seed.ts";
@@ -77,6 +77,22 @@ describe("sign-in", () => {
     const response = await callback(workos);
     expect(workos.created).toEqual([]);
     expect(response.headers.getSetCookie()[0]).toContain(`day35_session=sealed_for_${tenantId};`);
+  });
+
+  it("signs someone WorkOS asks to pick an organization in to the space they used last", async () => {
+    const own = await seedTenant();
+    const joined = await seedTenant();
+    const workos = new FakeWorkos();
+    const user = fakeUser();
+    workos.join(own.tenantId, user.id, "admin");
+    workos.join(joined.tenantId, user.id, "member");
+    await rememberSpace(env.DB, user.id, joined.tenantId);
+    workos.selections.set("code_1", { user, organizationIds: ["org_from_another_app", own.tenantId, joined.tenantId] });
+
+    const response = await callback(workos);
+    expect(workos.created).toEqual([]);
+    expect(response.headers.getSetCookie()).toContain(`day35_session=sealed_signed_in_${joined.tenantId}; Path=/day35; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+    expect(await lastSpace(env.DB, user.id)).toBe(joined.tenantId);
   });
 
   it("remembers a well-formed invite through sign-in", async () => {

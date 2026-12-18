@@ -1,4 +1,4 @@
-import { WorkOS } from "@workos-inc/node";
+import { AuthenticationException, WorkOS } from "@workos-inc/node";
 
 export type AuthEnv = Env & {
   WORKOS_API_KEY?: string;
@@ -31,6 +31,9 @@ export type SessionCheck =
 export const OWNER_ROLE = "admin";
 export const MEMBER_ROLE = "member";
 
+/** Picks the organization to finish signing in to, when WorkOS asks someone in several which one they want. */
+export type ChooseOrganization = (user: AuthUser, organizationIds: string[]) => Promise<string>;
+
 export interface Membership {
   id: string;
   user: AuthUser;
@@ -41,14 +44,17 @@ export interface Membership {
 /** The slice of WorkOS the API uses, so tests can swap in a fake. */
 export interface Workos {
   authorizationUrl(redirectUri: string, state: string): string;
-  signIn(code: string): Promise<SignIn>;
+  signIn(code: string, choose: ChooseOrganization): Promise<SignIn>;
   /** Reseals the session for another organization, using the refresh token from sign-in. */
   switchOrganization(refreshToken: string, organizationId: string): Promise<string>;
   checkSession(sealedSession: string): Promise<SessionCheck>;
+  /** Refreshes a session into another of the user's organizations. Null when WorkOS refuses. */
+  switchSession(sealedSession: string, organizationId: string): Promise<string | null>;
   logoutUrl(sealedSession: string, returnTo: string): Promise<string | null>;
   /** Ends an AuthKit session, then sends the browser to `returnTo`, which must be one of the client's logout URIs. */
   sessionLogoutUrl(sessionId: string, returnTo: string): string;
   organizationIdsFor(userId: string): Promise<string[]>;
+  rolesFor(userId: string): Promise<{ organizationId: string; role: string }[]>;
   createOrganization(name: string): Promise<{ id: string; name: string }>;
   addAdmin(organizationId: string, userId: string): Promise<void>;
   addMember(organizationId: string, userId: string): Promise<void>;
@@ -81,8 +87,16 @@ export function workosFor(env: AuthEnv): Workos | null {
   return {
     authorizationUrl: (redirectUri, state) => users.getAuthorizationUrl({ provider: "authkit", clientId, redirectUri, state }),
 
-    async signIn(code) {
-      const auth = await users.authenticateWithCode({ code, clientId, session });
+    async signIn(code, choose) {
+      const auth = await users.authenticateWithCode({ code, clientId, session }).catch(async (error: unknown) => {
+        if (!(error instanceof AuthenticationException) || error.code !== "organization_selection_required") throw error;
+        const { organizations, user: selecting } = error.rawData;
+        const pendingAuthenticationToken = error.pendingAuthenticationToken;
+        if (!organizations?.length || !selecting || !pendingAuthenticationToken) throw error;
+        const { id, email, first_name, last_name } = selecting;
+        const organizationId = await choose({ id, email, firstName: first_name, lastName: last_name }, organizations.map((o) => o.id));
+        return users.authenticateWithOrganizationSelection({ pendingAuthenticationToken, organizationId, clientId, session });
+      });
       if (!auth.sealedSession) throw new Error("WorkOS returned no sealed session");
       return {
         user: user(auth.user),
@@ -110,6 +124,11 @@ export function workosFor(env: AuthEnv): Workos | null {
       return { ok: true, user: user(refreshed.user), organizationId: refreshed.organizationId, role: refreshed.role, sealedSession: refreshed.sealedSession };
     },
 
+    async switchSession(sealedSession, organizationId) {
+      const refreshed = await load(sealedSession).refresh({ cookiePassword, organizationId }).catch(() => null);
+      return refreshed?.authenticated && refreshed.sealedSession ? refreshed.sealedSession : null;
+    },
+
     logoutUrl: (sealedSession, returnTo) => load(sealedSession).getLogoutUrl({ returnTo }).catch(() => null),
 
     sessionLogoutUrl: (sessionId, returnTo) => users.getLogoutUrl({ sessionId, returnTo }),
@@ -117,6 +136,11 @@ export function workosFor(env: AuthEnv): Workos | null {
     async organizationIdsFor(userId) {
       const memberships = await users.listOrganizationMemberships({ userId, statuses: ["active"] });
       return memberships.data.map((m) => m.organizationId);
+    },
+
+    async rolesFor(userId) {
+      const memberships = await users.listOrganizationMemberships({ userId, statuses: ["active"], limit: 100 });
+      return (await memberships.autoPagination()).map((m) => ({ organizationId: m.organizationId, role: m.role.slug }));
     },
 
     async createOrganization(name) {

@@ -257,6 +257,7 @@ Everything is under `/day35/api`, and every request resolves to one tenant from 
 | `GET /members`, `DELETE /members/:id` | The owner's list of the tenant's WorkOS members, and removing one. The owner is the WorkOS `admin`, everyone else a `member` |
 | `GET /invites`, `POST /invites`, `DELETE /invites/:id` | The owner's open one-time invite links: list, make (the link is shown once) and revoke. Links last 7 days |
 | `GET /join/:token` | Public preview of an open invite. `GET /auth/login?invite=<token>` then joins the person to the tenant as a member after sign-in |
+| `GET /spaces`, `POST /spaces/:id` | The signed-in person's spaces with their role in each, and moving the session to another of them. The last one used is kept in `last_spaces` and opens on the next sign-in |
 
 On the MCP host, `https://day35.build40for40.com`, the OAuth library and the sign-in pages:
 

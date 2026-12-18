@@ -78,6 +78,7 @@
       .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
       .day b { color: var(--pop); }
       .top .button { padding: 6px 10px; min-height: 36px; }
+      .spaces { margin: -6px 0 18px; }
       h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; }
       .lede { color: var(--soft); margin: 0 0 20px; }
 
@@ -137,6 +138,7 @@
         <span class="day"><b>●</b> Day 35 of 40 for 40</span>
         <a class="button" href="/day35/start/">← Setup</a>
       </div>
+      <div class="spaces" data-spaces hidden></div>
       <h1>Members</h1>
       <p class="lede" id="lede">Who's in your space, and links to bring more people in.</p>
       <div id="app" aria-live="polite"><p class="signin">Checking who you are…</p></div>
@@ -357,5 +359,6 @@
 
       load();
     </script>
+    <script src="/day35/spaces.js" defer></script>
   </body>
 </html>
