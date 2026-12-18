@@ -107,7 +107,7 @@ describe("searchAudience", () => {
       topics: [["fundraising", 1]],
       card: "raising money",
     });
-    services.vectors.upsert([{ id: memberVectorId("m-theirs"), namespace: mine.tenantId, values: [1, 0, 0, 0], metadata: { type: "member" } }]);
+    services.vectors.upsert([{ id: await memberVectorId(theirs.tenantId, "m-theirs"), namespace: mine.tenantId, values: [1, 0, 0, 0], metadata: { type: "member" } }]);
 
     const { amplifiers } = await searchAudience(mine.db, services, { query: "Zorblax raising money", topic_ids: ["fundraising"] });
     expect(amplifiers).toEqual([]);

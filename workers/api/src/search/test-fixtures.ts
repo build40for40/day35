@@ -188,11 +188,12 @@ export interface FakeMember {
 /** An audience member, their topics, and a vector for their card when it has one. */
 export async function seedMember(db: TenantDb, vectors: MemoryVectorIndex, member: FakeMember): Promise<void> {
   const channels = member.owned_channels ?? [];
+  const vectorId = await memberVectorId(db.tenantId, member.id);
   await db.batch([
     db.prepare(
       `INSERT INTO audience_members (tenant_id, id, name, segment, role, organisation, last_contacted_at, can_amplify,
-         consent, languages, relationship_to_tenant, owned_channels, card_text, contract_version)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, '0.3')`,
+         consent, languages, relationship_to_tenant, owned_channels, card_text, vector_id, contract_version)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, '0.3')`,
       member.id,
       member.name,
       member.segment,
@@ -205,6 +206,7 @@ export async function seedMember(db: TenantDb, vectors: MemoryVectorIndex, membe
       JSON.stringify(member.relationships ?? ["none"]),
       JSON.stringify(channels),
       member.card ?? null,
+      member.card ? vectorId : null,
     ),
     ...(member.topics ?? []).map(([topic, weight]) =>
       db.prepare(
@@ -217,7 +219,7 @@ export async function seedMember(db: TenantDb, vectors: MemoryVectorIndex, membe
   ]);
   if (member.card) {
     vectors.upsert([
-      { id: memberVectorId(member.id), namespace: db.tenantId, values: fakeEmbedding(member.card), metadata: { type: "member" } },
+      { id: vectorId, namespace: db.tenantId, values: fakeEmbedding(member.card), metadata: { type: "member" } },
     ]);
   }
 }

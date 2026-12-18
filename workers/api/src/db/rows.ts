@@ -210,6 +210,7 @@ export interface AudienceMemberRow {
   segment_fields: Json<Record<string, unknown>>;
   card_text: string | null;
   card_embedded_at: string | null;
+  vector_id: string | null;
   contract_version: string;
   created_at: string;
   updated_at: string;

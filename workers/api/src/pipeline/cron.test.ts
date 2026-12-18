@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { memberVectorId } from "../search/vectors.ts";
 import { seedTenant } from "../test/seed.ts";
 import { handleMessage } from "./consumer.ts";
 import { runDaily } from "./cron.ts";
@@ -41,8 +42,12 @@ describe("runDaily", () => {
     const online = fakeServices();
     await runDaily(env.DB, online);
     expect(await db.first("SELECT count(*) AS n FROM chunks WHERE tenant_id = ?1 AND embedded_at IS NULL")).toEqual({ n: 0 });
-    expect(await db.first("SELECT card_embedded_at IS NOT NULL AS done FROM audience_members WHERE tenant_id = ?1")).toEqual({ done: 1 });
-    expect(online.vectors.ids(tenantId)).toContain("m:m-1");
+    const vectorId = await memberVectorId(tenantId, "m-1");
+    expect(await db.first("SELECT card_embedded_at IS NOT NULL AS done, vector_id FROM audience_members WHERE tenant_id = ?1")).toEqual({
+      done: 1,
+      vector_id: vectorId,
+    });
+    expect(online.vectors.ids(tenantId)).toContain(vectorId);
     expect(online.vectors.ids(tenantId).filter((id) => id.startsWith("c:")).length).toBeGreaterThan(1);
   });
 });

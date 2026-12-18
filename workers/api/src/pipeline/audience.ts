@@ -74,6 +74,6 @@ export async function processAudience(db: TenantDb, services: PipelineServices, 
   await embedMembers(db, services, { memberId });
 }
 
-export async function deleteMemberVector(services: PipelineServices, memberId: string): Promise<void> {
-  await services.vectors.deleteByIds([memberVectorId(memberId)]);
+export async function deleteMemberVector(services: PipelineServices, tenantId: string, memberId: string): Promise<void> {
+  await services.vectors.deleteByIds([await memberVectorId(tenantId, memberId)]);
 }

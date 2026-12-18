@@ -71,7 +71,7 @@ function chunkMetadata(c: PendingChunk): VectorMetadata {
 
 export type MemberScope = { memberId: string } | { limit: number };
 
-/** Embeds member cards with `card_embedded_at` null and upserts `m:<id>`. */
+/** Embeds member cards with `card_embedded_at` null and upserts each under its `memberVectorId`. */
 export async function embedMembers(db: TenantDb, services: PipelineServices, scope: MemberScope): Promise<number> {
   const one = "memberId" in scope;
   const pending = await db.all<{ id: string; card_text: string }>(
@@ -91,17 +91,19 @@ export async function embedMembers(db: TenantDb, services: PipelineServices, sco
   });
   if (!values) return 0;
 
+  const ids = await Promise.all(pending.map((m) => memberVectorId(db.tenantId, m.id)));
   await services.vectors.upsert(
     db.tenantId,
-    pending.map((m, i) => ({ id: memberVectorId(m.id), values: values[i]!, metadata: { type: "member" } })),
+    pending.map((_, i) => ({ id: ids[i]!, values: values[i]!, metadata: { type: "member" } })),
   );
   await db.batch(
-    pending.map((m) =>
+    pending.map((m, i) =>
       db.prepare(
-        "UPDATE audience_members SET card_embedded_at = ?2 WHERE tenant_id = ?1 AND id = ?3 AND card_text = ?4",
+        "UPDATE audience_members SET card_embedded_at = ?2, vector_id = ?5 WHERE tenant_id = ?1 AND id = ?3 AND card_text = ?4",
         now(),
         m.id,
         m.card_text,
+        ids[i]!,
       ),
     ),
   );

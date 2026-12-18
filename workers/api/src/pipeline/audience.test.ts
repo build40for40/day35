@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { forTenant } from "../db/index.ts";
+import { memberVectorId } from "../search/vectors.ts";
 import { seedTenant } from "../test/seed.ts";
 import { cardText, processAudience } from "./audience.ts";
 import { fakeServices, insertAsset, insertMember, insertMention } from "./test-fakes.ts";
@@ -40,7 +41,7 @@ describe("cardText", () => {
 });
 
 describe("processAudience", () => {
-  it("writes the card, embeds it as m:<id> and resolves mentions that name the member", async () => {
+  it("writes the card, embeds it under its member vector id and resolves mentions that name the member", async () => {
     const { tenantId, db } = await seedTenant();
     const services = fakeServices();
     await insertAsset(db, { id: "ep" });
@@ -48,18 +49,35 @@ describe("processAudience", () => {
     await insertMember(db, { id: "m-1", name: "Jo Example", role: "Founder", topics: ["deeptech"], relationship_to_tenant: ["lp"] });
     await processAudience(db, services, "m-1");
 
-    const member = await db.first<{ card_text: string; card_embedded_at: string | null }>(
-      "SELECT card_text, card_embedded_at FROM audience_members WHERE tenant_id = ?1 AND id = 'm-1'",
+    const member = await db.first<{ card_text: string; card_embedded_at: string | null; vector_id: string | null }>(
+      "SELECT card_text, card_embedded_at, vector_id FROM audience_members WHERE tenant_id = ?1 AND id = 'm-1'",
     );
+    const vectorId = await memberVectorId(tenantId, "m-1");
     expect(member?.card_text).toContain("Topics: Deep tech");
     expect(member?.card_text).toContain("Relationship: LP");
     expect(member?.card_embedded_at).not.toBeNull();
-    expect(services.vectors.ids(tenantId)).toEqual(["m:m-1"]);
-    expect(services.vectors.metadata("m:m-1")).toEqual({ type: "member" });
+    expect(member?.vector_id).toBe(vectorId);
+    expect(services.vectors.ids(tenantId)).toEqual([vectorId]);
+    expect(services.vectors.metadata(vectorId)).toEqual({ type: "member" });
     expect(await db.first("SELECT audience_member_id FROM asset_mentions WHERE tenant_id = ?1")).toEqual({ audience_member_id: "m-1" });
 
     await processAudience(db, services, "m-1");
     expect(services.embedCalls).toHaveLength(1);
+  });
+
+  it("keeps two tenants' members with the same id in separate vectors", async () => {
+    const mine = await seedTenant();
+    const theirs = await seedTenant("Other Fund");
+    const services = fakeServices();
+    await insertMember(mine.db, { id: "m-1", name: "Jo Example" });
+    await insertMember(theirs.db, { id: "m-1", name: "Gus Elsewhere" });
+    await processAudience(mine.db, services, "m-1");
+    await processAudience(theirs.db, services, "m-1");
+
+    const [myId, theirId] = [await memberVectorId(mine.tenantId, "m-1"), await memberVectorId(theirs.tenantId, "m-1")];
+    expect(myId).not.toBe(theirId);
+    expect(services.vectors.ids(mine.tenantId)).toEqual([myId]);
+    expect(services.vectors.ids(theirs.tenantId)).toEqual([theirId]);
   });
 
   it("unlinks mentions of a member who was renamed", async () => {

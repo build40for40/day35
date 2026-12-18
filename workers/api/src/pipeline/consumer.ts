@@ -15,7 +15,7 @@ export async function handleMessage(d1: D1Database, services: PipelineServices, 
   if (message.type === "asset") return processAsset(db, services, message.assetId);
   if (message.type === "audience") return processAudience(db, services, message.audienceMemberId);
   if (message.type === "delete" && "assetId" in message) return processAssetDelete(db, services);
-  if (message.type === "delete" && "audienceMemberId" in message) return deleteMemberVector(services, message.audienceMemberId);
+  if (message.type === "delete" && "audienceMemberId" in message) return deleteMemberVector(services, message.tenantId, message.audienceMemberId);
   throw new UnknownMessage(message);
 }
 
