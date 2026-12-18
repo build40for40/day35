@@ -133,6 +133,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "get_analytics",
     {
+      _meta: SIGNED_IN,
       title: "Get analytics",
       description:
         "Headline numbers for the creator's assets as of now: each asset's headline metrics for its kind (an episode's views and completion, an email's open and click rate), " +
