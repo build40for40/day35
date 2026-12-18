@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plays · Day 35 of 40 for 40</title>
-    <meta name="description" content="Every morning, the one thing worth posting today, who to send it to, and the messages already written. Built live on Day 35 of 40 for 40.">
+    <meta name="description" content="Don't produce, repost. Every morning at 6, the best past asset in your library to post again, and why. Built live on Day 35 of 40 for 40.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,29 +30,18 @@
       .btn.small { height: 36px; padding: 0 14px; font-size: 11px; }
       .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 
-      .hero { padding: 48px 0 56px; display: grid; gap: 40px; }
+      .hero { padding: 48px 0 56px; }
+      h1 { max-width: 14ch; }
       .label { color: var(--brass); margin: 0 0 14px; }
       h1 { margin: 0; font: 500 clamp(2.5rem, 9vw, 4.6rem)/1.02 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
       .lede { margin: 20px 0 0; color: var(--muted); max-width: 34rem; font-size: 15.5px; }
       .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-      .sample { background: var(--surface); border: 1px solid var(--brass); border-radius: 22px; overflow: hidden; max-width: 420px; width: 100%; justify-self: center; }
-      .sample .where { display: flex; justify-content: space-between; padding: 14px 18px 0; color: var(--muted); }
-      .sample .cover { margin: 12px 14px 0; background: var(--bone); color: #141416; border-radius: 14px; padding: 22px; }
-      .sample .cover b { display: block; font: 500 1.6rem/1.1 var(--serif); margin-top: 8px; }
-      .sample .cover .cap { color: #6B675E; }
-      .sample .made { margin: 12px 18px 0; color: var(--muted); font-size: 12px; }
-      .sample h2 { margin: 8px 18px 0; font: 500 1.55rem/1.15 var(--serif); }
-      .sample .go { margin: 16px 14px 16px; height: 46px; border-radius: 23px; background: var(--brass); color: var(--bg); display: grid; place-items: center; }
 
       section { padding: 56px 0; border-top: 1px solid var(--faint); }
       h2.title { margin: 0 0 28px; font: 500 clamp(1.9rem, 6vw, 2.8rem)/1.08 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
-      .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: step; }
-      .steps > li { counter-increment: step; background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 20px; }
-      .steps > li::before { content: counter(step); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--brass); color: var(--brass); font-weight: 600; margin-bottom: 12px; }
-      .steps h3 { margin: 0 0 6px; font: 500 1.35rem/1.2 var(--serif); }
-      .steps p { margin: 0; color: var(--muted); }
 
+      .body { margin: 0; color: var(--muted); max-width: 38rem; font-size: 15.5px; }
       .install { display: grid; gap: 14px; }
       .panel { background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 20px; }
       .panel h3 { margin: 0 0 12px; font: 500 1.35rem/1.2 var(--serif); }
@@ -70,8 +59,7 @@
       footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
 
       @media (min-width: 900px) {
-        .hero { grid-template-columns: 1.2fr 1fr; align-items: center; padding: 72px 0; }
-        .steps { grid-template-columns: repeat(3, 1fr); }
+        .hero { padding: 72px 0; }
         .install { grid-template-columns: 1fr 1fr; }
       }
     </style>
@@ -87,32 +75,18 @@
       </header>
 
       <div class="hero">
-        <div>
-          <p class="label cap">A morning producer for people who post</p>
-          <h1>Wake up, tap twice, high five. Your best work, sweated.</h1>
-          <p class="lede">You've made great episodes and posts that nobody saw twice. Every morning at 6, Claude picks the one worth pushing today, says why in one line, and writes every message: the post, the founders, the LP group. You tap send. Nothing goes out without you.</p>
-          <div class="ctas">
-            <a class="btn primary" href="/day35/start/">Set up your space</a>
-            <a class="btn" href="/day35/plays/">See today's plays</a>
-          </div>
-        </div>
-        <div class="sample" aria-label="An example play">
-          <div class="where cap"><span>★ Best play today</span><span>1 of 3</span></div>
-          <div class="cover"><span class="cap">Carousel · 4 slides</span><b>Europe is building the hard stuff.</b></div>
-          <p class="made">Made from 3 of your posts</p>
-          <h2>Year in review time. Turn your three seed rounds into one carousel.</h2>
-          <div class="go cap">Post on LinkedIn ↗</div>
+        <p class="label cap">A morning content producer for the creator generation</p>
+        <h1>Don't produce, repost. Sweat your best assets.</h1>
+        <p class="lede">You've made great podcasts, fun reels and engaging carousels. Noon Post's intelligent brain recommends which past posts are best for you to post based on news cycles, upcoming events and relevant context, to give your content a 2nd, 3rd and 4th life.</p>
+        <div class="ctas">
+          <a class="btn primary" href="/day35/start/">Set up your space</a>
+          <a class="btn" href="/day35/plays/">See today's plays</a>
         </div>
       </div>
 
       <section aria-labelledby="how">
-        <p class="label cap">How it works</p>
-        <h2 class="title" id="how">Ten minutes to set up. Two minutes a morning.</h2>
-        <ol class="steps">
-          <li><h3>Tell it about you</h3><p>Sign in and answer a few questions out loud or by typing: what you make, who your people are, what you never want to post.</p></li>
-          <li><h3>Hand it to Claude</h3><p>Add the connector below and say <q>Set up my day35 space</q>. Claude pulls in your content and your people while you watch.</p></li>
-          <li><h3>Get your Noon Post</h3><p>A notification at 6. Picture, one line, the drafts. Tap to copy and open the app, tap again when it's sent. Tell it what to do differently and it remembers.</p></li>
-        </ol>
+        <h2 class="title" id="how">Daily Content Plays</h2>
+        <p class="body">Get a notification at 6am on the best past asset in your library to repost. Noon Post gives you the reason why, and recommends posts for social media, email, WhatsApp groups or even a 1:1 message to an important person.</p>
       </section>
 
       <section id="install" aria-labelledby="install-title">
