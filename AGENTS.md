@@ -14,6 +14,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the landing page. Plain HTML in `public/day35/`, served as static assets by a Cloudflare Worker named `day35`. The folder is named after the URL path so the files match it.
 - `workers/api`: the API, a Cloudflare Worker named `day35-api` at `build40for40.com/day35/api/*`. For now it answers `GET /day35/api/health` and 404s everything else. Tests sit beside the source (`src/index.test.ts`) and run in workerd through `@cloudflare/vitest-plugin`.
+- `packages/ontology`: the machine-checkable version of `docs/ontology.md`, the extraction contract. Zod schemas, JSON Schema files, a validator and a CLI (`pnpm --filter @day35/ontology validate <file.jsonl>`). The document and the code change together.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
