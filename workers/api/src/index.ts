@@ -2,6 +2,7 @@ import { createVoyage } from "@day35/enrich";
 import { handleAuth, requireTenant, withSession, type AuthEnv } from "./auth/index.ts";
 import { workosFor } from "./auth/workos.ts";
 import { readCookie, SESSION_COOKIE } from "./auth/session.ts";
+import { ANALYTICS_CRON, collectAll, handleAnalytics } from "./analytics/index.ts";
 import type { IngestMessage } from "./import/messages.ts";
 import { handleImport } from "./import/routes.ts";
 import { handleMcp } from "./mcp/index.ts";
@@ -35,7 +36,7 @@ function withCors(request: Request, response: Response): Response {
 }
 
 // Everything here needs a tenant, from an API key or the session cookie.
-const TENANT_ROUTES = /^\/(mcp|onboarding|import|vocabulary|search|assets|works|audience|topics|work-matches|gaps|related)(\/|$)/;
+const TENANT_ROUTES = /^\/(mcp|onboarding|import|vocabulary|search|assets|works|audience|topics|work-matches|gaps|related|analytics)(\/|$)/;
 
 const searchServices = (env: ApiEnv): SearchServices | null =>
   env.VOYAGE_API_KEY ? { ...createVoyage({ apiKey: env.VOYAGE_API_KEY }), vectors: vectorizeIndex(env.VECTORS) } : null;
@@ -60,7 +61,9 @@ async function tenantRoute(request: Request, route: string, env: ApiEnv): Promis
   }
   return (
     (await handleOnboarding(request, route, env, tenantId)) ??
-    (await handleImport(request, route, env, tenantId)) ?? (await handleStore(request, route, env, tenantId))
+    (await handleAnalytics(request, route, env, tenantId)) ??
+    (await handleImport(request, route, env, tenantId)) ??
+    (await handleStore(request, route, env, tenantId))
   );
 }
 
@@ -92,7 +95,8 @@ export default {
     await consumeBatch(batch, env.DB, servicesFromEnv(env));
   },
 
-  async scheduled(_controller, env, ctx): Promise<void> {
-    ctx.waitUntil(runDaily(env.DB, servicesFromEnv(env)));
+  async scheduled(controller, env, ctx): Promise<void> {
+    if (controller.cron === ANALYTICS_CRON) ctx.waitUntil(collectAll(env.DB, { log: servicesFromEnv(env).log }));
+    else ctx.waitUntil(runDaily(env.DB, servicesFromEnv(env)));
   },
 } satisfies ExportedHandler<ApiEnv, IngestMessage>;

@@ -1,5 +1,6 @@
 import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { analyticsQuery, getAssetAnalytics, listAnalytics } from "../analytics/index.ts";
 import { forTenant } from "../db/index.ts";
 import { newRun, skipReason } from "../plays/schema.ts";
 import type { PlaysEnv } from "../plays/routes.ts";
@@ -127,6 +128,22 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
       annotations: { readOnlyHint: true },
     },
     ({ asset_id }) => run(() => getAsset(db, asset_id), `No asset ${asset_id}`),
+  );
+
+  server.registerTool(
+    "get_analytics",
+    {
+      title: "Get analytics",
+      description:
+        "Headline numbers for the creator's assets as of now: each asset's headline metrics for its kind (an episode's views and completion, an email's open and click rate), " +
+        "the change since the previous snapshot, a small series for a sparkline, where the numbers came from and when they were updated. " +
+        "An asset we couldn't read says why (`status.reason_text`) and its numbers are null, never zero: don't guess them. " +
+        "Filter by show, kind or platform, sort by a metric or by `change`. Give `asset_id` for one asset's full history. Use it to find what's rising, what's flat and what has no numbers yet.",
+      inputSchema: analyticsQuery.extend({ asset_id: id.optional().describe("One asset, with its full snapshot history") }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ asset_id, ...query }) =>
+      run(() => (asset_id ? getAssetAnalytics(db, asset_id, query.points) : listAnalytics(db, query)), asset_id ? `No asset ${asset_id}` : undefined),
   );
 
   server.registerTool(

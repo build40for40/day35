@@ -52,7 +52,7 @@ Each source has a priority, and the rule is per metric: **the highest priority s
 
 ## How the collector runs
 
-A Cron Trigger runs hourly (`15 * * * *`) and `POST /analytics/run` does the same on demand for the signed-in tenant. Each run takes a **batch** of assets that are due (never tried first, then the least recently tried, and only those not tried in the last 20 hours; assets the public page can never read are only retried weekly), 25 per tenant per invocation so it stays inside Worker limits. Sources are called a few at a time. One asset failing, timing out or returning rubbish is recorded and the run carries on. The response says how many are still waiting, so a person can press the button again, and the hourly Cron picks up the rest on its own.
+A Cron Trigger runs hourly (`15 * * * *`) and `POST /analytics/run` does the same on demand for the signed-in tenant (`{ limit }` for a bigger batch, `{ asset_id }` to look at one asset again, no more than once every ten minutes). Each run takes a **batch** of assets that are due (never tried first, then the least recently tried, and only those not tried in the last 20 hours; assets the public page can never read are only retried weekly), 25 per tenant per invocation so it stays inside Worker limits. Sources are called a few at a time. One asset failing, timing out or returning rubbish is recorded and the run carries on. The response says how many are still waiting, so a person can press the button again, and the hourly Cron picks up the rest on its own.
 
 ## How a source plugs in
 
@@ -66,7 +66,7 @@ Credentials for these live in Worker secrets, never in code. The registry's `con
 
 ## Where to see it
 
-`GET /analytics/assets` (list, filters `show`, `kind`, `platform`, `has_metrics`, sort by a metric or by `change`), `GET /analytics/assets/:id` (full series and last attempt), `GET /analytics/sources`, `POST /analytics/run`, and the MCP tool `get_analytics`. The screen is `/day35/analytics/`, linked from the setup page.
+`GET /analytics/assets` (list, filters `show`, `kind`, `platform`, `has_metrics`, sort by a metric's latest value, by `change` (percent since the previous snapshot) or by date), `GET /analytics/assets/:id` (full series and last attempt), `GET /analytics/sources`, `POST /analytics/run`, and the MCP tool `get_analytics`. The screen is `/day35/analytics/`, linked from the setup page.
 
 ## Out of scope
 
