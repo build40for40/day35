@@ -1,16 +1,15 @@
 import { z } from "zod";
 import { identify } from "../auth/session.ts";
-import { OWNER_ROLE, type AuthEnv, type Workos } from "../auth/workos.ts";
+import type { AuthEnv, Workos } from "../auth/workos.ts";
 import { forTenant } from "../db/index.ts";
 import { createInvite, listOpenInvites, previewInvite, revokeInvite } from "./invites.ts";
+import { joinUrl, listMembers, MemberError, removeMember } from "./members.ts";
 
 const newInvite = z.object({ label: z.string().trim().max(100).optional() }).optional();
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const noContent = () => new Response(null, { status: 204 });
 const notFound = () => json({ error: "Not found" }, 404);
-
-export const joinUrl = (request: Request, token: string) => new URL(`/day35/join/?invite=${token}`, request.url).toString();
 
 /**
  * `GET /join/:token` for anyone holding a link, and the owner's `/members` and `/invites` routes.
@@ -33,25 +32,15 @@ export async function handleMembers(request: Request, route: string, env: AuthEn
   const { tenantId, user } = caller;
 
   if (section === "members") {
-    if (!id && method === "GET") {
-      const members = await workos!.listMembers(tenantId);
-      return json({
-        members: members.map((m) => ({
-          id: m.id,
-          user_id: m.user.id,
-          email: m.user.email,
-          name: [m.user.firstName, m.user.lastName].filter(Boolean).join(" ") || null,
-          role: m.role === OWNER_ROLE ? "owner" : "member",
-          joined_at: m.createdAt,
-          you: m.user.id === user.id,
-        })),
-      });
-    }
+    if (!id && method === "GET") return json({ members: await listMembers(workos!, tenantId, user.id) });
     if (id && method === "DELETE") {
-      const member = (await workos!.listMembers(tenantId)).find((m) => m.id === id);
-      if (!member) return notFound();
-      if (member.role === OWNER_ROLE) return json({ error: "The owner can't be removed" }, 400);
-      return (await workos!.removeMember(tenantId, id)) ? noContent() : notFound();
+      try {
+        await removeMember(workos!, tenantId, id);
+        return noContent();
+      } catch (error) {
+        if (error instanceof MemberError) return json({ error: error.message }, error.status);
+        throw error;
+      }
     }
   }
 
@@ -62,7 +51,7 @@ export async function handleMembers(request: Request, route: string, env: AuthEn
       const parsed = newInvite.safeParse(await request.json().catch(() => undefined));
       if (!parsed.success) return json({ error: "A label is at most 100 characters", issues: z.flattenError(parsed.error) }, 400);
       const { token, ...invite } = await createInvite(db, user, parsed.data?.label || null);
-      return json({ ...invite, url: joinUrl(request, token) }, 201);
+      return json({ ...invite, url: joinUrl(token, request.url) }, 201);
     }
     if (id && method === "DELETE") return (await revokeInvite(db, id)) ? noContent() : notFound();
   }

@@ -332,6 +332,8 @@ The same MCP server also serves the plays tools from [plays.md](plays.md) (`list
 
 Onboarding has its own tools, in `workers/api/src/mcp/onboarding.ts`, so a creator can be set up by talking to Claude instead of filling in forms. `get_onboarding` returns the setup questions, the answers so far and the `next` steps. `save_answer` keeps a reply in the creator's words. `set_vocabulary` replaces whichever of the shows, topics and relationships lists it's given, with ids slugged from labels and `none` always kept. `add_content` and `add_amplifiers` take a few fields per item (a title, a URL and a date, or a name and how the creator knows them), draft full contract records from them and run them through the same import as `POST /import`. The `onboard` prompt walks an agent through all of it, and the setup page hands over to it.
 
+The owner's member tools, in `workers/api/src/mcp/members.ts`, do what the Members page does: `list_members`, `remove_member`, `list_invites`, `create_invite` (which returns the one-time link once, for the owner to send) and `revoke_invite`. Every call checks with WorkOS that the user behind the OAuth grant owns the space, so members and API keys get a tool error. The old `/day35/api/mcp` path carries no user, so it can't use them either.
+
 The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions and the server's instructions.
 
 ### 7. Later: the feedback loop

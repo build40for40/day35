@@ -1,7 +1,9 @@
 import { createMcpHandler, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { analyticsQuery, getAssetAnalytics, listAnalytics } from "../analytics/index.ts";
+import type { Workos } from "../auth/workos.ts";
 import { forTenant } from "../db/index.ts";
+import { MemberError } from "../members/members.ts";
 import { newRun, skipReason } from "../plays/schema.ts";
 import type { PlaysEnv } from "../plays/routes.ts";
 import { audienceQuery, contentQuery, createSearch, SearchError, type SearchServices } from "../search/index.ts";
@@ -19,6 +21,7 @@ import {
   tagUpdate,
   updateTags,
 } from "../store/index.ts";
+import { registerMembers } from "./members.ts";
 import { registerOnboarding } from "./onboarding.ts";
 import { callPlays, PlaysError } from "./plays.ts";
 import { SIGNED_IN } from "./security.ts";
@@ -30,6 +33,9 @@ export interface McpContext {
   request: Request;
   /** Null while `VOYAGE_API_KEY` is missing: the search tools then answer with an error. */
   search: SearchServices | null;
+  /** The WorkOS user behind an OAuth grant, for the owner-only member tools. Absent for API keys. */
+  userId?: string;
+  workos?: Workos | null;
 }
 
 const id = z.string().trim().min(1).max(200);
@@ -45,7 +51,7 @@ async function run(work: () => Promise<unknown>, notFound?: string): Promise<Cal
     return result === null && notFound ? failure(notFound) : text(result);
   } catch (error) {
     if (error instanceof z.ZodError) return failure(`Invalid input: ${z.prettifyError(error)}`);
-    if (error instanceof StoreError || error instanceof SearchError || error instanceof PlaysError) return failure(error.message);
+    if (error instanceof StoreError || error instanceof SearchError || error instanceof PlaysError || error instanceof MemberError) return failure(error.message);
     throw error;
   }
 }
@@ -287,6 +293,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   );
 
   registerOnboarding(server, db, ctx.env.INGEST, run);
+  registerMembers(server, { db, workos: ctx.workos ?? null, userId: ctx.userId }, run);
 
   return server;
 }
