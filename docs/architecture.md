@@ -135,7 +135,7 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 | Table | Columns |
 | --- | --- |
-| `events` | `id`, `tenant_id`, `type`, `asset_id`, `audience_member_id`, `actor`, `payload` (JSON), `occurred_at`. A log of contacts and sends. `log_contact` writes `type = 'contact'` with the channel and note in `payload` (migration `0004_store.sql`, beside `tag_changes`). |
+| `events` | `id`, `tenant_id`, `type`, `asset_id`, `audience_member_id`, `actor`, `payload` (JSON), `occurred_at`. A log of contacts and sends. `day35.logContact` writes `type = 'contact'` with the channel and note in `payload` (migration `0004_store.sql`, beside `tag_changes`). |
 
 ### Later, with Unipile
 
