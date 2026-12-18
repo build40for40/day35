@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your numbers · Day 35</title>
+    <meta name="description" content="Every asset you've published and how it's doing, as far as anyone can see from the outside.">
+    <meta name="robots" content="noindex">
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fbf7ef;
+        --card: #fffdf8;
+        --ink: #1c1a17;
+        --soft: #6b645a;
+        --line: #e4dccd;
+        --pop: #c8421c;
+        --on-pop: #fff;
+        --ok: #2f7a3e;
+        --down: #a33a1a;
+        --wash: #f3ece0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #171512;
+          --card: #1f1c18;
+          --ink: #f4eee2;
+          --soft: #a59c8e;
+          --line: #332f28;
+          --pop: #ff7a52;
+          --on-pop: #1c1a17;
+          --ok: #7fd18e;
+          --down: #ff9a7a;
+          --wash: #29251f;
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { max-width: 44rem; margin: 0 auto; padding: 20px 16px 64px; }
+      a { color: inherit; }
+      button, .button {
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+      }
+      button:hover, .button:hover { border-color: var(--ink); }
+      button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+      button.primary, .button.primary { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+      button:disabled { opacity: 0.6; cursor: progress; }
+      select {
+        font: inherit;
+        font-size: 0.92rem;
+        min-width: 0;
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        min-height: 40px;
+      }
+
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+      .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+      .day b { color: var(--pop); }
+      .top form { margin: 0; }
+      .top .links { display: flex; gap: 8px; align-items: center; }
+      .top button, .top .button { padding: 6px 10px; min-height: 36px; }
+      h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; }
+      .lede { color: var(--soft); margin: 0 0 18px; }
+
+      .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+      .totals li { background: var(--wash); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; text-align: center; }
+      .totals b { display: block; font-size: 1.25rem; line-height: 1.1; }
+      .totals span { display: block; color: var(--soft); font-size: 0.72rem; line-height: 1.2; }
+
+      .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+      .filters label { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); margin-bottom: 2px; }
+      .run { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+      .run .when { color: var(--soft); font-size: 0.82rem; flex: 1 1 12rem; }
+
+      .list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+      .asset { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; min-width: 0; }
+      .asset h2 { margin: 0 0 2px; font-size: 1.05rem; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+      .asset h2 a { text-decoration: none; }
+      .asset h2 a:hover { text-decoration: underline; }
+      .meta { color: var(--soft); font-size: 0.8rem; margin: 0 0 10px; overflow-wrap: anywhere; }
+      .nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .num .label { color: var(--soft); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .num .value { font-size: 1.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+      .num .value.na { font-size: 1rem; font-weight: 400; color: var(--soft); letter-spacing: 0; }
+      .chip { display: inline-block; font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+      .chip.up { color: var(--ok); }
+      .chip.down { color: var(--down); }
+      .chip.flat { color: var(--soft); font-weight: 400; }
+      .spark { margin-top: 10px; }
+      .spark svg { display: block; width: 100%; height: 36px; }
+      .spark path { fill: none; stroke: var(--pop); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+      .spark path.dot { stroke-width: 7; }
+      .spark .cap { color: var(--soft); font-size: 0.72rem; margin: 2px 0 0; }
+      .also { color: var(--soft); font-size: 0.82rem; margin: 8px 0 0; }
+      .foot { display: flex; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.78rem; }
+      .foot button { padding: 4px 8px; min-height: 36px; font-size: 0.8rem; }
+      .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 0.72rem; }
+      .pill.top { border-color: var(--pop); color: var(--pop); font-weight: 700; }
+
+      .empty { background: var(--wash); border: 1px dashed var(--line); border-radius: 12px; padding: 12px; font-size: 0.92rem; }
+      .empty strong { display: block; margin-bottom: 2px; }
+      .empty p { margin: 0 0 6px; color: var(--soft); }
+      .empty p:last-child { margin-bottom: 0; }
+      .stale { color: var(--down); font-size: 0.82rem; margin: 8px 0 0; }
+
+      .signin, .error, .none { text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 18px; }
+      .signin p, .error, .none p { color: var(--soft); }
+      .more { margin-top: 14px; text-align: center; }
+      .toast {
+        position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: calc(100vw - 32px); text-align: center;
+        background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 18px;
+        font-weight: 600; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+      }
+      .toast.show { opacity: 1; }
+      @media (min-width: 560px) {
+        .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <span class="day"><b>●</b> Day 35 of 40 for 40</span>
+        <div class="links">
+          <a class="button" href="/day35/start/">Setup</a>
+          <a class="button" href="/day35/plays/">Plays</a>
+          <form id="signout" method="post" hidden><button type="submit">Sign out</button></form>
+        </div>
+      </div>
+      <h1>Your numbers</h1>
+      <p class="lede" id="lede">Every asset, how it's doing, and the ones nobody can peek at.</p>
+      <div id="app" aria-live="polite"><p class="signin">Checking who you are…</p></div>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      const local = location.hostname === "localhost" && location.port === "8787";
+      const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
+      const PAGE = 50;
+
+      const PLATFORMS = { youtube: "YouTube", spotify: "Spotify", apple_podcasts: "Apple Podcasts", linkedin: "LinkedIn", newsletter: "Newsletter", website: "Website", instagram: "Instagram", tiktok: "TikTok", x: "X", other: "Elsewhere" };
+      const KINDS = { episode: "Episode", short: "Short", highlight_video: "Highlight video", carousel: "Carousel", pdf: "PDF", email_digest: "Email digest", post: "Post", other: "Other" };
+      const SORTS = [
+        ["published_at", "Newest first"],
+        ["views", "Most views"],
+        ["likes", "Most likes"],
+        ["comments", "Most comments"],
+        ["email_open_rate", "Best open rate"],
+        ["change", "Biggest mover"],
+      ];
+      const SOURCE_NAMES = { "public-page": "the public page", import: "your import" };
+
+      const state = { filters: { show: "", kind: "", platform: "", sort: "published_at" }, offset: 0, items: [], total: 0, sources: [], shows: new Map() };
+      let me = null;
+
+      // Builds an element with text set safely: nothing from the API is ever parsed as HTML.
+      function el(tag, attrs = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value === null || value === undefined || value === false) continue;
+          if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+          else if (key === "class") node.className = value;
+          else if (key === "value") node.value = value;
+          else node.setAttribute(key, value === true ? "" : value);
+        }
+        for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child);
+        return node;
+      }
+      const svg = (tag, attrs = {}) => {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        return node;
+      };
+
+      function toast(text) {
+        const t = document.getElementById("toast");
+        t.textContent = text;
+        t.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      class ApiError extends Error {
+        constructor(status, body) {
+          super(body?.error ? body.error : `The API said ${status}`);
+          this.status = status;
+        }
+      }
+      async function api(path, init) {
+        const response = await fetch(API + path, init);
+        if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null));
+        return response.json();
+      }
+
+      // Times: London first, and the viewer's own time beside it when it differs.
+      const LONDON = "Europe/London";
+      function fmt(iso, timeZone, withDate) {
+        return new Intl.DateTimeFormat("en-GB", { timeZone, ...(withDate ? { day: "numeric", month: "short" } : {}), hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+      }
+      function when(iso) {
+        const london = `${fmt(iso, LONDON, true)} London`;
+        const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (!mine || mine === LONDON) return london;
+        const theirs = fmt(iso, mine, false);
+        return fmt(iso, LONDON, false) === theirs ? london : `${london} (${theirs} for you)`;
+      }
+      const day = (iso) => new Intl.DateTimeFormat("en-GB", { timeZone: LONDON, day: "numeric", month: "short" }).format(new Date(iso));
+
+      function number(value, unit) {
+        if (value === null || value === undefined) return null;
+        if (unit === "rate") return `${Math.round(value * 1000) / 10}%`;
+        if (unit === "seconds") return value >= 3600 ? `${Math.round(value / 360) / 10}h` : `${Math.round(value / 60)}m`;
+        if (value >= 1e6) return `${Math.round(value / 1e5) / 10}M`;
+        if (value >= 1e4) return `${Math.round(value / 1e3)}K`;
+        if (value >= 1e3) return `${Math.round(value / 100) / 10}K`;
+        return String(value);
+      }
+
+      function changeChip(metric) {
+        const c = metric.change;
+        if (!c) return el("span", { class: "chip flat" }, "no history yet");
+        const since = `since ${day(c.since)}`;
+        if (c.delta === 0) return el("span", { class: "chip flat" }, `no change ${since}`);
+        const up = c.delta > 0;
+        const amount = metric.unit === "rate" ? `${Math.abs(Math.round(c.delta * 1000) / 10)} pts` : c.pct === null ? `${number(Math.abs(c.delta), metric.unit)}` : `${Math.abs(c.pct)}%`;
+        return el("span", { class: `chip ${up ? "up" : "down"}`, "aria-label": `${up ? "up" : "down"} ${amount} ${since}` }, `${up ? "▲" : "▼"} ${amount} ${since}`);
+      }
+
+      function sparkline(series, label) {
+        const points = series.points;
+        if (points.length < 2) return el("p", { class: "also" }, "Not enough history for a squiggle yet. Check back after the next look.");
+        const values = points.map((p) => p.v);
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const span = max - min || 1;
+        const x = (i) => 2 + (96 * i) / (points.length - 1);
+        const y = (v) => 24 - (20 * (v - min)) / span;
+        const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
+        const last = points[points.length - 1];
+        const chart = svg("svg", { viewBox: "0 0 100 28", preserveAspectRatio: "none", role: "img", "aria-label": `${label} over the last ${points.length} looks, from ${number(values[0], null)} to ${number(last.v, null)}` });
+        const end = `${x(points.length - 1).toFixed(1)} ${y(last.v).toFixed(1)}`;
+        chart.append(svg("path", { d: path }), svg("path", { class: "dot", d: `M${end} L${end}` }));
+        return el("div", { class: "spark" }, chart, el("p", { class: "cap" }, `${label}, last ${points.length} looks (${day(points[0].t)} to ${day(last.t)})`));
+      }
+
+      function emptyState(asset) {
+        const planned = state.sources.filter((s) => !s.implemented && s.covers.includes(asset.platform));
+        const reason = asset.status.reason_text;
+        const state_ = asset.status.state;
+        if (state_ === "waiting") {
+          return el("div", { class: "empty" }, el("strong", {}, "Not looked at yet"),
+            el("p", {}, "We haven't had a peek at this one. It happens every hour, or hit the button below."));
+        }
+        return el("div", { class: "empty" },
+          el("strong", {}, "We couldn't read this one publicly. Connect a source to see it."),
+          reason ? el("p", {}, reason) : null,
+          planned.length
+            ? el("p", {}, `Not switched on yet, but coming for ${PLATFORMS[asset.platform] ?? asset.platform}: ${planned.map((s) => `${s.label} (adds ${s.unlocks.slice(0, 3).join(", ")})`).join("; ")}.`)
+            : null);
+      }
+
+      function card(asset) {
+        const hasNumbers = asset.headline.some((m) => m.value !== null) || Object.keys(asset.other_metrics).length > 0;
+        const showName = state.shows.get(asset.show) ?? asset.show;
+        const meta = [KINDS[asset.kind] ?? asset.kind, showName, PLATFORMS[asset.platform] ?? asset.platform, `published ${day(asset.published_at)}`].filter(Boolean).join(" · ");
+
+        const nums = el("div", { class: "nums" },
+          asset.headline.map((m) => {
+            const text = number(m.value, m.unit);
+            return el("div", { class: "num" },
+              el("div", { class: "label" }, m.label),
+              text === null ? el("div", { class: "value na" }, "n/a") : el("div", { class: "value" }, text),
+              text === null ? null : changeChip(m));
+          }));
+        const also = Object.entries(asset.other_metrics).map(([k, v]) => `${k.replaceAll("_", " ")} ${number(v, k.includes("rate") || k === "avg_completion" ? "rate" : k.endsWith("_sec") ? "seconds" : null)}`);
+
+        const refresh = el("button", { type: "button" }, "Look again");
+        refresh.addEventListener("click", async () => {
+          refresh.disabled = true;
+          try {
+            await api("/analytics/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ asset_id: asset.id }) });
+            toast("Had another look.");
+            await load();
+          } catch (error) {
+            toast(error.status === 429 ? error.message : `Couldn't look just now. ${error.message}`);
+            refresh.disabled = false;
+          }
+        });
+
+        const source = asset.source ? `from ${SOURCE_NAMES[asset.source] ?? asset.source.replaceAll(",", " and ")}` : null;
+        return el("li", { class: "asset" },
+          el("h2", {}, el("a", { href: asset.url, rel: "noopener noreferrer", target: "_blank" }, asset.title)),
+          el("p", { class: "meta" }, meta),
+          hasNumbers ? nums : emptyState(asset),
+          hasNumbers ? sparkline(asset.series, asset.headline.find((m) => m.metric === asset.series.metric)?.label ?? "Trend") : null,
+          also.length ? el("p", { class: "also" }, `Also seen: ${also.join(", ")}`) : null,
+          asset.status.state === "stale" ? el("p", { class: "stale" }, `The last look failed. ${asset.status.reason_text ?? ""} These are the numbers from before.`) : null,
+          el("div", { class: "foot" },
+            el("span", {},
+              asset.metrics_updated_at ? `Numbers from ${when(asset.metrics_updated_at)}${source ? `, ${source}` : ""}.` : "No numbers yet.",
+              asset.status.last_checked_at ? ` Last peeked ${when(asset.status.last_checked_at)}.` : "",
+              " ",
+              asset.top_decile ? el("span", { class: "pill top" }, "top 10%") : null),
+            refresh));
+      }
+
+      function select(id, label, options, value, onchange) {
+        const node = el("select", { id }, options.map(([v, text]) => el("option", { value: v, selected: v === value }, text)));
+        node.addEventListener("change", () => onchange(node.value));
+        return el("div", {}, el("label", { for: id }, label), node);
+      }
+
+      function render(list) {
+        const t = list.totals;
+        const app = document.getElementById("app");
+        const facets = state.facets;
+        const filters = el("div", { class: "filters" },
+          select("f-show", "Show", [["", "All shows"], ...facets.shows], state.filters.show, (v) => change({ show: v })),
+          select("f-kind", "Kind", [["", "All kinds"], ...facets.kinds], state.filters.kind, (v) => change({ kind: v })),
+          select("f-platform", "Platform", [["", "All platforms"], ...facets.platforms], state.filters.platform, (v) => change({ platform: v })),
+          select("f-sort", "Sort", SORTS, state.filters.sort, (v) => change({ sort: v })));
+
+        const run = el("button", { type: "button", class: "primary" }, "Check for new numbers");
+        run.addEventListener("click", async () => {
+          run.disabled = true;
+          try {
+            const r = await api("/analytics/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+            toast(r.attempted === 0 ? "Nothing due. Everything was looked at recently." : `Looked at ${r.attempted}. ${r.updated} moved, ${r.not_available} we couldn't read.${r.remaining ? ` ${r.remaining} still waiting, press again.` : ""}`);
+            await load();
+          } catch (error) {
+            toast(`Couldn't check just now. ${error.message}`);
+            run.disabled = false;
+          }
+        });
+        const lastRun = list.last_run ? `Last check ${when(list.last_run.finished_at)}.` : "Nothing has been checked yet. The hourly check will get to it, or press the button.";
+
+        const items = state.items.length
+          ? el("ul", { class: "list" }, state.items.map(card))
+          : el("div", { class: "none" }, el("p", {}, state.total === 0 && !state.filters.show && !state.filters.kind && !state.filters.platform
+              ? "No assets yet. Bring some content in on the setup page and the numbers follow."
+              : "Nothing matches those filters. They're picky today."));
+
+        app.replaceChildren(
+          el("ul", { class: "totals" },
+            el("li", {}, el("b", {}, String(t.assets)), el("span", {}, "assets")),
+            el("li", {}, el("b", {}, String(t.with_numbers)), el("span", {}, "with numbers")),
+            el("li", {}, el("b", {}, String(t.unavailable)), el("span", {}, "can't be read")),
+            el("li", {}, el("b", {}, String(t.waiting)), el("span", {}, "not looked at"))),
+          filters,
+          el("div", { class: "run" }, run, el("span", { class: "when" }, lastRun)),
+          items,
+          ...(state.items.length < state.total
+            ? [el("div", { class: "more" }, el("button", { type: "button", onclick: () => load(true) }, `Show more (${state.total - state.items.length} left)`))]
+            : []));
+      }
+
+      function change(patch) {
+        Object.assign(state.filters, patch);
+        load();
+      }
+
+      async function load(more = false) {
+        if (!more) state.offset = 0;
+        const query = new URLSearchParams({ limit: String(PAGE), offset: String(state.offset) });
+        for (const [k, v] of Object.entries(state.filters)) if (v) query.set(k, v);
+        const [list, sources] = await Promise.all([api(`/analytics/assets?${query}`), state.sources.length ? null : api("/analytics/sources")]);
+        if (sources) state.sources = sources.sources;
+        state.items = more ? [...state.items, ...list.assets] : list.assets;
+        state.offset = state.items.length;
+        // The filter menus come from the first unfiltered look, so picking one never empties the others.
+        if (!state.facets) await loadFacets();
+        state.total = list.totals.assets;
+        render(list);
+      }
+
+      async function loadFacets() {
+        const all = await api("/analytics/assets?limit=200&points=2");
+        const uniq = (key) => [...new Set(all.assets.map((a) => a[key]).filter(Boolean))].sort();
+        state.facets = {
+          shows: uniq("show").map((id) => [id, state.shows.get(id) ?? id]),
+          kinds: uniq("kind").map((id) => [id, KINDS[id] ?? id]),
+          platforms: uniq("platform").map((id) => [id, PLATFORMS[id] ?? id]),
+        };
+      }
+
+      async function start() {
+        try {
+          me = await api("/me");
+        } catch (error) {
+          const message = error.status === 503 ? "Sign-in is having a lie down. Try again in a minute." : "Sign in first to see how your stuff is doing.";
+          document.getElementById("app").replaceChildren(el("div", { class: "signin" }, el("p", {}, message), el("a", { class: "button primary", href: `${API}/auth/login` }, "Sign in")));
+          return;
+        }
+        const signout = document.getElementById("signout");
+        signout.action = `${API}/auth/logout`;
+        signout.hidden = !me.user;
+        const name = me.user?.first_name;
+        document.getElementById("lede").textContent = `${name ? `Hi ${name}. ` : ""}Every asset, how it's doing, and the ones nobody can peek at.`;
+        const vocab = await api("/vocabulary").catch(() => null);
+        for (const s of vocab?.shows ?? []) state.shows.set(s.id, s.label);
+        try {
+          await load();
+        } catch (error) {
+          document.getElementById("app").replaceChildren(el("p", { class: "error" }, `Couldn't fetch your numbers. ${error.message}. Try again in a sec.`));
+        }
+      }
+
+      start();
+    </script>
+  </body>
+</html>

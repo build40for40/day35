@@ -34,5 +34,6 @@
     "producers": [{ "binding": "INGEST", "queue": "day35-ingest" }],
     "consumers": [{ "queue": "day35-ingest", "max_batch_size": 10, "max_retries": 3, "max_concurrency": 1 }]
   },
-  "triggers": { "crons": ["30 4 * * *"] }
+  // 04:30 UTC: the daily pipeline (ranks, embeddings). 15 past every hour: analytics, one batch of due assets per tenant.
+  "triggers": { "crons": ["30 4 * * *", "15 * * * *"] }
 }
