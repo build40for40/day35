@@ -95,7 +95,7 @@ The 35 day titles on the site are the best public evidence for what the days are
 | Games and play | Who buzzed first? | 1 |
 | Ethical shopping | Hard to know which brands are ethical | 1 |
 
-Against the starter seed, this suggests, **to confirm once the first tagging round is back**:
+Against the starter seed, this suggested the following. Each was applied in the rework:
 
 - `lifestyle_beauty_fashion` is a real cluster (4 days) with no topic in the seed.
 - `ai_and_society` (the hopeful future, scattered chats, teaching teams AI) has no home either.
@@ -103,7 +103,7 @@ Against the starter seed, this suggests, **to confirm once the first tagging rou
 - `games_and_play` is thin so far (1 day), so wait for a second.
 - The seed's `problem_story` and `guest_story` are not about what a day is for, they are about who is on the stream. That is correct, but the "what a day is for" topics are where most of the choice is.
 
-The titles are the day's problem and not what was discussed. **The first tagging round (10 days) overturned part of this:** the "what a day is for" topics were barely used, because agents tag what happens on the stream, not what the problem is about. The groups above are therefore better as a separate per-day `domain` facet than as topics. See [the method's worked example](../../docs/ontology-method.md#worked-example-2-40-for-40).
+The titles are the day's problem and not what was discussed. **The first tagging round (10 days) overturned part of this:** the "what a day is for" topics were barely used, because agents tag what happens on the stream, not what the problem is about. The groups above became the nine `for_` topics that go on a whole day and nowhere else, and a re-test on three days confirmed they now say what each day is for. See [the method's worked example](../../docs/ontology-method.md#worked-example-2-40-for-40).
 
 ## What still has to come from the team
 

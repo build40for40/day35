@@ -20,15 +20,63 @@
     "parent_id": null,
     "label_en": "Defining the product",
     "label_fr": "Définir le produit",
-    "belongs": "Turning a problem into something buildable in a day: the five W's, the brief or PRD, the MVP, what to cut and what to keep.",
-    "not_belongs": "How it looks and sounds, which is design_brand."
+    "belongs": "Turning a problem into something buildable in a day: the five W's, the brief, the MVP, and the decisions about what to build.",
+    "not_belongs": "Naming, look and feel, which is design_brand, or which data to use, which is data_and_apis."
+  },
+  {
+    "id": "idea_selection",
+    "parent_id": "product_definition",
+    "label_en": "Choosing the idea",
+    "label_fr": "Choisir l'idée",
+    "belongs": "Comparing candidate ideas, problems or angles and picking one: ideas rounds, debating routes, narrowing a list.",
+    "not_belongs": "Scoping the chosen idea, which is scoping_the_mvp."
+  },
+  {
+    "id": "users_and_use_case",
+    "parent_id": "product_definition",
+    "label_en": "Who it is for",
+    "label_fr": "À qui ça s'adresse",
+    "belongs": "Working out the user and the moment of use: who the customer is, the audience, their situation, walking through the experience as the user.",
+    "not_belongs": "Who is on the stream, which is problem_story or guest_story."
+  },
+  {
+    "id": "scoping_the_mvp",
+    "parent_id": "product_definition",
+    "label_en": "Scoping the MVP",
+    "label_fr": "Cadrer le MVP",
+    "belongs": "Deciding what to build today and what to cut: the dumbest possible version, scope creep, stretch goals, what is in and out.",
+    "not_belongs": null
+  },
+  {
+    "id": "architecture_and_roles",
+    "parent_id": "product_definition",
+    "label_en": "Architecture and who builds what",
+    "label_fr": "Architecture et rôles",
+    "belongs": "Agreeing how the pieces fit and who builds which part: the architecture sketch, splitting work between people and agents, check-ins on progress.",
+    "not_belongs": "How the code is written, which is vibe_coding_craft."
   },
   {
     "id": "design_brand",
     "parent_id": null,
     "label_en": "Design, brand and voice",
     "label_fr": "Design, marque et ton",
-    "belongs": "How the app looks, sounds and reads: branding, colours, copy, tone, the demo's polish.",
+    "belongs": "How the app looks, sounds and reads: layout, colours, copy, tone, the demo's polish.",
+    "not_belongs": "Choosing the name or tagline, which is naming_and_positioning."
+  },
+  {
+    "id": "visual_and_ui",
+    "parent_id": "design_brand",
+    "label_en": "Visual design and UI",
+    "label_fr": "Design visuel et interface",
+    "belongs": "How the app looks: mood boards, colours, typography, page layout, imagery, reviewing the interface and what to show first.",
+    "not_belongs": "Naming, taglines and tone of voice, which are naming_and_positioning or design_brand itself."
+  },
+  {
+    "id": "naming_and_positioning",
+    "parent_id": "design_brand",
+    "label_en": "Naming and positioning",
+    "label_fr": "Nommer et positionner",
+    "belongs": "Naming the app, taglines, mission statements and how it is positioned against alternatives.",
     "not_belongs": null
   },
   {
@@ -46,6 +94,14 @@
     "label_fr": "Agents, mémoire et voix",
     "belongs": "Building assistants that remember people, take actions or talk out loud: memory, tools, guard rails, voice calls.",
     "not_belongs": "Using an AI to write the code, which is vibe_coding_craft."
+  },
+  {
+    "id": "data_and_apis",
+    "parent_id": null,
+    "label_en": "Data and APIs",
+    "label_fr": "Données et API",
+    "belongs": "Finding, licensing and connecting data sources and APIs the app depends on: which source, how reliable, what it costs, how to get it.",
+    "not_belongs": "Hosting and deploying, which is shipping_infra."
   },
   {
     "id": "shipping_infra",
@@ -76,15 +132,15 @@
     "parent_id": null,
     "label_en": "The problem and who owns it",
     "label_fr": "Le problème et son propriétaire",
-    "belongs": "The problem the day tackles: who has it, why it matters to them, what they do today and what a good answer looks like.",
-    "not_belongs": "The guest's wider life story, which is guest_story."
+    "belongs": "The conversation with the person whose problem it is: who has it, why it matters to them, what they do today and what a good answer looks like.",
+    "not_belongs": "The wider life story of a guest, which is guest_story."
   },
   {
     "id": "guest_story",
     "parent_id": null,
     "label_en": "The guest's story",
     "label_fr": "L'histoire de l'invité",
-    "belongs": "The special guest's background, work, how they came to the problem and what building it was like for someone who has never vibe coded.",
+    "belongs": "The special guest's background, work and how they came to the problem.",
     "not_belongs": "The problem itself, which is problem_story."
   },
   {
@@ -93,54 +149,6 @@
     "label_en": "First time building",
     "label_fr": "Première fois",
     "belongs": "The feelings and surprises of someone building with AI for the first time: fear, doubt, the moment it clicks, what they would tell a beginner.",
-    "not_belongs": null
-  },
-  {
-    "id": "home_family_food",
-    "parent_id": null,
-    "label_en": "Home, family and food",
-    "label_fr": "Maison, famille et cuisine",
-    "belongs": "Apps for daily home life: cooking, kids, family routines, household admin, hobbies.",
-    "not_belongs": "Work and business tools, which is business_admin."
-  },
-  {
-    "id": "health_wellbeing",
-    "parent_id": null,
-    "label_en": "Health and wellbeing",
-    "label_fr": "Santé et bien-être",
-    "belongs": "Apps for health, sleep, mood, fitness, care and mental wellbeing.",
-    "not_belongs": null
-  },
-  {
-    "id": "business_admin",
-    "parent_id": null,
-    "label_en": "Business and admin tools",
-    "label_fr": "Outils métier et administratif",
-    "belongs": "Apps for running a small business or a team: invoices, signatures, scheduling, sales, operations, client work.",
-    "not_belongs": "Money raised for the series itself, which is unlocks_sponsors."
-  },
-  {
-    "id": "creative_media",
-    "parent_id": null,
-    "label_en": "Creators and media",
-    "label_fr": "Créateurs et médias",
-    "belongs": "Apps for people who make and publish content: video, audio, writing, social, newsletters, distribution.",
-    "not_belongs": null
-  },
-  {
-    "id": "community_events",
-    "parent_id": null,
-    "label_en": "Community and events",
-    "label_fr": "Communauté et événements",
-    "belongs": "Apps for groups, clubs, events, local life and bringing people together.",
-    "not_belongs": null
-  },
-  {
-    "id": "learning_education",
-    "parent_id": null,
-    "label_en": "Learning and education",
-    "label_fr": "Apprentissage et éducation",
-    "belongs": "Apps for teaching, studying, coaching and skills.",
     "not_belongs": null
   },
   {
@@ -157,7 +165,23 @@
     "label_en": "Behind the series",
     "label_fr": "Les coulisses de la série",
     "belongs": "The team, the schedule, the rules, the plan for the 40 days, why it exists, and where it is going. Includes community, press and public reactions.",
-    "not_belongs": "Running the stream itself, which is stream_production."
+    "not_belongs": "Making the series' own content, which is series_content, or running the stream, which is stream_production."
+  },
+  {
+    "id": "series_content",
+    "parent_id": null,
+    "label_en": "Making the series' own content",
+    "label_fr": "Créer le contenu de la série",
+    "belongs": "Making the content about the series: shorts, footage, the daily letter, social posts, thumbnails, and briefing someone to make them.",
+    "not_belongs": null
+  },
+  {
+    "id": "startup_strategy",
+    "parent_id": null,
+    "label_en": "Startup strategy and pitching",
+    "label_fr": "Stratégie de startup et pitch",
+    "belongs": "Talking about startups in general: strategy, pitching, fundraising, positioning an idea, or whether the series itself could become a company.",
+    "not_belongs": "How this day's app is positioned, which is naming_and_positioning."
   },
   {
     "id": "stream_production",
@@ -165,6 +189,78 @@
     "label_en": "Running the live stream",
     "label_fr": "Produire le live",
     "belongs": "The mechanics of going live: OBS, screens, links, audio, chat, timing, and setup problems on air.",
-    "not_belongs": "The build the stream is showing, which belongs to the build topics."
+    "not_belongs": "The build the stream is showing, which belongs to the other topics."
+  },
+  {
+    "id": "for_lifestyle_beauty_fashion",
+    "parent_id": null,
+    "label_en": "For: lifestyle, beauty and fashion",
+    "label_fr": "Pour : style de vie, beauté et mode",
+    "belongs": "The day's problem is about personal style and self: what to wear, beauty routines, astrology, nails, how people present themselves.",
+    "not_belongs": null
+  },
+  {
+    "id": "for_home_family_food",
+    "parent_id": null,
+    "label_en": "For: home, family and food",
+    "label_fr": "Pour : maison, famille et cuisine",
+    "belongs": "The day's problem is about daily home life: cooking and food, kids, gifts, family routines, household admin.",
+    "not_belongs": "Health conditions, which is for_health_wellbeing."
+  },
+  {
+    "id": "for_health_wellbeing",
+    "parent_id": null,
+    "label_en": "For: health and wellbeing",
+    "label_fr": "Pour : santé et bien-être",
+    "belongs": "The day's problem is about health, care or wellbeing: illness and recovery, training and nutrition, ADHD, mental wellbeing.",
+    "not_belongs": null
+  },
+  {
+    "id": "for_learning_education",
+    "parent_id": null,
+    "label_en": "For: learning and education",
+    "label_fr": "Pour : apprentissage et éducation",
+    "belongs": "The day's problem is about learning or teaching a skill: games for learning, maths, helping teams learn AI.",
+    "not_belongs": null
+  },
+  {
+    "id": "for_work_business",
+    "parent_id": null,
+    "label_en": "For: work and business",
+    "label_fr": "Pour : travail et entreprise",
+    "belongs": "The day's problem is about work: running a business or a team, meetings, outreach, sales, hiring and applications, layoffs, advertising and agency work.",
+    "not_belongs": "Making and publishing content, which is for_creators_media."
+  },
+  {
+    "id": "for_creators_media",
+    "parent_id": null,
+    "label_en": "For: creators and media",
+    "label_fr": "Pour : créateurs et médias",
+    "belongs": "The day's problem is about making and publishing content: video, writing, social posts, ranking creators, repurposing.",
+    "not_belongs": null
+  },
+  {
+    "id": "for_community_relationships",
+    "parent_id": null,
+    "label_en": "For: community and relationships",
+    "label_fr": "Pour : communauté et relations",
+    "belongs": "The day's problem is about people and relationships: neighbours, friends, group chats, gratitude, finding the contacts that matter.",
+    "not_belongs": null
+  },
+  {
+    "id": "for_ai_and_society",
+    "parent_id": null,
+    "label_en": "For: AI and society",
+    "label_fr": "Pour : IA et société",
+    "belongs": "The day's problem is about AI itself: a hopeful AI future, scattered AI chats, how people and teams adopt AI.",
+    "not_belongs": null
+  },
+  {
+    "id": "for_games_and_play",
+    "parent_id": null,
+    "label_en": "For: games and play",
+    "label_fr": "Pour : jeux et divertissement",
+    "belongs": "The day's problem is a game or play: learning games, party games, quizzes and buzzers.",
+    "not_belongs": null
   }
 ]
