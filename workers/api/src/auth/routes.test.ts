@@ -97,7 +97,7 @@ describe("/me", () => {
     expect(await response.json()).toEqual({
       user: { id: user.id, email: "host@example.com", first_name: "Robin", last_name: "Tester" },
       tenant: { id: tenantId, name: "Fake Fund" },
-      setup: { shows: 2, topics: 2, relationships: 3, assets: 0, audience_members: 0, api_keys: 0 },
+      setup: { answers: 0, shows: 2, topics: 2, relationships: 3, assets: 0, audience_members: 0, api_keys: 0 },
     });
   });
 

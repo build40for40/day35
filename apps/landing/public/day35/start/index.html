@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Set up your space · Day 35</title>
-    <meta name="description" content="Teach the brain your shows, feed it your content and your people, then plug in Claude.">
+    <meta name="description" content="Answer a few questions in your own words, then let Claude set up the brain that tells you what to post every morning.">
     <meta name="robots" content="noindex">
     <style>
       :root {
@@ -34,6 +34,7 @@
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       body {
         margin: 0;
         background: var(--paper);
@@ -46,7 +47,7 @@
         font: inherit;
         font-size: 0.9rem;
         font-weight: 600;
-        padding: 8px 12px;
+        padding: 8px 14px;
         border: 1px solid var(--line);
         border-radius: 10px;
         background: var(--card);
@@ -55,24 +56,16 @@
         text-decoration: none;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
-        min-height: 40px;
+        min-height: 44px;
       }
       button:hover, .button:hover { border-color: var(--ink); }
-      button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+      button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
       button.primary, .button.primary { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
-      button:disabled { opacity: 0.6; cursor: progress; }
-      input, select {
-        font: inherit;
-        font-size: 0.95rem;
-        min-width: 0;
-        padding: 8px 10px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: var(--paper);
-        color: var(--ink);
-        min-height: 40px;
-      }
+      button.quiet { background: none; border-color: transparent; color: var(--soft); }
+      button.quiet:hover { color: var(--ink); border-color: transparent; text-decoration: underline; }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
 
       .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
       .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -82,79 +75,60 @@
       h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; }
       .lede { color: var(--soft); margin: 0 0 20px; }
 
-      .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 0.88rem; color: var(--soft); }
+      .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 0.88rem; color: var(--soft); }
       .bar { flex: 1; height: 8px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line); overflow: hidden; }
       .bar span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.3s; }
 
-      .allset {
-        padding: 16px;
-        margin-bottom: 22px;
-        border-radius: 18px;
-        border: 1px solid var(--ok);
-        background: var(--wash);
-      }
-      .allset strong { display: block; font-size: 1.1rem; margin-bottom: 4px; }
-      .allset p { margin: 0 0 12px; color: var(--soft); }
-
-      .step {
-        background: var(--card);
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
+      .card h2 { margin: 0 0 6px; font-size: clamp(1.35rem, 6vw, 1.7rem); line-height: 1.15; letter-spacing: -0.02em; }
+      .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+      .hint { color: var(--soft); font-size: 0.92rem; margin: 0 0 14px; }
+      .card > p:last-child { margin-bottom: 0; }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 9rem;
+        resize: vertical;
+        font: inherit;
+        padding: 12px;
         border: 1px solid var(--line);
-        border-radius: 18px;
-        margin-bottom: 14px;
+        border-radius: 12px;
+        background: var(--paper);
+        color: var(--ink);
       }
-      .step.is-done { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
-      .step > summary {
-        list-style: none;
-        cursor: pointer;
-        display: grid;
-        grid-template-columns: 32px 1fr;
-        gap: 10px;
-        align-items: center;
-        padding: 14px 16px;
-      }
-      .step > summary::-webkit-details-marker { display: none; }
+      textarea[readonly] { border-color: var(--pop); }
+      .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+      .controls .spacer { flex: 1; }
+      .mic.on { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+      .mic.on .dot { animation: pulse 1s infinite; }
+      @keyframes pulse { 50% { opacity: 0.2; } }
+      @media (prefers-reduced-motion: reduce) { .mic.on .dot { animation: none; } }
+      .status { min-height: 1.4em; margin: 8px 0 0; font-size: 0.85rem; color: var(--soft); }
+      .alt { text-align: center; font-size: 0.9rem; color: var(--soft); }
+
+      .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .checks li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; }
       .tick {
-        width: 32px; height: 32px; border-radius: 999px;
+        width: 28px; height: 28px; border-radius: 999px;
         display: grid; place-items: center;
-        border: 2px solid var(--line); color: var(--soft); font-weight: 800; font-size: 0.9rem;
+        border: 2px solid var(--line); color: var(--soft); font-weight: 800; font-size: 0.8rem;
       }
       .is-done .tick { background: var(--ok); border-color: var(--ok); color: var(--paper); }
-      .step h2 { margin: 0; font-size: 1.1rem; line-height: 1.25; letter-spacing: -0.01em; }
-      .step .state { display: block; color: var(--soft); font-size: 0.82rem; font-weight: 400; }
-      .body { padding: 0 16px 18px; overflow-wrap: anywhere; }
-      .body > p:first-child { margin-top: 0; }
-      .label { margin: 18px 0 8px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
-      .hint { color: var(--soft); font-size: 0.88rem; margin: 0 0 10px; }
+      .checks small { display: block; color: var(--soft); }
 
-      .rows { display: grid; gap: 8px; margin-bottom: 8px; }
-      .row { display: flex; gap: 6px; align-items: center; }
-      .row input { flex: 1; }
-      .row select { flex: 0 0 auto; }
-      .row .remove { flex: 0 0 auto; min-width: 40px; justify-content: center; padding: 6px; }
-      .topic { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
-      .topic .sub { color: var(--soft); font-size: 0.8rem; }
-      .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-
-      .upload { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-      .upload strong { display: block; }
-      .upload input[type="file"] { width: 100%; margin-top: 8px; padding: 6px; }
+      .label { margin: 16px 0 8px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
       code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
       code { background: var(--wash); border-radius: 6px; padding: 1px 5px; }
       pre {
         white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
         background: var(--wash); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px;
       }
-
-      .report { border-radius: 12px; padding: 12px; background: var(--wash); margin-top: 10px; font-size: 0.92rem; }
-      .report p { margin: 0 0 6px; }
-      .report ul { margin: 6px 0 0; padding-left: 18px; }
-      .report li { margin-bottom: 4px; }
-      .good { color: var(--ok); font-weight: 700; }
-      .bad { color: var(--pop); font-weight: 700; }
       .key { border: 2px solid var(--pop); border-radius: 12px; padding: 12px; margin-top: 12px; }
-      .key .warn { color: var(--pop); font-weight: 700; font-size: 0.88rem; margin: 0 0 8px; }
+      .warn { color: var(--pop); font-weight: 700; font-size: 0.88rem; margin: 0 0 8px; }
+      .say { font-size: 1.05rem; font-weight: 600; }
       ol.howto { padding-left: 20px; margin: 0; }
       ol.howto li { margin-bottom: 8px; }
+      .allset { border-color: var(--ok); background: var(--wash); }
 
       .signin, .error { text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 18px; }
       .signin p, .error { color: var(--soft); }
@@ -173,7 +147,7 @@
         <form id="signout" method="post" hidden><button type="submit">Sign out</button></form>
       </div>
       <h1>Set up your space</h1>
-      <p class="lede" id="lede">Five steps between you and a brain that tells you what to post every morning.</p>
+      <p class="lede" id="lede">A few questions in your own words, then Claude does the boring bit.</p>
       <div id="app" aria-live="polite"><p class="signin">Checking who you are…</p></div>
     </main>
     <div class="toast" id="toast" role="status"></div>
@@ -183,50 +157,14 @@
       const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
       const MCP_URL = "https://day35.build40for40.com/mcp";
       const SKILL_URL = "https://raw.githubusercontent.com/build40for40/day35/main/skills/morning-plays/SKILL.md";
-      const CONTRACT_VERSION = "0.4";
-      const BATCH = 500;
-
-      const LANGUAGES = { en: "English", fr: "French", other: "Other" };
-      const PLATFORMS = ["youtube", "spotify", "apple_podcasts", "linkedin", "newsletter", "website", "instagram", "tiktok", "x", "other"];
-      const KINDS = ["episode", "short", "highlight_video", "carousel", "pdf", "email_digest", "post", "other"];
-      const SEGMENT_FIELDS = {
-        lp: ["lp_type", "sectors", "other_fund_commitments", "overlapping_investments", "board_roles"],
-        founder: ["company", "company_sector", "stage", "raising", "technical_background", "prior_exits", "in_portfolio", "us_expansion_planned"],
-        talent: ["skill_area", "seniority", "current_employer", "open_to_roles", "source"],
-        partner: ["partner_type", "stage_focus", "ticket_min", "ticket_max", "geography_focus", "sectors", "open_to_co_invest", "media_activity"],
-        journalist_pr: ["outlet", "beat", "outlet_reach", "past_coverage", "press_preferences"],
-        phd: ["field", "research_topic", "institution", "year_of_study", "startup_interest"],
-        industry_head: ["company", "sector", "seniority", "could_be"],
-        enthusiast: ["industry", "topics_followed", "found_us_via", "engagement"],
-      };
-      const NEEDS_STATUS = ["lp", "founder", "talent"];
-
-      const STARTER_SHOWS = [{ label: "My podcast", language: "en" }];
-      const STARTER_TOPICS = [
-        { label_en: "How-to", belongs: "Practical advice someone could act on today." },
-        { label_en: "Stories", belongs: "Personal stories, lessons learned and things that went wrong." },
-        { label_en: "Big ideas", belongs: "Opinions and predictions about where things are heading." },
-        { label_en: "Industry news", belongs: "Reactions to what just happened in your field." },
-        { label_en: "People", belongs: "Profiles of guests, the team and the community." },
-      ];
-      const STARTER_RELATIONSHIPS = ["Friend", "Client", "Collaborator", "Community"];
-      const NONE = { id: "none", label: "No relationship" };
-
-      const CONTENT_TEMPLATE = [
-        "title,url,platform,published,transcript,show,kind,language,topics",
-        '"Why we started the show",https://example.com/episodes/1,youtube,2026-01-15,,My podcast,episode,en,Stories',
-        '"Three tips for your first hire",https://example.com/posts/2,linkedin,2026-02-03,,,post,en,How-to',
-      ].join("\n");
-      const PEOPLE_TEMPLATE = [
-        "name,channels,languages,topics,relationship,opted_out",
-        '"Pat Example","newsletter: Pat\'s Picks; @pat_example",en,"How-to; Stories",Friend,no',
-        '"Sam Sample","podcast: The Sample Pod",en;fr,Big ideas,Collaborator,no',
-      ].join("\n");
+      const SAY = "Set up my day35 space";
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
       let me = null;
-      let vocab = null;
+      let onboarding = null;
+      let poll = null;
 
-      // Builds an element with text set safely: nothing from the API or a file is ever parsed as HTML.
+      // Builds an element with text set safely: nothing from the API is ever parsed as HTML.
       function el(tag, attrs = {}, ...children) {
         const node = document.createElement(tag);
         for (const [key, value] of Object.entries(attrs)) {
@@ -257,7 +195,6 @@
         constructor(status, body) {
           super(body?.error ? `${body.error} (${status})` : `The API said ${status}`);
           this.status = status;
-          this.body = body;
         }
       }
 
@@ -268,555 +205,252 @@
       }
       const send = (method, path, body) => api(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-      function busy(button, work) {
-        return async (...args) => {
-          button.disabled = true;
-          try { await work(...args); }
-          catch (error) { toast(error.message); }
-          finally { button.disabled = false; }
-        };
-      }
-
-      const slug = (text) => {
-        const s = String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-        return /^[a-z]/.test(s) ? s : s ? `x_${s}` : "";
-      };
-      function uniqueSlug(text, taken) {
-        const base = slug(text) || "item";
-        let id = base;
-        for (let n = 2; taken.has(id); n++) id = `${base}_${n}`;
-        taken.add(id);
-        return id;
-      }
       const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+      const show = (...nodes) => document.getElementById("app").replaceChildren(...nodes);
 
-      // Steps
+      // Dictation: the browser's own speech recognition, so no audio ever reaches our API.
 
-      const STEPS = [
-        { id: "vocab", title: "Describe your space", done: (s) => s.shows > 0 && s.topics > 0 && s.relationships > 0,
-          state: (s) => `${plural(s.shows, "show")}, ${plural(s.topics, "topic")}, ${plural(s.relationships, "relationship")}` },
-        { id: "content", title: "Bring your content in", done: (s) => s.assets > 0, state: (s) => plural(s.assets, "episode or post", "episodes and posts") },
-        { id: "people", title: "Add your amplifiers", done: (s) => s.audience_members > 0, state: (s) => plural(s.audience_members, "person", "people") },
-        { id: "claude", title: "Connect Claude", done: (s) => connected() || s.api_keys > 0,
-          state: (s) => [connected() && "Connector added", s.api_keys > 0 && plural(s.api_keys, "live key")].filter(Boolean).join(", ") || "Not connected yet" },
-        { id: "plays", title: "Your first morning plays", done: () => false, state: () => "Lands after the first morning run" },
+      function dictation(textarea, status) {
+        const button = el("button", { type: "button", class: "mic", "aria-pressed": "false" }, el("span", { class: "dot", "aria-hidden": "true" }, "●"), "Talk instead");
+        if (!Recognition) {
+          button.disabled = true;
+          button.title = "This browser can't transcribe";
+          status.textContent = "This browser can't transcribe. Your phone keyboard's mic button works here too.";
+          return { button, stop() {} };
+        }
+        let recognition = null;
+        const stop = () => recognition?.stop();
+        button.addEventListener("click", () => {
+          if (recognition) return stop();
+          const before = textarea.value.trim();
+          recognition = new Recognition();
+          recognition.lang = navigator.language || "en-GB";
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.onresult = (event) => {
+            const heard = Array.from(event.results, (result) => result[0].transcript).join(" ").replace(/\s+/g, " ").trim();
+            textarea.value = [before, heard].filter(Boolean).join(" ");
+            textarea.scrollTop = textarea.scrollHeight;
+          };
+          recognition.onerror = (event) => {
+            status.textContent = event.error === "not-allowed" || event.error === "service-not-allowed"
+              ? "The mic's blocked. Allow it for this site in your browser settings, or just type."
+              : event.error === "no-speech" ? "Didn't catch anything. Tap again and talk." : `Transcribing stopped (${event.error}).`;
+          };
+          recognition.onend = () => {
+            recognition = null;
+            textarea.readOnly = false;
+            button.classList.remove("on");
+            button.setAttribute("aria-pressed", "false");
+            button.lastChild.textContent = "Talk instead";
+            if (status.textContent === "Listening… tap Stop when you're done.") status.textContent = "";
+            textarea.focus();
+          };
+          recognition.start();
+          textarea.readOnly = true;
+          button.classList.add("on");
+          button.setAttribute("aria-pressed", "true");
+          button.lastChild.textContent = "Stop";
+          status.textContent = "Listening… tap Stop when you're done.";
+        });
+        return { button, stop };
+      }
+
+      // The questions, one at a time
+
+      async function saveAnswer(question, text) {
+        const answer = text.trim();
+        if (answer === (question.answer ?? "")) return;
+        const saved = await send("PUT", `/onboarding/answers/${question.id}`, { answer });
+        question.answer = saved.answer;
+      }
+
+      function renderQuestion(index) {
+        stopPolling();
+        const questions = onboarding.questions;
+        const question = questions[index];
+        const last = index === questions.length - 1;
+        const status = el("p", { class: "status", role: "status" });
+        const textarea = el("textarea", { id: "answer", "aria-labelledby": "question", "aria-describedby": "question-hint", placeholder: "Type, paste links, or tap Talk instead…", value: question.answer ?? "" });
+        const mic = dictation(textarea, status);
+
+        const go = async (target, button) => {
+          mic.stop();
+          button.disabled = true;
+          try {
+            await saveAnswer(question, textarea.value);
+            if (target === "claude") renderHandoff();
+            else renderQuestion(target);
+          } catch (error) {
+            status.textContent = `That didn't save. ${error.message}`;
+            button.disabled = false;
+          }
+        };
+        const back = el("button", { type: "button", onclick: (e) => go(index - 1, e.currentTarget), disabled: index === 0 }, "Back");
+        const next = el("button", { type: "button", class: "primary", onclick: (e) => go(last ? "claude" : index + 1, e.currentTarget) }, last ? "Done, now Claude →" : "Next →");
+        textarea.addEventListener("input", () => { next.textContent = textarea.value.trim() || last ? (last ? "Done, now Claude →" : "Next →") : "Skip →"; });
+        textarea.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) next.click(); });
+        textarea.dispatchEvent(new Event("input"));
+
+        const answered = questions.filter((q) => q.answer).length;
+        show(
+          el("div", { class: "progress" },
+            el("div", { class: "bar" }, el("span", { style: `width: ${(answered / questions.length) * 100}%` })),
+            el("span", {}, `Question ${index + 1} of ${questions.length}`)),
+          el("section", { class: "card" },
+            el("h2", { id: "question" }, question.question),
+            el("p", { class: "hint", id: "question-hint" }, question.hint),
+            textarea,
+            el("div", { class: "controls" }, mic.button, el("span", { class: "spacer" }), back, next),
+            status),
+          el("p", { class: "alt" }, "Rather just talk it through with Claude? ",
+            el("button", { type: "button", class: "quiet", onclick: (e) => go("claude", e.currentTarget) }, "Skip to Claude, it'll ask you these itself")));
+        textarea.focus();
+      }
+
+      // Handing over to Claude
+
+      const CHECKS = [
+        { label: "Your answers", done: (s) => s.answers >= onboarding.questions.length, state: (s) => `${s.answers} of ${onboarding.questions.length}` },
+        { label: "Claude plugged in", done: (s) => connected() || s.api_keys > 0,
+          state: (s) => [connected() && "Connector added", s.api_keys > 0 && plural(s.api_keys, "live key")].filter(Boolean).join(", ") || "Not yet" },
+        { label: "Your shows, topics and people types", done: (s) => s.shows > 0 && s.topics > 0 && s.relationships > 1,
+          state: (s) => `${plural(s.shows, "show")}, ${plural(s.topics, "topic")}, ${plural(Math.max(s.relationships - 1, 0), "relationship")}` },
+        { label: "Your content", done: (s) => s.assets > 0, state: (s) => plural(s.assets, "episode or post", "episodes and posts") },
+        { label: "Your amplifiers", done: (s) => s.audience_members > 0, state: (s) => plural(s.audience_members, "person", "people") },
       ];
-
+      const allDone = (s) => CHECKS.every((c) => c.done(s));
       const connectedKey = () => `day35-connected-${me.tenant.id}`;
       const connected = () => localStorage.getItem(connectedKey()) === "yes";
 
-      function renderStatus() {
+      function renderChecks(list) {
         const s = me.setup;
-        const checkable = STEPS.filter((step) => step.id !== "plays");
-        const done = checkable.filter((step) => step.done(s)).length;
-        document.getElementById("count").textContent = `${done} of ${checkable.length} done`;
-        document.querySelector(".bar span").style.width = `${(done / checkable.length) * 100}%`;
-        document.getElementById("allset").hidden = done < checkable.length;
-        document.getElementById("make-key").textContent = s.api_keys > 0 ? "Make another key" : "Make my key";
-        STEPS.forEach((step, index) => {
-          const node = document.getElementById(`step-${step.id}`);
-          const isDone = step.done(s);
-          node.classList.toggle("is-done", isDone);
-          node.querySelector(".tick").textContent = isDone ? "✓" : String(index + 1);
-          node.querySelector(".state").textContent = isDone && step.id !== "plays" ? `Done · ${step.state(s)}` : step.state(s);
-        });
-      }
-
-      async function refresh() {
-        me = await api("/me");
-        renderStatus();
-      }
-
-      function step(id, index, ...body) {
-        return el("details", { class: "step", id: `step-${id}` },
-          el("summary", {},
-            el("span", { class: "tick", "aria-hidden": "true" }, String(index + 1)),
-            el("span", {}, el("h2", {}, STEPS[index].title), el("span", { class: "state" }))),
-          el("div", { class: "body" }, ...body));
-      }
-
-      // Step 1: vocabulary
-
-      function listEditor(items, makeRow, blank) {
-        const rows = el("div", { class: "rows" });
-        const add = (item) => rows.append(makeRow(item, () => rows.children.length));
-        items.forEach(add);
-        return { rows, addButton: el("button", { type: "button", onclick: () => add(blank()) }, "+ Add one") };
-      }
-
-      const removeButton = (label) => el("button", { type: "button", class: "remove", "aria-label": `Remove ${label}`, onclick: (e) => e.currentTarget.closest("[data-row]").remove() }, "✕");
-
-      function showRow(show) {
-        const row = el("div", { class: "row", "data-row": "" },
-          el("input", { type: "text", "aria-label": "Show name", placeholder: "Show name", value: show.label || "", "data-field": "label" }),
-          el("select", { "aria-label": "Language", "data-field": "language" },
-            Object.entries(LANGUAGES).map(([value, label]) => el("option", { value, selected: value === (show.language || "en") }, label))),
-          removeButton("show"));
-        row.original = show.id ? show : null;
-        return row;
-      }
-
-      function topicRow(topic) {
-        const row = el("div", { class: "topic", "data-row": "" },
-          el("div", { class: "row" },
-            el("input", { type: "text", "aria-label": "Topic name", placeholder: "Topic name", value: topic.label_en || "", "data-field": "label_en" }),
-            removeButton("topic")),
-          el("input", { type: "text", "aria-label": "What belongs in it", placeholder: "What belongs here, in a sentence", value: topic.belongs || "", "data-field": "belongs" }),
-          topic.parent_id ? el("span", { class: "sub" }, `Sub-topic of ${topic.parent_id}`) : null);
-        row.original = topic.id ? topic : null;
-        return row;
-      }
-
-      function relationshipRow(relationship) {
-        const row = el("div", { class: "row", "data-row": "" },
-          el("input", { type: "text", "aria-label": "Relationship", placeholder: "Friend, client, ex-colleague…", value: relationship.label || "", "data-field": "label" }),
-          removeButton("relationship"));
-        row.original = relationship.id ? relationship : null;
-        return row;
-      }
-
-      const field = (row, name) => row.querySelector(`[data-field="${name}"]`).value.trim();
-
-      function collect(rows, toRecord) {
-        const taken = new Set([...rows.children].map((row) => row.original?.id).filter(Boolean));
-        return [...rows.children].map((row) => toRecord(row, taken)).filter(Boolean);
-      }
-
-      function vocabStep() {
-        const existing = vocab && (vocab.shows.length || vocab.topics.length || vocab.relationships.length);
-        const shows = listEditor(vocab?.shows.length ? vocab.shows : STARTER_SHOWS, showRow, () => ({ language: "en" }));
-        const topics = listEditor(vocab?.topics.length ? vocab.topics : STARTER_TOPICS, topicRow, () => ({}));
-        const relationships = listEditor(
-          vocab?.relationships.length ? vocab.relationships.filter((r) => r.id !== "none") : STARTER_RELATIONSHIPS.map((label) => ({ label })),
-          relationshipRow, () => ({}));
-        const result = el("div");
-
-        const save = el("button", { type: "button", class: "primary" }, "Save my space");
-        save.addEventListener("click", busy(save, async () => {
-          const showList = collect(shows.rows, (row, taken) => {
-            const label = field(row, "label");
-            if (!label) return null;
-            return { id: row.original?.id ?? uniqueSlug(label, taken), label, language: field(row, "language") };
-          });
-          const topicList = collect(topics.rows, (row, taken) => {
-            const label = field(row, "label_en");
-            if (!label) return null;
-            const belongs = field(row, "belongs") || `Anything about ${label}.`;
-            const base = row.original ?? { parent_id: null, label_fr: label, not_belongs: null };
-            return { id: base.id ?? uniqueSlug(label, taken), parent_id: base.parent_id, label_en: label, label_fr: base.label_fr || label, belongs, not_belongs: base.not_belongs };
-          });
-          const relationshipList = collect(relationships.rows, (row, taken) => {
-            const label = field(row, "label");
-            if (!label) return null;
-            taken.add("none");
-            return { id: row.original?.id ?? uniqueSlug(label, taken), label };
-          });
-          relationshipList.push(vocab?.relationships.find((r) => r.id === "none") ?? NONE);
-
-          if (!showList.length || !topicList.length) {
-            result.replaceChildren(el("p", { class: "bad" }, "The brain needs at least one show and one topic to chew on."));
-            return;
-          }
-          try {
-            await send("PUT", "/vocabulary/shows", showList);
-            await send("PUT", "/vocabulary/topics", topicList);
-            await send("PUT", "/vocabulary/relationships", relationshipList);
-          } catch (error) {
-            const issues = error.body?.issues ? JSON.stringify(error.body.issues.fieldErrors ?? error.body.issues) : "";
-            result.replaceChildren(el("p", { class: "bad" }, error.message), issues ? el("pre", {}, issues) : null);
-            return;
-          }
-          vocab = await api("/vocabulary");
-          result.replaceChildren(el("p", { class: "good" }, "Saved. The brain now speaks your language."));
-          await refresh();
+        list.replaceChildren(...CHECKS.map((check, index) => {
+          const done = check.done(s);
+          return el("li", { class: done ? "is-done" : "" },
+            el("span", { class: "tick", "aria-hidden": "true" }, done ? "✓" : String(index + 1)),
+            el("span", {}, check.label, done ? el("span", { class: "visually-hidden" }, " (done)") : null, el("small", {}, check.state(s))));
         }));
-
-        return step("vocab", 0,
-          el("p", {}, existing
-            ? "Here's what the brain knows about you. Tweak anything and save again."
-            : "Tell the brain what you make, what it's about and who your people are. We've put in some starters so you're not staring at a blank page. Edit them, bin them, make them yours."),
-          el("p", { class: "label" }, "Your shows"),
-          el("p", { class: "hint" }, "Podcasts, newsletters, series. Anything with a name and a schedule (or at least good intentions)."),
-          shows.rows, shows.addButton,
-          el("p", { class: "label" }, "Your topics"),
-          el("p", { class: "hint" }, "What your content is about. The line under each name is what the brain reads to decide, so make it say something."),
-          topics.rows, topics.addButton,
-          el("p", { class: "label" }, "Who your amplifiers are to you"),
-          el("p", { class: "hint" }, "How you know the people who could boost your stuff. “No relationship” is always there for strangers."),
-          relationships.rows, relationships.addButton,
-          el("div", { class: "buttons" }, save),
-          result);
+        document.getElementById("allset").hidden = !allDone(s);
       }
 
-      // CSV and import
-
-      function parseCsv(text) {
-        const rows = [];
-        let row = [];
-        let value = "";
-        let quoted = false;
-        text = text.replace(/^\uFEFF/, "");
-        for (let i = 0; i < text.length; i++) {
-          const c = text[i];
-          if (quoted) {
-            if (c === '"' && text[i + 1] === '"') { value += '"'; i++; }
-            else if (c === '"') quoted = false;
-            else value += c;
-          } else if (c === '"') quoted = true;
-          else if (c === ",") { row.push(value); value = ""; }
-          else if (c === "\n" || c === "\r") {
-            if (c === "\r" && text[i + 1] === "\n") i++;
-            row.push(value); rows.push(row); row = []; value = "";
-          } else value += c;
-        }
-        if (value !== "" || row.length) { row.push(value); rows.push(row); }
-        const [header = [], ...body] = rows;
-        const keys = header.map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""));
-        return body
-          .map((cells, index) => ({ rowNumber: index + 2, cells: Object.fromEntries(keys.map((key, i) => [key, (cells[i] ?? "").trim()])) }))
-          .filter(({ cells }) => Object.values(cells).some((v) => v !== ""));
+      function stopPolling() {
+        clearInterval(poll);
+        poll = null;
       }
 
-      const pick = (cells, ...names) => { for (const name of names) if (cells[name]) return cells[name]; return ""; };
-      const splitList = (text) => text.split(/[;|\n]/).map((s) => s.trim()).filter(Boolean);
-      const yes = (text) => /^(y|yes|true|1|x|opted[ _]?out)$/i.test(text.trim());
-
-      function findIn(list, text, labelKey = "label") {
-        const wanted = text.trim().toLowerCase();
-        return list.find((item) => item.id === wanted || item.id === slug(text) || String(item[labelKey]).toLowerCase() === wanted);
-      }
-
-      function platformFor(text, url) {
-        const p = text.trim().toLowerCase();
-        const aliases = { "apple podcasts": "apple_podcasts", apple: "apple_podcasts", twitter: "x", substack: "newsletter", email: "newsletter", blog: "website", web: "website" };
-        if (PLATFORMS.includes(p)) return p;
-        if (aliases[p]) return aliases[p];
-        if (!p) {
-          let host = "";
-          try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
-          const hosts = [["youtube", /(^|\.)youtube\.com$|^youtu\.be$/], ["spotify", /spotify\.com$/], ["apple_podcasts", /^podcasts\.apple\.com$/],
-            ["linkedin", /linkedin\.com$/], ["instagram", /instagram\.com$/], ["tiktok", /tiktok\.com$/], ["x", /^(x|twitter)\.com$/], ["newsletter", /substack\.com$|beehiiv\.com$/]];
-          for (const [platform, pattern] of hosts) if (pattern.test(host)) return platform;
-        }
-        return "other";
-      }
-
-      function kindFor(text, platform) {
-        const k = slug(text);
-        if (KINDS.includes(k)) return k;
-        if (["youtube", "spotify", "apple_podcasts"].includes(platform)) return "episode";
-        if (platform === "tiktok") return "short";
-        if (platform === "newsletter") return "email_digest";
-        if (platform === "other") return "other";
-        return "post";
-      }
-
-      function isoDate(text) {
-        const t = text.trim();
-        if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return `${t}T00:00:00Z`;
-        const d = new Date(t);
-        return Number.isNaN(d.getTime()) ? t : d.toISOString().replace(/\.\d{3}Z$/, "Z");
-      }
-
-      function languageFor(text) {
-        const l = text.trim().toLowerCase();
-        return { english: "en", anglais: "en", french: "fr", "français": "fr", francais: "fr" }[l] ?? l;
-      }
-
-      function topicIds(text) {
-        return [...new Set(splitList(text).map((t) => findIn(vocab?.topics ?? [], t, "label_en")?.id ?? slug(t)))].filter(Boolean);
-      }
-
-      function assetFromRow(cells) {
-        const url = pick(cells, "url", "link");
-        const platform = platformFor(pick(cells, "platform"), url);
-        const showText = pick(cells, "show");
-        const show = showText ? findIn(vocab?.shows ?? [], showText) : null;
-        const language = pick(cells, "language", "lang");
-        const topics = topicIds(pick(cells, "topics", "topic")).map((topic) => ({ topic, confidence: 1 }));
-        const metrics = Object.fromEntries(["views", "likes", "comments", "shares", "saves", "link_clicks", "watch_time_sec", "avg_completion",
-          "new_followers", "email_open_rate", "email_click_rate"].map((key) => [key, null]));
-        return {
-          contract_version: CONTRACT_VERSION,
-          record_type: "asset",
-          id: pick(cells, "id") || `${platform}:${url}`,
-          title: pick(cells, "title", "name"),
-          kind: kindFor(pick(cells, "kind", "type"), platform),
-          show: show ? show.id : showText ? slug(showText) : null,
-          episode_number: null,
-          language: language ? languageFor(language) : show?.language ?? "other",
-          platform,
-          url,
-          published_at: isoDate(pick(cells, "published", "published_date", "published_at", "date")),
-          parent_id: null,
-          text: pick(cells, "transcript", "text", "body") || null,
-          moments: [],
-          guest: pick(cells, "guest") || null,
-          people_mentioned: [],
-          companies_mentioned: [],
-          topics,
-          topic_list_version: vocab?.topic_list_version ?? 1,
-          sub_kind: null,
-          sub_platform: null,
-          topic_suggestions: [],
-          keywords: [],
-          timeliness: "unknown",
-          missing_derivatives: [],
-          audience_segments: [],
-          tagged_by: "human",
-          tag_confidence: 1,
-          needs_review: false,
-          tag_history: [],
-          ...metrics,
-          metrics_updated_at: null,
-          rank_percentile: null,
-          top_decile: null,
-          metric_snapshots: [],
-        };
-      }
-
-      function channelFrom(entry) {
-        const [, prefix, rest] = entry.match(/^(podcast|newsletter|youtube|social)\s*:\s*(.+)$/i) ?? [];
-        if (prefix) return { type: prefix.toLowerCase(), name: rest.trim(), audience_size: null };
-        const lower = entry.toLowerCase();
-        const type = /youtube|youtu\.be/.test(lower) ? "youtube"
-          : /podcast|spotify|apple/.test(lower) ? "podcast"
-          : /newsletter|substack|beehiiv/.test(lower) ? "newsletter"
-          : "social";
-        return { type, name: entry, audience_size: null };
-      }
-
-      function memberFromRow(cells, rowNumber) {
-        const name = pick(cells, "name", "full_name") || null;
-        let linkedin = pick(cells, "linkedin", "linkedin_url") || null;
-        const owned_channels = [];
-        for (const entry of splitList(pick(cells, "channels", "handles", "channel", "handle"))) {
-          if (!linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\/in\//i.test(entry)) linkedin = entry;
-          else owned_channels.push(channelFrom(entry));
-        }
-        const relationships = splitList(pick(cells, "relationship", "relationships", "relationship_to_you"))
-          .map((r) => findIn(vocab?.relationships ?? [], r)?.id ?? slug(r));
-        const segmentText = slug(pick(cells, "segment"));
-        const segment = SEGMENT_FIELDS[segmentText] ? segmentText : "enthusiast";
-        const status = pick(cells, "status").toLowerCase();
-        const extras = Object.fromEntries(SEGMENT_FIELDS[segment].map((key) => [key, null]));
-        if (segment === "partner") extras.partner_type = pick(cells, "partner_type") === "team_partner" ? "team_partner" : "other_partner";
-        const country = pick(cells, "country").toUpperCase();
-        return {
-          contract_version: CONTRACT_VERSION,
-          record_type: "audience_member",
-          id: pick(cells, "id") || slug(name ?? "") || slug(linkedin ?? "") || `row_${rowNumber}`,
-          name,
-          linkedin_url: linkedin,
-          sub_segment: null,
-          segment,
-          status: NEEDS_STATUS.includes(segment) ? status || null : null,
-          role: pick(cells, "role") || null,
-          organisation: pick(cells, "organisation", "organization", "company") || null,
-          city: pick(cells, "city") || null,
-          country: country || null,
-          languages: [...new Set(splitList(pick(cells, "languages", "language").replace(/[,/]/g, ";")).map(languageFor))],
-          topics: topicIds(pick(cells, "topics", "topic")),
-          preferred_channel: null,
-          relationship_to_tenant: relationships.length ? [...new Set(relationships)] : ["none"],
-          last_contacted_at: null,
-          can_amplify: true,
-          owned_channels,
-          consent: yes(pick(cells, "opted_out", "optout", "opt_out")) ? "opted_out" : "unknown",
-          ...extras,
-        };
-      }
-
-      async function importLines(lines) {
-        const total = { accepted: 0, unchanged: 0, rejected: 0, errors: [], needsReview: 0 };
-        for (let start = 0; start < lines.length; start += BATCH) {
-          const batch = lines.slice(start, start + BATCH);
-          const report = await api("/import", { method: "POST", headers: { "Content-Type": "application/x-ndjson" }, body: batch.map((l) => l.json).join("\n") });
-          total.accepted += report.accepted.asset + report.accepted.audience_member;
-          total.unchanged += report.unchanged.asset + report.unchanged.audience_member;
-          total.rejected += report.rejected;
-          total.needsReview += report.needsReview.length;
-          for (const error of report.errors) total.errors.push({ where: batch[error.line - 1]?.where ?? `Line ${error.line + start}`, issues: error.issues });
-        }
-        return total;
-      }
-
-      function renderReport(box, total, noun) {
-        const shown = total.errors.slice(0, 20);
-        box.replaceChildren(el("div", { class: "report" },
-          el("p", {}, el("span", { class: "good" }, `${total.accepted} in.`), " ",
-            total.unchanged ? `${total.unchanged} we already had. ` : "",
-            total.rejected ? el("span", { class: "bad" }, `${total.rejected} bounced.`) : "Nothing bounced."),
-          total.needsReview ? el("p", {}, `${plural(total.needsReview, noun)} flagged for a human look at the tags.`) : null,
-          shown.length ? el("ul", {}, shown.map((e) => el("li", {}, `${e.where}: ${e.issues.map((i) => `${i.path} ${i.message}`).join("; ")}`))) : null,
-          total.errors.length > shown.length ? el("p", {}, `…and ${total.errors.length - shown.length} more like that.`) : null));
-      }
-
-      function uploader({ title, hint, accept, noun, toLines }) {
-        const box = el("div");
-        const input = el("input", { type: "file", accept, "aria-label": title });
-        input.addEventListener("change", async () => {
-          const file = input.files[0];
-          if (!file) return;
-          box.replaceChildren(el("p", { class: "hint" }, `Feeding ${file.name} to the brain…`));
-          input.disabled = true;
+      function startPolling(list) {
+        stopPolling();
+        poll = setInterval(async () => {
+          if (document.hidden) return;
           try {
-            const lines = toLines(await file.text());
-            if (!lines.length) box.replaceChildren(el("p", { class: "bad" }, "That file looks empty. Even a brain needs something to eat."));
-            else {
-              renderReport(box, await importLines(lines), noun);
-              await refresh();
-            }
-          } catch (error) {
-            box.replaceChildren(el("p", { class: "bad" }, `That didn't go in. ${error.message}`));
-          } finally {
-            input.disabled = false;
-            input.value = "";
-          }
-        });
-        return el("div", { class: "upload" }, el("strong", {}, title), hint, input, box);
+            me = await api("/me");
+            renderChecks(list);
+            if (allDone(me.setup)) stopPolling();
+          } catch {}
+        }, 5000);
       }
 
-      function downloadButton(label, filename, text) {
-        return el("button", {
-          type: "button",
-          onclick: () => {
-            const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv" })), download: filename });
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-          },
-        }, label);
-      }
-
-      const csvLines = (text, toRecord) => parseCsv(text).map(({ rowNumber, cells }) => ({ where: `Row ${rowNumber}`, json: JSON.stringify(toRecord(cells, rowNumber)) }));
-
-      function contentStep() {
-        return step("content", 1,
-          el("p", {}, "The brain can't sweat what it hasn't seen. Two ways in, pick whichever hurts less."),
-          uploader({
-            title: "A spreadsheet of episodes and posts (CSV)",
-            hint: el("p", { class: "hint" }, "Columns: ", el("code", {}, "title"), ", ", el("code", {}, "url"), ", ", el("code", {}, "platform"), ", ",
-              el("code", {}, "published"), " and, if you have it, ", el("code", {}, "transcript"), ". Optional: ", el("code", {}, "show"), ", ",
-              el("code", {}, "kind"), ", ", el("code", {}, "language"), ", ", el("code", {}, "topics"), ". One row per platform, so the YouTube and Spotify copies are two rows."),
-            accept: ".csv,text/csv",
-            noun: "item",
-            toLines: (text) => csvLines(text, assetFromRow),
-          }),
-          el("div", { class: "buttons" }, downloadButton("Download a template", "day35-content.csv", CONTENT_TEMPLATE)),
-          el("p", { class: "label" }, "Or, for the nerds"),
-          uploader({
-            title: "A JSON Lines export in the contract format",
-            hint: el("p", { class: "hint" }, "One ", el("code", {}, "asset"), " or ", el("code", {}, "audience_member"), " record per line, as ",
-              el("a", { href: "https://github.com/build40for40/day35/blob/main/docs/ontology.md", target: "_blank", rel: "noopener" }, "the contract ↗"), " describes."),
-            accept: ".jsonl,.ndjson,.json,application/x-ndjson",
-            noun: "asset",
-            toLines: (text) => text.split("\n").map((json, i) => ({ where: `Line ${i + 1}`, json })).filter((l) => l.json.trim() !== ""),
-          }));
-      }
-
-      function peopleStep() {
-        return step("people", 2,
-          el("p", {}, "The people who could give your stuff a shove: friends with newsletters, guests with big followings, that one cousin on TikTok."),
-          uploader({
-            title: "A spreadsheet of people (CSV)",
-            hint: el("p", { class: "hint" }, "Columns: ", el("code", {}, "name"), ", ", el("code", {}, "channels"), " (their podcasts, newsletters or handles, split with ",
-              el("code", {}, ";"), "), ", el("code", {}, "languages"), ", ", el("code", {}, "topics"), ", ", el("code", {}, "relationship"), " and ",
-              el("code", {}, "opted_out"), " (yes means the brain never suggests them). Relationships and topics should match step 1."),
-            accept: ".csv,text/csv",
-            noun: "person",
-            toLines: (text) => csvLines(text, memberFromRow),
-          }),
-          el("div", { class: "buttons" }, downloadButton("Download a template", "day35-amplifiers.csv", PEOPLE_TEMPLATE)));
-      }
-
-      // Step 4: Claude
-
-      function claudeStep() {
-        const connectedButton = el("button", { type: "button", class: "primary" }, "Done, it's connected");
-        connectedButton.addEventListener("click", () => {
+      function connectCard() {
+        const out = el("div");
+        const done = el("button", { type: "button", class: "primary" }, "Done, it's connected");
+        done.addEventListener("click", () => {
           localStorage.setItem(connectedKey(), "yes");
-          renderStatus();
+          renderChecks(document.getElementById("checks"));
           toast("Claude's in. Nice.");
         });
-        const out = el("div");
-        const make = el("button", { type: "button", id: "make-key" }, "Make my key");
-        make.addEventListener("click", busy(make, async () => {
-          const { key } = await send("POST", "/keys", { name: "Script" });
-          const command = `claude mcp add --transport http day35 ${MCP_URL} --header "Authorization: Bearer ${key}"`;
-          out.replaceChildren(el("div", { class: "key" },
-            el("p", { class: "warn" }, "This is the only time you'll see it. Copy it somewhere safe now."),
-            el("pre", {}, key),
-            el("div", { class: "buttons" }, el("button", { type: "button", onclick: () => copy(key) }, "Copy key")),
-            el("p", { class: "label" }, "Paste this in a terminal"),
-            el("pre", {}, command),
-            el("div", { class: "buttons" }, el("button", { type: "button", onclick: () => copy(command) }, "Copy command"))));
-          await refresh();
-        }));
-
-        return step("claude", 3,
-          el("p", {}, "Claude is the brain. Add this URL as a connector and sign in with the same account you're using here, so it reads your store and saves your plays."),
+        const make = el("button", { type: "button", class: "quiet" }, "Need an API key for a script instead?");
+        make.addEventListener("click", async () => {
+          make.disabled = true;
+          try {
+            const { key } = await send("POST", "/keys", { name: "Script" });
+            out.replaceChildren(el("div", { class: "key" },
+              el("p", { class: "warn" }, "This is the only time you'll see it. Send it as Authorization: Bearer, one key per script."),
+              el("pre", {}, key),
+              el("div", { class: "controls" }, el("button", { type: "button", onclick: () => copy(key) }, "Copy key"))));
+            me = await api("/me");
+            renderChecks(document.getElementById("checks"));
+          } catch (error) {
+            toast(error.message);
+          } finally {
+            make.disabled = false;
+          }
+        });
+        return el("section", { class: "card" },
+          el("h3", {}, "1. Plug Claude in"),
+          el("p", { class: "hint" }, "Add this URL as a connector and sign in with the same account you're using here."),
           el("pre", {}, MCP_URL),
-          el("div", { class: "buttons" }, el("button", { type: "button", onclick: () => copy(MCP_URL) }, "Copy URL")),
+          el("div", { class: "controls" }, el("button", { type: "button", onclick: () => copy(MCP_URL) }, "Copy URL")),
           el("ol", { class: "howto" },
             el("li", {}, "In Claude, open Settings, then Connectors, then ", el("strong", {}, "Add custom connector"), ". Paste the URL and hit Connect."),
             el("li", {}, "Sign in when it asks. Check it says you, then Continue."),
             el("li", {}, "In Claude Code it's ", el("code", {}, `claude mcp add --transport http day35 ${MCP_URL}`), ", then ", el("code", {}, "/mcp"), " to sign in.")),
-          el("div", { class: "buttons" }, connectedButton),
-          el("p", { class: "label" }, "Scripts and the CMS bridge"),
-          el("p", {}, "Things that can't sign in send an API key instead. Keys are like toothbrushes: one per script, never shared."),
-          el("div", { class: "buttons" }, make),
-          out,
-          el("p", { class: "label" }, "Then set up the morning run"),
-          el("ol", { class: "howto" },
-            el("li", {}, "Grab the playbook: save ", el("a", { href: SKILL_URL, target: "_blank", rel: "noopener" }, "the morning-plays skill ↗"),
-              " as ", el("code", {}, "~/.claude/skills/morning-plays/SKILL.md"), "."),
-            el("li", {}, "In Claude, make a scheduled task for 6:00 every day, London time, with the prompt ", el("code", {}, "Run my morning plays.")),
-            el("li", {}, "Go to bed. Wake up to plays.")));
+          el("div", { class: "controls" }, done),
+          el("div", { class: "controls" }, make),
+          out);
       }
 
-      function playsStep() {
-        return step("plays", 4,
-          el("p", {}, "Your first plays land after the morning task's first run, with a notification on your phone. Until then the Play page will look a bit quiet. That's fine, so is a library at 6am."),
-          el("div", { class: "buttons" }, el("a", { class: "button", href: "/day35/plays/" }, "Peek at the Play page →")));
-      }
-
-      function renderSignedIn() {
-        const name = me.user?.first_name;
-        document.getElementById("lede").textContent = `${name ? `Hi ${name}. ` : ""}Five steps between ${me.tenant.name ?? "your space"} and a brain that tells you what to post every morning.`;
-        const signout = document.getElementById("signout");
-        signout.action = `${API}/auth/logout`;
-        signout.hidden = !me.user;
-
-        const steps = [vocabStep(), contentStep(), peopleStep(), claudeStep(), playsStep()];
-        document.getElementById("app").replaceChildren(
-          el("div", { class: "progress" }, el("div", { class: "bar" }, el("span")), el("span", { id: "count" })),
-          el("div", { class: "allset", id: "allset", hidden: true },
-            el("strong", {}, "You're all set 🎉"),
-            el("p", {}, "The brain is fed and Claude is plugged in. Your plays live here from tomorrow morning."),
+      function renderHandoff() {
+        const list = el("ul", { class: "checks", id: "checks" });
+        const unanswered = onboarding.questions.filter((q) => !q.answer).length;
+        show(
+          el("section", { class: "card allset", id: "allset", hidden: true },
+            el("h3", {}, "You're all set 🎉"),
+            el("p", { class: "hint" }, "The brain is fed and Claude is plugged in. Your plays land here from tomorrow morning."),
             el("a", { class: "button primary", href: "/day35/plays/" }, "Go to my plays →")),
-          ...steps);
-        renderStatus();
-        const firstOpen = STEPS.findIndex((s) => s.id !== "plays" && !s.done(me.setup));
-        steps[firstOpen === -1 ? 4 : firstOpen].open = true;
+          el("section", { class: "card" },
+            el("h3", {}, "Where you're at"),
+            el("p", { class: "hint" }, "This ticks itself off as Claude fills your space in. Leave it open and watch."),
+            list),
+          connectCard(),
+          el("section", { class: "card" },
+            el("h3", {}, "2. Tell Claude to get on with it"),
+            el("p", { class: "hint" }, unanswered
+              ? `Claude reads what you've said so far and asks you the ${plural(unanswered, "question")} you skipped. Then it drafts your topics, checks them with you, and pulls in your episodes and people.`
+              : "Claude reads your answers, drafts your topics, checks them with you, then pulls in your episodes and people from the links you gave."),
+            el("p", { class: "label" }, "Say this to Claude"),
+            el("pre", { class: "say" }, SAY),
+            el("div", { class: "controls" }, el("button", { type: "button", onclick: () => copy(SAY) }, "Copy")),
+            el("p", { class: "hint" }, "Or type ", el("code", {}, "/mcp__day35__onboard"), " in Claude Code. Got a spreadsheet of episodes or people? Drop it into the chat and Claude will sort it.")),
+          el("section", { class: "card" },
+            el("h3", {}, "3. Set up the morning run"),
+            el("ol", { class: "howto" },
+              el("li", {}, "Grab the playbook: save ", el("a", { href: SKILL_URL, target: "_blank", rel: "noopener" }, "the morning-plays skill ↗"),
+                " as ", el("code", {}, "~/.claude/skills/morning-plays/SKILL.md"), "."),
+              el("li", {}, "In Claude, make a scheduled task for 6:00 every day, London time, with the prompt ", el("code", {}, "Run my morning plays.")),
+              el("li", {}, "Go to bed. Wake up to plays."))),
+          el("p", { class: "alt" }, el("button", { type: "button", class: "quiet", onclick: () => renderQuestion(0) }, "← Change my answers")));
+        renderChecks(list);
+        api("/me").then((fresh) => { me = fresh; renderChecks(list); }).catch(() => {});
+        if (!allDone(me.setup)) startPolling(list);
       }
+
+      // Signing in
 
       function renderSignedOut(message) {
-        document.getElementById("app").replaceChildren(el("div", { class: "signin" },
+        show(el("div", { class: "signin" },
           el("p", {}, message),
           el("a", { class: "button primary", href: `${API}/auth/login` }, "Sign in")));
       }
 
       async function load() {
         try {
-          me = await api("/me");
+          [me, onboarding] = await Promise.all([api("/me"), api("/onboarding")]);
         } catch (error) {
           if (error.status === 401) return renderSignedOut("Sign in first. It takes ten seconds and you get your own space.");
           if (error.status === 503) return renderSignedOut("Sign-in is having a lie down. Try again in a minute.");
-          document.getElementById("app").replaceChildren(el("p", { class: "error" }, `Couldn't reach the brain. ${error.message}. Try again in a sec.`));
+          show(el("p", { class: "error" }, `Couldn't reach the brain. ${error.message}. Try again in a sec.`));
           return;
         }
-        vocab = await api("/vocabulary").catch(() => null);
-        renderSignedIn();
+        const name = me.user?.first_name;
+        document.getElementById("lede").textContent = `${name ? `Hi ${name}. ` : ""}A few questions in your own words, then Claude sets up ${me.tenant.name ?? "your space"} for you.`;
+        const signout = document.getElementById("signout");
+        signout.action = `${API}/auth/logout`;
+        signout.hidden = !me.user;
+
+        const firstOpen = onboarding.questions.findIndex((q) => !q.answer);
+        if (firstOpen === -1 || me.setup.shows > 0) renderHandoff();
+        else renderQuestion(firstOpen);
       }
 
       load();
