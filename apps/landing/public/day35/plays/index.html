@@ -4,27 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Today's plays · Day 35</title>
-    <meta name="description" content="Today's hand: what to sweat, why now, and who to tell where.">
+    <meta name="description" content="This morning's plays: what to post and who to send it to, one tap each.">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#0B0B0C">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
     <style>
-      /* Spectrum's brand (Day 21): black and bone, blueprint blue for lines and labels, brass for what matters.
-         Newsreader for a few big words, IBM Plex Mono for everything else. Drafts use the system font,
-         so each one reads like the app it's going to. */
+      /* Spectrum's brand (Day 21) until Day 35 has its own: black and bone, blueprint blue for labels, brass for what matters.
+         Newsreader for the few big words, IBM Plex Mono for labels. Drafts use the system font, so each one reads
+         like the app it's going to. The page is for a few taps, not reading: a picture, one line, the drafts. */
       :root {
-        --bg: #0B0B0C; --surface: #18181B; --raised: #26262A; --bone: #F1EEE7; --muted: #9C998F;
-        --blue: #8FB0D6; --faint: rgba(143, 176, 214, 0.3); --brass: #C9A55C; --red: #B4483C;
+        --bg: #0B0B0C; --surface: #18181B; --raised: #222226; --bone: #F1EEE7; --muted: #9C998F;
+        --blue: #8FB0D6; --faint: rgba(143, 176, 214, 0.28); --brass: #C9A55C;
         --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
         --serif: "Newsreader", Georgia, serif;
         --sys: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        --cw: min(250px, 62vw);
-        --deck: 380px;
         color-scheme: dark;
       }
-      @media (min-width: 600px) { :root { --cw: 280px; --deck: 420px; } }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       html, body { overflow-x: clip; }
@@ -33,107 +30,79 @@
       a { color: inherit; }
       :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
       .cap { font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-      .blue { color: var(--blue); }
-      .brass { color: var(--brass); }
       .muted { color: var(--muted); }
 
-      /* Top bar */
-      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; }
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1040px; margin: 0 auto; padding: 14px 16px 0; }
       .mark { display: flex; align-items: center; gap: 9px; color: var(--brass); text-decoration: none; }
       .mark svg { width: 20px; height: 20px; flex: none; }
       .datenav { display: flex; align-items: center; color: var(--blue); }
       .datenav button { background: none; border: 0; height: 36px; min-width: 36px; border-radius: 18px; cursor: pointer; color: var(--blue); }
       .datenav button:disabled { opacity: 0.3; cursor: default; }
-      .datenav #today { padding: 0 6px; }
 
-      main { max-width: 720px; margin: 0 auto; padding: 0 16px 64px; }
-      h1 { font: 500 clamp(2.3rem, 11vw, 3.4rem)/1.02 var(--serif); letter-spacing: -0.02em; margin: 26px 0 6px; text-align: center; text-wrap: balance; }
-      .sub { text-align: center; margin: 0; }
+      main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 72px; }
+      .layout { display: grid; grid-template-areas: "card" "moves" "next"; gap: 22px; max-width: 460px; margin: 0 auto; }
+      #card { grid-area: card; }
+      #moves { grid-area: moves; }
+      #next { grid-area: next; }
+      @media (min-width: 900px) {
+        .layout { max-width: none; grid-template-columns: minmax(0, 420px) minmax(0, 500px); grid-template-areas: "card moves" "next moves"; grid-template-rows: auto 1fr; justify-content: center; column-gap: 48px; align-items: start; }
+        #card { position: sticky; top: 16px; }
+      }
 
-      /* Pills, as on Spectrum */
-      .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--faint); background: none; color: var(--bone); font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-decoration: none; white-space: nowrap; }
-      .pill.solid { background: var(--bone); border-color: var(--bone); color: var(--bg); }
-      .pill.gold { background: var(--brass); border-color: var(--brass); color: var(--bg); }
-      .pill.small { height: 34px; padding: 0 12px; font-size: 11px; }
-      .pill:disabled { opacity: 0.4; cursor: default; }
+      /* The play card: the picture on top, one line under it. */
+      .where { display: flex; justify-content: space-between; margin: 0 2px 10px; color: var(--muted); }
+      .card { background: var(--surface); border: 1px solid var(--faint); border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .card.r-timely { border-color: var(--brass); }
+      @keyframes rise { from { opacity: 0; transform: translateY(18px) rotate(-1.5deg); } }
+      .art { position: relative; aspect-ratio: 16 / 10; background: #111114; overflow: hidden; }
+      .art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .tags { position: absolute; inset: 10px 10px auto; display: flex; justify-content: space-between; pointer-events: none; z-index: 2; }
+      .tag { background: rgba(11, 11, 12, 0.78); backdrop-filter: blur(6px); border-radius: 12px; padding: 5px 9px; }
+      .tag.timely { color: var(--brass); }
+      .tag.fresh { color: var(--blue); }
+      .tag.evergreen, .tag.caught_up { color: var(--muted); }
+      .headline { font: 500 clamp(1.55rem, 6.4vw, 1.95rem)/1.12 var(--serif); letter-spacing: -0.015em; margin: 16px 18px 6px; text-wrap: balance; }
+      .cfoot { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px 10px; }
+      .link { background: none; border: 0; color: var(--blue); cursor: pointer; padding: 8px; }
+      .whypanel { margin: 0 18px 16px; padding-top: 12px; border-top: 1px solid var(--faint); font-size: 12.5px; line-height: 1.55; }
+      .whypanel p { margin: 0 0 8px; }
+      .whypanel a { color: var(--blue); }
+      .reasons { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
 
-      /* The hand: play cards, fanned */
-      .hand { position: relative; height: calc(var(--cw) * 1.4 + 64px); margin: 18px auto 0; max-width: 640px; }
-      .pcard { position: absolute; left: 50%; top: 30px; width: var(--cw); height: calc(var(--cw) * 1.4); margin-left: calc(var(--cw) / -2); perspective: 1400px; cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); -webkit-tap-highlight-color: transparent; }
-      .pcard .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-      .pcard.flipped .inner { transform: rotateY(180deg); }
-      .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; background: var(--surface); border: 1px solid var(--faint); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); overflow: hidden; display: flex; flex-direction: column; padding: 10px; }
-      .face.back { transform: rotateY(180deg); padding: 16px 14px; overflow-y: auto; scrollbar-width: none; }
-      .pcard.r-timely .face { border-color: var(--brass); }
-      .pcard.r-timely .front::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(201, 165, 92, 0.16) 46%, rgba(241, 238, 231, 0.09) 50%, transparent 62%); background-size: 260% 100%; animation: sheen 6s ease-in-out infinite; }
-      @keyframes sheen { 0%, 100% { background-position: 110% 0; } 50% { background-position: -10% 0; } }
-      .pcard:not(.active) .face { filter: brightness(0.72); }
-      .pcard.s-done .face, .pcard.s-skipped .face { filter: grayscale(0.6) brightness(0.7); }
+      /* A small copy of the original post, when the store has no picture for it. */
+      .mini { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 40px 22px 18px; font: 400 15px/1.4 var(--sys); }
+      .mini.light { background: #fff; color: #1D2226; }
+      .mini .who { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-size: 12.5px; color: #666; }
+      .mini .dot { width: 30px; height: 30px; border-radius: 50%; background: var(--brass); flex: none; }
+      .mini .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 16px; }
+      .mini.dark { background: radial-gradient(circle at 50% 40%, #232328, #0E0E10 75%); color: var(--bone); text-align: center; align-items: center; }
+      .mini.dark .play { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--brass); display: grid; place-items: center; color: var(--brass); margin-bottom: 12px; font-size: 16px; }
+      .mini.dark .text { font: italic 400 19px/1.3 var(--serif); }
+      .mini.dark .when { margin-top: 10px; color: var(--muted); }
+      .mini.done { background: radial-gradient(circle at 50% 45%, #2A2418, #0E0E10 75%); align-items: center; text-align: center; color: var(--brass); font: 500 64px/1 var(--serif); }
 
-      .front .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 8px; }
-      .rarity.timely { color: var(--brass); }
-      .rarity.fresh { color: var(--blue); }
-      .rarity.evergreen, .rarity.caught_up { color: var(--muted); }
-      .art { position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 42%, #1F1F23, #0E0E10 70%); border: 1px solid rgba(143, 176, 214, 0.14); display: grid; place-items: center; }
-      .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      .art .where { position: absolute; left: 9px; top: 8px; color: var(--blue); font-size: 9.5px; }
-      .art .flavour { position: absolute; left: 10px; right: 10px; bottom: 8px; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-      .ring { width: 58%; max-width: 140px; margin-bottom: 18px; }
-      .ring text { font-family: var(--mono); fill: var(--bone); }
-      .front h2 { font: 500 calc(var(--cw) * 0.076)/1.12 var(--serif); letter-spacing: -0.01em; margin: 10px 4px 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-wrap: balance; }
-      .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--faint); padding-top: 7px; margin: 0 4px; }
-      .stats div { display: grid; gap: 1px; }
-      .stats div + div { border-left: 1px solid var(--faint); padding-left: 8px; }
-      .stats dt { color: var(--blue); font-size: 9px; }
-      .stats dd { margin: 0; font-size: 15px; font-weight: 600; }
-      .stamp { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg); border: 2px solid var(--brass); color: var(--brass); padding: 6px 12px; border-radius: 6px; font: 600 15px/1 var(--mono); letter-spacing: 0.2em; background: rgba(11, 11, 12, 0.75); z-index: 2; }
-      .s-skipped .stamp { border-color: var(--muted); color: var(--muted); }
+      /* Moves: who, the draft in the shape of its app, one button. */
+      #moves { display: grid; gap: 16px; align-content: start; }
+      .move { background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 14px; }
+      .move.dealt { animation: deal 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      @keyframes deal { from { opacity: 0; transform: translateY(26px) rotate(-2deg); } }
+      .mhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .mname { font: 500 21px/1.15 var(--serif); margin: 0; }
+      .mhead .cap { color: var(--blue); white-space: nowrap; }
+      .then { color: var(--brass); margin: 0 0 4px; }
+      .send { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; height: 50px; margin-top: 12px; border: 0; border-radius: 25px; background: var(--brass); color: var(--bg); font: 600 12.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+      .send:active { transform: scale(0.98); }
+      .sent { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--faint); border-radius: 14px; font-size: 12.5px; }
+      .sent .tick { color: var(--brass); }
+      .sent .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sent button { background: none; border: 0; color: var(--blue); cursor: pointer; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 2px; }
+      .sent button[aria-pressed="true"] { color: var(--brass); }
+      .quiet { text-align: center; color: var(--muted); padding: 10px 0; }
 
-      .back h3 { margin: 0 0 6px; }
-      .back p { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; }
-      .back blockquote { margin: 0 0 14px; font: italic 400 16px/1.35 var(--serif); color: var(--bone); }
-      .back blockquote span { display: block; font: 500 10px/1.2 var(--mono); letter-spacing: 0.1em; color: var(--muted); margin-top: 6px; text-transform: uppercase; }
-      .back a { color: var(--blue); }
-
-      .handctl { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
-      .swipehint { text-align: center; margin: 14px 0 0; }
-
-      /* A play, opened: its moves dealt as a stack */
-      .playhead { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-top: 18px; }
-      .minis { display: flex; gap: 6px; justify-content: flex-end; }
-      .minis button { width: 18px; height: 26px; border-radius: 4px; border: 1px solid var(--faint); background: var(--surface); cursor: pointer; padding: 0; }
-      .minis button.on { border-color: var(--brass); background: var(--brass); }
-      .playtitle { margin: 16px 0 0; text-align: center; }
-      .playtitle h2 { font: 500 clamp(1.6rem, 7vw, 2.2rem)/1.08 var(--serif); letter-spacing: -0.015em; margin: 6px 0 0; text-wrap: balance; }
-      .why { margin: 12px auto 0; max-width: 460px; text-align: center; }
-      .why summary { cursor: pointer; list-style: none; color: var(--blue); display: inline-block; padding: 6px 0; }
-      .why summary::-webkit-details-marker { display: none; }
-      .why p { text-align: left; font-size: 12.5px; color: var(--bone); margin: 8px 0 0; }
-      .why blockquote { text-align: left; margin: 10px 0 0; font: italic 400 16px/1.35 var(--serif); }
-
-      .counter { text-align: center; margin: 20px 0 0; }
-      .deck { position: relative; width: min(var(--deck), 100%); margin: 12px auto 0; padding-bottom: 26px; }
-      .mcard { position: relative; z-index: 3; background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 14px; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); user-select: none; -webkit-user-select: none; touch-action: pan-y; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s; }
-      .mcard.peek { position: absolute; inset: 0 0 26px; z-index: 1; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); background: #1C1C20; border-color: rgba(143, 176, 214, 0.45); }
-      .mcard.peek > * { visibility: hidden; }
-      .mcard.dealt { animation: deal 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
-      @keyframes deal { from { opacity: 0; transform: translateY(40px) rotate(-5deg) scale(0.95); } }
-      .mtop { display: flex; justify-content: space-between; align-items: center; }
-      .power { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; border-radius: 20px; border: 1.5px solid var(--brass); color: var(--brass); font: 600 13px/1 var(--mono); }
-      .unlocked { color: var(--brass); margin: 6px 0 0; }
-      .mname { font: 500 24px/1.1 var(--serif); letter-spacing: -0.01em; margin: 6px 0 2px; }
-      .mwhy { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-      .mfoot { display: flex; gap: 8px; margin-top: 14px; }
-      .mfoot .grow { flex: 1; }
-      .tag { position: absolute; top: 18px; z-index: 4; padding: 6px 12px; border-radius: 6px; border: 2px solid; font: 600 14px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; opacity: 0; pointer-events: none; background: rgba(11, 11, 12, 0.8); }
-      .tag.sent { left: 16px; color: var(--brass); transform: rotate(-10deg); }
-      .tag.later { right: 16px; color: var(--blue); transform: rotate(10deg); }
-
-      /* Drafts, shaped like the app they go to */
-      .pv { margin-top: 12px; border-radius: 12px; overflow: hidden; font: 400 14px/1.42 var(--sys); letter-spacing: 0; text-transform: none; }
-      .pv-text { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; }
+      .pv { margin-top: 12px; border-radius: 12px; overflow: hidden; font: 400 14.5px/1.42 var(--sys); }
+      .pv-text { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; }
       .pv-text.open { display: block; }
-      .more { background: none; border: 0; padding: 4px 0 0; font: 600 12px var(--sys); cursor: pointer; opacity: 0.75; }
+      .more { background: none; border: 0; padding: 4px 0 0; font: 600 12px var(--sys); cursor: pointer; opacity: 0.75; color: inherit; }
       .wa { background: #0B141A; color: #E9EDEF; }
       .wa-head { display: flex; align-items: center; gap: 9px; padding: 8px 11px; background: #202C33; font-size: 13px; }
       .wa-head b { display: block; font-weight: 600; }
@@ -143,7 +112,6 @@
       .wa-bubble { background: #005C4B; padding: 7px 9px 5px; border-radius: 10px 2px 10px 10px; }
       .wa-meta { display: block; text-align: right; font-size: 10.5px; color: rgba(233, 237, 239, 0.6); margin-top: 3px; }
       .wa-meta b { color: #53BDEB; font-weight: 400; }
-      .wa .more { color: #E9EDEF; }
       .li { background: #fff; color: #1D2226; padding: 12px; }
       .li-head { display: flex; gap: 9px; align-items: center; margin-bottom: 9px; }
       .li-head b { display: block; font-size: 13.5px; }
@@ -154,53 +122,44 @@
       .mail { background: #FBFBFA; color: #1D1D1F; }
       .mail-row { display: flex; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #E6E6E6; font-size: 12.5px; }
       .mail-row span { color: #8A8A8E; width: 34px; flex: none; }
-      .mail .body { padding: 12px; }
+      .mail .body, .news .body, .call .body { padding: 12px; }
       .news { background: var(--bone); color: #1B1B1B; }
       .news .mast { padding: 9px 12px; border-bottom: 2px solid #1B1B1B; font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; display: flex; justify-content: space-between; }
-      .news .body { padding: 12px; font-family: var(--serif); font-size: 15.5px; line-height: 1.4; }
+      .news .body { font-family: var(--serif); font-size: 15.5px; line-height: 1.4; }
       .call { background: #111114; border: 1px solid var(--faint); color: var(--bone); }
       .call .mast { padding: 9px 12px; border-bottom: 1px solid var(--faint); color: var(--blue); font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-      .call .body { padding: 12px; }
       .plain { background: #111114; color: var(--bone); padding: 12px; }
 
-      .locked { text-align: center; margin: 4px 0 0; }
-      .done-card { text-align: center; padding: 28px 18px; }
-      .done-card h3 { font: 500 30px/1.05 var(--serif); margin: 8px 0 8px; }
-      .done-card p { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+      /* Up next: the other plays, small. */
+      #next h2 { margin: 0 0 10px; color: var(--muted); }
+      .nexts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .nextcard { position: relative; background: var(--surface); border: 1px solid var(--faint); border-radius: 14px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; }
+      .nextcard .art { aspect-ratio: 16 / 9; }
+      .nextcard .mini { padding: 10px 12px; font-size: 11px; }
+      .nextcard .mini .who { display: none; }
+      .nextcard .mini .text { font-size: 11.5px; -webkit-line-clamp: 3; }
+      .nextcard .mini.dark .text { font-size: 13px; }
+      .nextcard .mini.dark .play, .nextcard .mini.dark .when { display: none; }
+      .nextcard .mini.done { font-size: 34px; }
+      .nextcard p { margin: 0; padding: 9px 10px 11px; font: 500 14px/1.2 var(--serif); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+      .nextcard .badge { position: absolute; top: 7px; right: 7px; z-index: 2; background: rgba(11, 11, 12, 0.8); border-radius: 10px; padding: 3px 7px; color: var(--brass); }
+      .nextcard.is-skipped { opacity: 0.55; }
 
-      .pile { max-width: var(--deck); margin: 26px auto 0; }
-      .pile ul { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--faint); }
-      .pile li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--faint); font-size: 12.5px; }
-      .pile .tick { color: var(--brass); width: 14px; }
-      .pile .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .pile button { background: none; border: 0; color: var(--blue); cursor: pointer; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 2px; }
-      .pile button[aria-pressed="true"] { color: var(--brass); }
-
-      .bench { text-align: center; margin: 26px 0 0; }
-      .reasons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
-
-      .empty { text-align: center; color: var(--muted); padding: 30px 12px; }
+      .finish { text-align: center; padding: 30px 0 10px; }
+      .finish .hand { font-size: 56px; line-height: 1; }
+      .finish h1 { font: 500 clamp(2.6rem, 12vw, 3.6rem)/1 var(--serif); letter-spacing: -0.02em; margin: 14px 0 8px; }
+      .finish p { margin: 0; color: var(--muted); }
+      .empty { text-align: center; color: var(--muted); padding: 50px 12px; }
+      .empty h1 { font: 500 2.4rem/1.05 var(--serif); color: var(--bone); margin: 0 0 10px; }
       .empty a { color: var(--brass); }
-      .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--bone); color: var(--bg); padding: 10px 18px; border-radius: 22px; font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 10; }
-      .toast.show { opacity: 1; }
 
-      /* Desktop: bigger cards, and the hand sits beside the dealt moves instead of above them. */
-      @media (min-width: 1000px) {
-        :root { --cw: min(320px, 24vw); --deck: 460px; }
-        main { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-        main.single { display: block; max-width: 720px; }
-        #handView { position: sticky; top: 12px; }
-        h1 { font-size: 3.8rem; }
-        #backToHand, #playIt { display: none; }
-        .playhead { grid-template-columns: 1fr; margin-top: 30px; }
-        .minis { justify-content: center; }
-        .playtitle h2 { font-size: 2.3rem; }
-      }
+      .pill { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--faint); background: none; color: var(--bone); font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 
-      @media (prefers-reduced-motion: reduce) {
-        .pcard, .pcard .inner, .mcard { transition: none; }
-        .mcard.dealt, .pcard.r-timely .front::after { animation: none; }
-      }
+      .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); display: flex; align-items: center; gap: 14px; background: var(--bone); color: var(--bg); padding: 10px 12px 10px 18px; border-radius: 24px; font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 10; white-space: nowrap; }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+      .toast button { background: var(--bg); color: var(--bone); border: 0; border-radius: 16px; padding: 7px 12px; font: inherit; cursor: pointer; }
+
+      @media (prefers-reduced-motion: reduce) { .card, .move.dealt { animation: none; } .toast { transition: none; } }
     </style>
   </head>
   <body>
@@ -212,31 +171,18 @@
       <nav class="datenav cap" aria-label="Day">
         <button type="button" id="prev" aria-label="Previous day">‹</button>
         <button type="button" id="today"></button>
-        <button type="button" id="next" aria-label="Next day">›</button>
+        <button type="button" id="next-day" aria-label="Next day">›</button>
       </nav>
     </header>
 
-    <main id="main">
-      <section id="handView">
-        <h1 id="title">Dealing…</h1>
-        <p class="sub cap muted" id="sub"></p>
-        <div class="hand" id="hand" aria-live="polite"></div>
-        <div class="handctl" id="handctl" hidden>
-          <button type="button" class="pill" id="flip">↻ Why now</button>
-          <button type="button" class="pill solid" id="playIt">Play it →</button>
-        </div>
-        <div id="handEmpty"></div>
-      </section>
-
-      <section id="playView" hidden>
-        <div class="playhead">
-          <button type="button" class="pill small" id="backToHand">← Hand</button>
-          <div class="minis" id="minis" aria-label="Plays in today's hand"></div>
-        </div>
-        <div id="playBody"></div>
-      </section>
+    <main>
+      <div class="layout" id="layout">
+        <section id="card" aria-live="polite"></section>
+        <section id="moves" aria-label="Who to send it to"></section>
+        <section id="next" aria-label="Up next"></section>
+      </div>
     </main>
-    <div class="toast" id="toast" role="status"></div>
+    <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
     <script>
       const local = location.hostname === "localhost" && location.port === "8787";
@@ -245,19 +191,15 @@
       const londonToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
       let date = /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") || "") ? params.get("date") : londonToday();
       let focusId = params.get("id");
-      // On a wide screen the hand and the dealt moves are both on screen, side by side.
-      const wideScreen = matchMedia("(min-width: 1000px)");
 
-      const REACH = { one_to_one: "1:1", group: "Group", newsletter: "Newsletter", public: "Public" };
       const CHANNEL = { whatsapp: "WhatsApp", email: "Email", call: "Call", linkedin: "LinkedIn", newsletter: "Newsletter", other: "Other" };
+      const REACH = { one_to_one: "1:1", group: "Group", newsletter: "Newsletter", public: "Public" };
       const PLATFORM = { youtube: "YouTube", spotify: "Spotify", apple_podcasts: "Apple Podcasts", linkedin: "LinkedIn", newsletter: "Newsletter", website: "Website", instagram: "Instagram", tiktok: "TikTok", x: "X", other: "Elsewhere" };
       const RARITY = { timely: "★ Timely", fresh: "◆ Fresh", evergreen: "● Evergreen", caught_up: "✓ Caught up" };
-      const SKIP = { posted_recently: "Posted it recently", wrong_tone: "Wrong tone", not_relevant: "Not relevant", no_time: "No time today", other: "Something else" };
-      // A rough cost in minutes, so a play shows what it asks of you.
-      const MINUTES = { whatsapp: 1, email: 3, linkedin: 4, newsletter: 2, call: 15, other: 3 };
-      const COUNT = ["No plays", "One play", "Two plays", "Three plays"];
+      const SKIP = { posted_recently: "Posted it recently", wrong_tone: "Wrong tone", not_relevant: "Not relevant", no_time: "No time today", other: "Just bench it" };
+      const LISTEN = new Set(["youtube", "spotify", "apple_podcasts", "tiktok"]);
 
-      const state = { plays: [], active: 0, mode: "hand", order: {}, flipped: false, lastTop: null };
+      const state = { plays: [], current: null, why: false, benching: false, seen: new Set() };
 
       // Builds an element with text set safely: nothing from the API is ever parsed as HTML.
       function el(tag, attrs = {}, ...children) {
@@ -271,22 +213,20 @@
         for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child);
         return node;
       }
-      function svg(tag, attrs = {}, ...children) {
-        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-        for (const child of children) node.append(child);
-        return node;
-      }
 
-      function toast(text) {
+      function toast(text, undo) {
         const t = document.getElementById("toast");
-        t.textContent = text;
+        const button = document.getElementById("toastUndo");
+        document.getElementById("toastText").textContent = text;
+        button.hidden = !undo;
+        button.onclick = undo ? () => { t.classList.remove("show"); undo(); } : null;
         t.classList.add("show");
         clearTimeout(toast.timer);
-        toast.timer = setTimeout(() => t.classList.remove("show"), 1600);
+        toast.timer = setTimeout(() => t.classList.remove("show"), undo ? 4500 : 1800);
       }
 
       const shortDate = (d) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
+      const monthYear = (iso) => new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
       const shift = (d, days) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10); };
       const daysBetween = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
       const mmss = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -294,16 +234,7 @@
       const firstName = (label) => label.split(" (")[0];
       const initial = (label) => (firstName(label).trim()[0] || "?").toUpperCase();
       const big = (n) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
-      const reachOf = (a) => a.audience_size ?? (a.reach === "one_to_one" ? 1 : 0);
       const londonTime = () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }).format(new Date());
-
-      function openLink(action) {
-        const text = encodeURIComponent(action.draft);
-        if (action.channel === "whatsapp") return { href: `https://wa.me/?text=${text}`, label: "WhatsApp" };
-        if (action.channel === "email") return { href: `mailto:?body=${text}`, label: "Email" };
-        if (action.channel === "linkedin") return { href: `https://www.linkedin.com/feed/?shareActive=true&text=${text}`, label: "LinkedIn" };
-        return null;
-      }
 
       async function api(path, init) {
         const response = await fetch(API + path, init);
@@ -312,184 +243,79 @@
       }
       const patch = (path, body) => api(path, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-      function replacePlay(next) {
-        state.plays = state.plays.map((p) => (p.id === next.id ? next : p));
-        buildHand();
-        if (state.mode === "play") renderPlay();
+      const isOpen = (p) => p.status === "open" && p.rung !== "caught_up";
+      const playById = (id) => state.plays.find((p) => p.id === id);
+
+      // ── The card ──────────────────────────────────────────────
+
+      function dateTag(play) {
+        if (!play.trigger.date) return null;
+        const days = daysBetween(play.run_date, play.trigger.date);
+        if (days === 0) return "Today";
+        if (days === 1) return "Tomorrow";
+        if (days > 1) return `In ${days} days`;
+        return null;
       }
 
-      async function safely(work) {
-        try { await work(); } catch (error) { toast(`That didn't save. ${error.message}`); }
-      }
-
-      // ── The hand ──────────────────────────────────────────────
-
-      // The bezel: how far away the trigger is, like Spectrum's dive watch ring.
-      function ring(play) {
-        const days = play.trigger.date ? daysBetween(play.run_date, play.trigger.date) : null;
-        let value, label, fraction;
-        if (play.rung === "caught_up") { value = "✓"; label = "all out"; fraction = 1; }
-        else if (days === null) { value = play.rung === "evergreen" ? "∞" : "now"; label = play.rung === "evergreen" ? "any day" : "why now"; fraction = play.rung === "timely" ? 0.92 : 0.6; }
-        else if (days === 0) { value = "0"; label = "today"; fraction = 1; }
-        else if (days > 0) { value = String(days); label = days === 1 ? "day to go" : "days to go"; fraction = Math.max(0.08, 1 - days / 30); }
-        else { value = String(-days); label = days === -1 ? "day ago" : "days ago"; fraction = 1; }
-        const r = 50, c = 2 * Math.PI * r;
-        const colour = play.rung === "timely" ? "#C9A55C" : play.rung === "fresh" ? "#8FB0D6" : "#9C998F";
-        const ticks = [];
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * 2 * Math.PI;
-          ticks.push(svg("line", { x1: 60 + Math.sin(a) * 56, y1: 60 - Math.cos(a) * 56, x2: 60 + Math.sin(a) * 59, y2: 60 - Math.cos(a) * 59, stroke: "rgba(143,176,214,.45)", "stroke-width": "1.5" }));
-        }
-        return svg("svg", { class: "ring", viewBox: "0 0 120 120", "aria-hidden": "true" },
-          ...ticks,
-          svg("circle", { cx: 60, cy: 60, r, fill: "none", stroke: "rgba(241,238,231,.1)", "stroke-width": 5 }),
-          svg("circle", { cx: 60, cy: 60, r, fill: "none", stroke: colour, "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": `${c * fraction} ${c}`, transform: "rotate(-90 60 60)" }),
-          svg("text", { x: 60, y: value.length > 2 ? 66 : 69, "text-anchor": "middle", "font-size": value.length > 2 ? 22 : 30, "font-weight": 600 }, value),
-          svg("text", { x: 60, y: 86, "text-anchor": "middle", "font-size": 7.5, "letter-spacing": 1.2, fill: "#8FB0D6" }, label.toUpperCase()));
-      }
-
+      // The asset's own picture. Without one, a small copy of the post, so you recognise it.
       function art(play) {
         const box = el("div", { class: "art" });
-        const where = play.asset ? [PLATFORM[play.asset.platform] || play.asset.platform, play.asset.kind.replace(/_/g, " ")].join(" · ") : null;
-        const image = httpsOnly(play.asset?.image_url);
+        const asset = play.asset;
+        const fallback = () => {
+          if (!asset) return el("div", { class: "mini done" }, "✓");
+          if (asset.clip) return el("div", { class: "mini dark" }, el("span", { class: "play" }, "▶"), el("span", { class: "text" }, `“${asset.clip.quote}”`), el("span", { class: "when cap" }, `${PLATFORM[asset.platform] || ""} · ${mmss(asset.clip.start_ms)}`));
+          if (LISTEN.has(asset.platform)) return el("div", { class: "mini dark" }, el("span", { class: "play" }, "▶"), el("span", { class: "text" }, asset.title), el("span", { class: "when cap" }, PLATFORM[asset.platform]));
+          return el("div", { class: "mini light" },
+            el("div", { class: "who" }, el("span", { class: "dot" }), el("span", {}, [PLATFORM[asset.platform] || "Post", asset.published_at ? monthYear(asset.published_at) : null].filter(Boolean).join(" · "))),
+            el("div", { class: "text" }, asset.title));
+        };
+        const image = httpsOnly(asset?.image_url);
         if (image) {
           const img = el("img", { src: image, alt: "", loading: "lazy" });
-          img.addEventListener("error", () => img.remove());
+          img.addEventListener("error", () => img.replaceWith(fallback()));
           box.append(img);
+        } else {
+          box.append(fallback());
         }
-        box.append(ring(play));
-        if (where) box.append(el("span", { class: "where cap" }, where));
-        box.append(el("span", { class: "flavour" }, play.trigger.label));
         return box;
       }
 
-      function stats(play) {
-        const reach = play.actions.reduce((sum, a) => sum + reachOf(a), 0);
-        const open = play.actions.some((a) => a.reach === "public" && a.audience_size === null);
-        const minutes = play.actions.reduce((sum, a) => sum + (MINUTES[a.channel] ?? 3), 0);
-        const stat = (label, value) => el("div", {}, el("dt", { class: "cap" }, label), el("dd", {}, value));
-        return el("dl", { class: "stats" }, stat("Reach", `${big(reach)}${open ? "+" : ""}`), stat("Moves", String(play.actions.length)), stat("Time", `${minutes}m`));
-      }
-
-      function playCard(play, index) {
-        const front = el("div", { class: "face front" },
-          el("div", { class: "bar" },
-            el("span", { class: `rarity cap ${play.rung}` }, RARITY[play.rung]),
-            el("span", { class: "cap muted" }, `${index + 1}/${state.plays.length}`)),
-          art(play),
-          el("h2", {}, play.headline),
-          play.rung === "caught_up" ? null : stats(play));
-        const back = el("div", { class: "face back" }, whyBits(play));
-        const card = el("div", {
-          class: `pcard r-${play.rung} s-${play.status}`,
-          role: "button",
-          tabindex: "0",
-          "aria-label": `${RARITY[play.rung]}: ${play.headline}`,
-          onclick: () => (index === state.active ? openPlay(index) : setActive(index)),
-          onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } },
-        }, el("div", { class: "inner" }, front, back));
-        if (play.status !== "open") front.append(el("span", { class: "stamp" }, play.status === "done" ? "Played" : "Benched"));
-        return card;
-      }
-
-      function whyBits(play) {
-        const trigger = httpsOnly(play.trigger.url)
-          ? el("a", { href: play.trigger.url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() }, `${play.trigger.label} ↗`)
-          : play.trigger.label;
-        const asset = play.asset;
-        return [
-          el("h3", { class: "cap brass" }, "Why now"),
+      function renderCard(play) {
+        const index = state.plays.indexOf(play);
+        const when = dateTag(play);
+        const why = state.why ? el("div", { class: "whypanel" },
           el("p", {}, play.why_now),
-          el("h3", { class: "cap blue" }, "Trigger"),
-          el("p", {}, trigger),
-          asset?.evidence ? [el("h3", { class: "cap blue" }, "Evidence"), el("p", {}, asset.evidence)] : null,
-          asset?.clip ? el("blockquote", {}, `“${asset.clip.quote}”`, el("span", {}, `Clip ${mmss(asset.clip.start_ms)} to ${mmss(asset.clip.end_ms)}`)) : null,
-          httpsOnly(asset?.url) ? el("p", {}, el("a", { href: asset.url, target: "_blank", rel: "noopener", onclick: (e) => e.stopPropagation() }, `Open “${asset.title}” ↗`)) : null,
-        ];
+          play.asset?.evidence ? el("p", { class: "muted" }, play.asset.evidence) : null,
+          httpsOnly(play.trigger.url) ? el("p", {}, el("a", { href: play.trigger.url, target: "_blank", rel: "noopener" }, `${play.trigger.label} ↗`)) : null,
+          httpsOnly(play.asset?.url) ? el("p", {}, el("a", { href: play.asset.url, target: "_blank", rel: "noopener" }, "The original ↗")) : null) : null;
+
+        const bench = play.status === "skipped"
+          ? el("button", { type: "button", class: "link cap", onclick: () => setPlay(play, { status: "open" }, "Back in") }, "Unbench")
+          : isOpen(play) ? el("button", { type: "button", class: "link cap", "aria-expanded": String(state.benching), onclick: () => { state.benching = !state.benching; render(); } }, state.benching ? "Keep it" : "Bench") : el("span");
+
+        const reasons = state.benching && isOpen(play) ? el("div", { class: "reasons" }, Object.entries(SKIP).map(([reason, label]) =>
+          el("button", { type: "button", class: "pill", onclick: () => { state.benching = false; setPlay(play, { status: "skipped", reason }, "Benched", true); } }, label))) : null;
+
+        const status = play.status === "done" ? "✓ Played" : play.status === "skipped" ? `Benched${play.skip_reason ? `: ${SKIP[play.skip_reason].toLowerCase()}` : ""}` : `${index + 1} of ${state.plays.length}`;
+        document.getElementById("card").replaceChildren(
+          el("div", { class: "where cap" }, el("span", {}, date === londonToday() ? "Today" : shortDate(date)), el("span", {}, status)),
+          el("article", { class: `card r-${play.rung}` },
+            el("div", { class: "art-wrap", style: "position:relative" },
+              el("div", { class: "tags" }, el("span", { class: `tag cap ${play.rung}` }, RARITY[play.rung]), when ? el("span", { class: "tag cap" }, when) : el("span")),
+              art(play)),
+            el("h1", { class: "headline" }, play.headline),
+            el("div", { class: "cfoot" },
+              el("button", { type: "button", class: "link cap", "aria-expanded": String(state.why), onclick: () => { state.why = !state.why; render(); } }, state.why ? "Hide why" : "Why?"),
+              bench),
+            reasons,
+            why));
       }
 
-      function buildHand() {
-        const hand = document.getElementById("hand");
-        hand.replaceChildren(...state.plays.map(playCard));
-        hand.hidden = state.plays.length === 0;
-        layoutHand(false);
-      }
-
-      // Fans the cards out from the middle, with the active one raised in front.
-      function layoutHand(animate = true) {
-        const cards = [...document.getElementById("hand").children];
-        const n = cards.length;
-        cards.forEach((card, i) => {
-          const slot = i - (n - 1) / 2;
-          const active = i === state.active;
-          // Shift the whole fan towards the raised card, so it never hangs off the edge of a phone.
-          const x = `calc(var(--cw) * ${(slot * 0.3 - (state.active - (n - 1) / 2) * 0.2).toFixed(3)})`;
-          const y = Math.abs(slot) * 14 - (active ? 18 : 0);
-          card.style.transition = animate ? "" : "none";
-          card.style.transform = `translateX(${x}) translateY(${y}px) rotate(${slot * 7}deg) scale(${active ? 1 : 0.93})`;
-          card.style.zIndex = active ? 20 : 10 - Math.abs(i - state.active);
-          card.classList.toggle("active", active);
-          card.classList.toggle("flipped", active && state.flipped);
-          card.setAttribute("aria-current", active ? "true" : "false");
-        });
-        const play = state.plays[state.active];
-        document.getElementById("handctl").hidden = !play;
-        if (play) {
-          document.getElementById("flip").textContent = state.flipped ? "↻ The card" : "↻ Why now";
-          document.getElementById("playIt").hidden = play.rung === "caught_up";
-        }
-      }
-
-      function setActive(index) {
-        state.active = index;
-        state.flipped = false;
-        layoutHand();
-        if (wideScreen.matches) { state.lastTop = null; renderPlay(); }
-      }
-
-      // ── A play, opened ────────────────────────────────────────
-
-      // Shows the hand, the dealt moves, or on a wide screen both.
-      function showViews() {
-        const hasPlays = state.plays.length > 0;
-        const wide = wideScreen.matches && hasPlays;
-        document.getElementById("main").classList.toggle("single", !wide);
-        document.getElementById("handView").hidden = !wide && state.mode === "play";
-        document.getElementById("playView").hidden = !hasPlays || (!wide && state.mode !== "play");
-      }
-
-      function openPlay(index) {
-        state.active = index;
-        state.flipped = false;
-        state.mode = "play";
-        state.lastTop = null;
-        showViews();
-        renderPlay();
-        layoutHand();
-        if (!wideScreen.matches) scrollTo({ top: 0 });
-      }
-
-      function backToHand() {
-        state.mode = "hand";
-        showViews();
-        layoutHand(false);
-      }
-
-      function deckOf(play) {
-        const byId = Object.fromEntries(play.actions.map((a) => [a.id, a]));
-        const order = (state.order[play.id] ||= play.actions.map((a) => a.id));
-        const ready = (a) => a.status === "open" && (!a.follows || byId[a.follows]?.status === "done");
-        return {
-          deck: order.map((id) => byId[id]).filter((a) => a && ready(a)),
-          locked: play.actions.filter((a) => a.status === "open" && a.follows && byId[a.follows]?.status !== "done"),
-          played: play.actions.filter((a) => a.status !== "open"),
-          byId,
-        };
-      }
+      // ── Moves ─────────────────────────────────────────────────
 
       function preview(action) {
         const text = el("div", { class: "pv-text" }, action.draft);
-        const more = action.draft.length > 260
+        const more = action.draft.length > 240
           ? el("button", { type: "button", class: "more", onclick: (e) => { const open = text.classList.toggle("open"); e.currentTarget.textContent = open ? "Show less" : "Read all"; } }, "Read all")
           : null;
         const name = firstName(action.audience_label);
@@ -511,9 +337,7 @@
               text, more,
               el("div", { class: "li-bar" }, ["Like", "Comment", "Repost", "Send"].map((t) => el("span", {}, t))));
           case "email":
-            return el("div", { class: "pv mail" },
-              el("div", { class: "mail-row" }, el("span", {}, "To"), action.audience_label),
-              el("div", { class: "body" }, text, more));
+            return el("div", { class: "pv mail" }, el("div", { class: "mail-row" }, el("span", {}, "To"), action.audience_label), el("div", { class: "body" }, text, more));
           case "newsletter":
             return el("div", { class: "pv news" },
               el("div", { class: "mast" }, el("span", {}, "This week"), el("span", {}, action.audience_size ? `${big(action.audience_size)} readers` : "")),
@@ -525,183 +349,147 @@
         }
       }
 
-      function moveCard(play, action, byId) {
-        const link = openLink(action);
-        const parent = action.follows ? byId[action.follows] : null;
-        const card = el("article", { class: "mcard", "aria-label": `Move: ${action.audience_label}` },
-          el("span", { class: "tag sent" }, "Sent"),
-          el("span", { class: "tag later" }, "Later"),
-          el("div", { class: "mtop" },
-            el("span", { class: "cap blue" }, `${CHANNEL[action.channel]} · ${REACH[action.reach]}`),
-            el("span", { class: "power", title: "Reach" }, action.reach === "public" && action.audience_size === null ? "∞" : big(reachOf(action)))),
-          parent ? el("p", { class: "unlocked cap" }, `Unlocked: ${firstName(parent.audience_label)} said yes`) : null,
-          el("h3", { class: "mname" }, action.audience_label),
-          action.why ? el("p", { class: "mwhy" }, action.why) : null,
-          preview(action),
-          el("div", { class: "mfoot" },
-            el("button", {
-              type: "button", class: "pill",
-              onclick: async () => {
-                try { await navigator.clipboard.writeText(action.draft); toast("Copied"); }
-                catch { toast("Couldn't copy. Long press the text"); }
-              },
-            }, "Copy"),
-            link ? el("a", { class: "pill grow", href: link.href, target: "_blank", rel: "noopener" }, `${link.label} ↗`) : el("span", { class: "grow" }),
-            el("button", { type: "button", class: "pill gold", onclick: () => fly(card, 1, () => markSent(play, action)) }, "Sent ✓")));
-        swipeable(card, () => markSent(play, action), () => later(play, action));
-        return card;
-      }
-
-      function fly(card, direction, then) {
-        card.style.transition = "transform .28s ease-in, opacity .28s ease-in";
-        card.style.transform = `translateX(${direction * 130}%) rotate(${direction * 16}deg)`;
-        card.style.opacity = "0";
-        setTimeout(then, 260);
-      }
-
-      // Swipe right when it's sent, left to put it at the back of the deck. Buttons do the same.
-      function swipeable(card, onRight, onLeft) {
-        let start = null;
-        let dx = 0;
-        const tags = { sent: card.querySelector(".tag.sent"), later: card.querySelector(".tag.later") };
-        const reset = () => {
-          start = null;
-          card.style.transition = "";
-          card.style.transform = "";
-          tags.sent.style.opacity = tags.later.style.opacity = "0";
+      // The one button: copies the draft, opens the app with it where the app allows, and marks it sent.
+      function sendButton(play, action) {
+        const text = encodeURIComponent(action.draft);
+        const name = firstName(action.audience_label);
+        const go = (label, href) => {
+          const attrs = { class: "send", onclick: () => { copy(action.draft); markSent(play, action); } };
+          return href ? el("a", { ...attrs, href, target: "_blank", rel: "noopener" }, label) : el("button", { ...attrs, type: "button" }, label);
         };
-        card.addEventListener("pointerdown", (e) => {
-          if (e.button !== 0 || e.target.closest("button, a")) return;
-          start = { x: e.clientX, y: e.clientY };
-          dx = 0;
-          card.setPointerCapture(e.pointerId);
-          card.style.transition = "none";
-        });
-        card.addEventListener("pointermove", (e) => {
-          if (!start) return;
-          dx = e.clientX - start.x;
-          card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
-          tags.sent.style.opacity = String(Math.max(0, Math.min(1, dx / 90)));
-          tags.later.style.opacity = String(Math.max(0, Math.min(1, -dx / 90)));
-        });
-        card.addEventListener("pointerup", () => {
-          if (!start) return;
-          start = null;
-          if (dx > 90) fly(card, 1, onRight);
-          else if (dx < -90) fly(card, -1, onLeft);
-          else reset();
-        });
-        card.addEventListener("pointercancel", reset);
+        switch (action.channel) {
+          case "whatsapp": return go(`Send on WhatsApp ↗`, `https://wa.me/?text=${text}`);
+          case "email": return go(`Email ${name} ↗`, `mailto:?body=${text}`);
+          case "linkedin": return action.reach === "one_to_one"
+            ? go(`Copy and message ${name} ↗`, "https://www.linkedin.com/messaging/")
+            : go("Post on LinkedIn ↗", `https://www.linkedin.com/feed/?shareActive=true&text=${text}`);
+          case "newsletter": return go("Copy into the newsletter ✓");
+          case "call": return go(`Called ${name} ✓`);
+          default: return go("Copy and mark sent ✓");
+        }
       }
 
-      function markSent(play, action) {
-        safely(async () => {
-          replacePlay(await patch(`/plays/${play.id}/actions/${action.id}`, { status: "done" }));
-          toast("Sent. Nice one");
-        });
+      function copy(text) {
+        navigator.clipboard?.writeText(text).catch(() => {});
       }
 
-      function later(play, action) {
-        const order = state.order[play.id];
-        const { deck } = deckOf(play);
-        if (deck.length < 2) { toast("Last card. Send it or bench the play"); renderPlay(); return; }
-        order.splice(order.indexOf(action.id), 1);
-        order.push(action.id);
-        renderPlay();
-      }
-
-      function benchControl(play) {
-        if (play.rung === "caught_up") return null;
-        if (play.status === "skipped") return null;
-        const reasons = el("div", { class: "reasons", hidden: true },
-          Object.entries(SKIP).map(([reason, label]) =>
-            el("button", {
-              type: "button", class: "pill small",
-              onclick: () => safely(async () => { replacePlay(await patch(`/plays/${play.id}`, { status: "skipped", reason })); toast("Benched. The brain will remember"); }),
-            }, label)));
-        return el("div", { class: "bench" },
-          el("button", {
-            type: "button", class: "pill small", "aria-expanded": "false",
-            onclick: (e) => { reasons.hidden = !reasons.hidden; e.currentTarget.setAttribute("aria-expanded", String(!reasons.hidden)); },
-          }, "Bench this play"),
-          reasons);
-      }
-
-      function pile(play, played) {
-        if (played.length === 0) return null;
-        return el("div", { class: "pile" },
-          el("span", { class: "cap blue" }, "Played"),
-          el("ul", {}, played.map((a) =>
-            el("li", {},
-              el("span", { class: "tick" }, a.status === "done" ? "✓" : "–"),
-              el("span", { class: "who" }, `${a.audience_label} · ${CHANNEL[a.channel]}`),
-              a.status === "done" && a.reach === "one_to_one"
-                ? el("button", {
-                    type: "button", "aria-pressed": String(a.outcome === "replied"),
-                    onclick: () => safely(async () => replacePlay(await patch(`/plays/${play.id}/actions/${a.id}`, { status: "done", outcome: a.outcome === "replied" ? null : "replied" }))),
-                  }, a.outcome === "replied" ? "Replied ✓" : "Replied?")
-                : null,
-              el("button", { type: "button", onclick: () => safely(async () => replacePlay(await patch(`/plays/${play.id}/actions/${a.id}`, { status: "open" }))) }, "Undo")))));
-      }
-
-      function pick(index) {
-        state.active = index;
-        state.lastTop = null;
-        layoutHand();
-        renderPlay();
-      }
-
-      function renderPlay() {
-        const play = state.plays[state.active];
-        if (!play) return;
-        const { deck, locked, played, byId } = deckOf(play);
-
-        document.getElementById("minis").replaceChildren(...state.plays.map((p, i) =>
-          el("button", { type: "button", class: i === state.active ? "on" : "", "aria-label": p.headline, "aria-current": String(i === state.active), onclick: () => pick(i) })));
-
-        const why = el("details", { class: "why" },
-          el("summary", { class: "cap" }, "Why now ↓"),
-          el("p", {}, play.why_now),
-          play.asset?.evidence ? el("p", { class: "muted" }, play.asset.evidence) : null,
-          play.asset?.clip ? el("blockquote", {}, `“${play.asset.clip.quote}”`) : null);
-
-        const parts = [
-          el("div", { class: "playtitle" }, el("span", { class: `rarity cap ${play.rung}` }, RARITY[play.rung]), el("h2", {}, play.headline)),
-          why,
-        ];
-
+      function renderMoves(play) {
+        const box = document.getElementById("moves");
+        if (play.rung === "caught_up") {
+          box.replaceChildren(el("p", { class: "quiet" }, "Nothing to send. Everything's out everywhere."));
+          return;
+        }
         if (play.status === "skipped") {
-          parts.push(el("div", { class: "deck" }, el("div", { class: "mcard done-card" },
-            el("span", { class: "cap muted" }, "Benched"),
-            el("h3", {}, SKIP[play.skip_reason] || "Benched"),
-            el("p", {}, "Tomorrow's run reads this, so it won't deal the same card again soon."),
-            el("button", { type: "button", class: "pill", onclick: () => safely(async () => replacePlay(await patch(`/plays/${play.id}`, { status: "open" }))) }, "Unbench"))));
-        } else if (deck.length === 0) {
-          const next = state.plays.findIndex((p, i) => i !== state.active && p.status === "open" && p.rung !== "caught_up");
-          parts.push(el("div", { class: "deck" }, el("div", { class: "mcard done-card dealt" },
-            el("span", { class: "cap brass" }, play.actions.length ? "Play complete" : "Nothing to send"),
-            el("h3", {}, play.actions.length ? "That's the lot." : "All caught up."),
-            el("p", {}, play.actions.length ? "Everything on this card is out." : "Everything's out everywhere. Enjoy the quiet."),
-            next >= 0
-              ? el("button", { type: "button", class: "pill solid", onclick: () => pick(next) }, "Next play →")
-              : wideScreen.matches ? null : el("button", { type: "button", class: "pill solid", onclick: backToHand }, "Back to the hand"))));
-        } else {
-          const top = moveCard(play, deck[0], byId);
-          if (state.lastTop !== deck[0].id) top.classList.add("dealt");
-          state.lastTop = deck[0].id;
-          const peeks = deck.slice(1, 3).map((_, k) =>
-            el("div", { class: "mcard peek", "aria-hidden": "true", style: `transform: translateY(${(k + 1) * 13}px) scale(${1 - (k + 1) * 0.04})` }, el("span", {}, "")));
-          parts.push(
-            el("p", { class: "counter cap muted" }, `Move ${play.actions.length - deck.length - locked.length + 1} of ${play.actions.length}`),
-            el("div", { class: "deck" }, ...peeks.reverse(), top),
-            el("p", { class: "swipehint cap muted" }, "Swipe → when sent · ← for later"));
+          box.replaceChildren(el("p", { class: "quiet" }, "Benched. Tomorrow's run won't deal it again soon."));
+          return;
         }
-        if (locked.length) {
-          parts.push(el("p", { class: "locked cap brass" },
-            locked.map((a) => `+1 card when ${firstName(byId[a.follows].audience_label)} says yes`).join(" · ")));
+        const byId = Object.fromEntries(play.actions.map((a) => [a.id, a]));
+        // A follow-up appears once the move it follows is sent.
+        const visible = play.actions.filter((a) => !a.follows || byId[a.follows]?.status === "done");
+        box.replaceChildren(...visible.map((action) => {
+          if (action.status !== "open") {
+            return el("div", { class: "sent" },
+              el("span", { class: "tick" }, "✓"),
+              el("span", { class: "who" }, `${action.audience_label} · ${CHANNEL[action.channel]}`),
+              action.reach === "one_to_one"
+                ? el("button", { type: "button", "aria-pressed": String(action.outcome === "replied"), onclick: () => setAction(play, action, { status: "done", outcome: action.outcome === "replied" ? null : "replied" }) }, action.outcome === "replied" ? "Replied ✓" : "Replied?")
+                : null,
+              el("button", { type: "button", onclick: () => setAction(play, action, { status: "open" }) }, "Undo"));
+          }
+          const fresh = !state.seen.has(action.id);
+          state.seen.add(action.id);
+          const parent = action.follows ? byId[action.follows] : null;
+          return el("article", { class: `move${fresh ? " dealt" : ""}` },
+            parent ? el("p", { class: "then cap" }, `Then, now ${firstName(parent.audience_label)} has it`) : null,
+            el("div", { class: "mhead" }, el("h2", { class: "mname" }, action.audience_label), el("span", { class: "cap" }, `${CHANNEL[action.channel]} · ${REACH[action.reach]}`)),
+            preview(action),
+            sendButton(play, action));
+        }));
+        box.querySelectorAll(".move.dealt").forEach((node, i) => { node.style.animationDelay = `${i * 70}ms`; });
+      }
+
+      // ── Up next and the finish ────────────────────────────────
+
+      function renderNext(play) {
+        const others = state.plays.filter((p) => p !== play);
+        const box = document.getElementById("next");
+        if (others.length === 0) { box.replaceChildren(); return; }
+        box.replaceChildren(
+          el("h2", { class: "cap" }, others.some(isOpen) ? "Up next" : "Also today"),
+          el("div", { class: "nexts" }, others.map((p) =>
+            el("button", { type: "button", class: `nextcard is-${p.status}`, "aria-label": p.headline, onclick: () => choose(p.id) },
+              p.status === "done" ? el("span", { class: "badge cap" }, "✓") : null,
+              art(p),
+              el("p", {}, p.headline)))));
+      }
+
+      function renderFinish() {
+        document.getElementById("card").replaceChildren(el("div", { class: "finish" },
+          el("div", { class: "hand", "aria-hidden": "true" }, "✋"),
+          el("h1", {}, "Done."),
+          el("p", { class: "cap" }, "High five. See you tomorrow.")));
+        document.getElementById("moves").replaceChildren();
+        renderNext(null);
+      }
+
+      function render() {
+        const play = playById(state.current);
+        if (!play) return renderFinish();
+        renderCard(play);
+        renderMoves(play);
+        renderNext(play);
+      }
+
+      function choose(id) {
+        state.current = id;
+        state.why = false;
+        state.benching = false;
+        render();
+        if (matchMedia("(max-width: 899px)").matches) scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // After a play is finished, the next open one comes up. Nothing left means the high five.
+      function advance() {
+        const next = state.plays.find(isOpen);
+        if (next) { toast("High five. Next one"); setTimeout(() => choose(next.id), 900); }
+        else { state.current = null; setTimeout(render, 600); }
+      }
+
+      // ── Saving ────────────────────────────────────────────────
+
+      function replace(next) {
+        state.plays = state.plays.map((p) => (p.id === next.id ? next : p));
+      }
+
+      async function markSent(play, action) {
+        try {
+          const before = play.status;
+          const next = await patch(`/plays/${play.id}/actions/${action.id}`, { status: "done" });
+          replace(next);
+          const byId = Object.fromEntries(next.actions.map((a) => [a.id, a]));
+          const left = next.actions.some((a) => a.status === "open");
+          render();
+          toast(`Sent to ${firstName(action.audience_label)}`, () => setAction(next, byId[action.id], { status: "open" }));
+          if (!left && before !== "skipped") advance();
+        } catch (error) {
+          toast(`That didn't save. ${error.message}`);
         }
-        parts.push(pile(play, played), benchControl(play));
-        document.getElementById("playBody").replaceChildren(...parts.filter(Boolean));
+      }
+
+      async function setAction(play, action, body) {
+        try { replace(await patch(`/plays/${play.id}/actions/${action.id}`, body)); if (!state.current) state.current = play.id; render(); }
+        catch (error) { toast(`That didn't save. ${error.message}`); }
+      }
+
+      async function setPlay(play, body, message, moveOn = false) {
+        try {
+          replace(await patch(`/plays/${play.id}`, body));
+          render();
+          toast(message, moveOn ? () => setPlay(playById(play.id), { status: "open" }, "Back in") : null);
+          if (moveOn) advance();
+        } catch (error) {
+          toast(`That didn't save. ${error.message}`);
+        }
       }
 
       // ── Loading a day ─────────────────────────────────────────
@@ -709,52 +497,39 @@
       async function load() {
         const isToday = date === londonToday();
         document.getElementById("today").textContent = isToday ? "Today" : shortDate(date);
-        document.getElementById("next").disabled = isToday;
+        document.getElementById("next-day").disabled = isToday;
         const url = new URL(location.href);
         url.searchParams.set("date", date);
         if (!focusId) url.searchParams.delete("id");
         history.replaceState(null, "", url);
-        state.mode = "hand";
-        state.order = {};
-        state.flipped = false;
-        state.lastTop = null;
-        const empty = document.getElementById("handEmpty");
-        empty.replaceChildren();
+        state.why = false;
+        state.benching = false;
         try {
           const data = await api(`/plays?date=${date}`);
           state.plays = data.plays;
-          const open = data.plays.filter((p) => p.rung !== "caught_up");
-          const title = data.plays.length === 0 ? "Nothing dealt." : open.length === 0 ? "All caught up." : `${COUNT[open.length] || `${open.length} plays`}${isToday ? " today." : "."}`;
-          document.getElementById("title").textContent = title;
-          document.getElementById("sub").textContent = data.plays.length ? (wideScreen.matches ? "Pick a card. Its moves are dealt on the right." : "Tap a card to bring it up. Tap again to play it.") : shortDate(date);
-          state.active = Math.max(0, data.plays.findIndex((p) => p.id === focusId));
-          buildHand();
-          showViews();
           if (data.plays.length === 0) {
-            empty.append(el("p", { class: "empty" }, "Plays land after a morning run. ", el("a", { href: "/day35/start/" }, "New here? Set up your space")));
-          } else if (focusId && data.plays.some((p) => p.id === focusId)) {
-            openPlay(state.active);
-          } else {
-            renderPlay();
+            document.getElementById("card").replaceChildren(el("div", { class: "empty" },
+              el("h1", {}, "Nothing dealt."),
+              el("p", {}, "Plays land after a morning run. ", el("a", { href: "/day35/start/" }, "New here? Set up your space"))));
+            document.getElementById("moves").replaceChildren();
+            document.getElementById("next").replaceChildren();
+            return;
           }
+          const focus = data.plays.find((p) => p.id === focusId);
+          const first = focus || data.plays.find(isOpen) || (data.plays.every((p) => p.rung === "caught_up") ? data.plays[0] : null);
+          state.current = first ? first.id : null;
           focusId = null;
+          render();
         } catch (error) {
-          state.plays = [];
-          buildHand();
-          showViews();
-          document.getElementById("title").textContent = "Misdeal.";
-          document.getElementById("sub").textContent = "";
-          empty.append(el("p", { class: "empty" }, `Couldn't load the plays. ${error.message}. Try again in a sec.`));
+          document.getElementById("card").replaceChildren(el("div", { class: "empty" }, el("h1", {}, "Misdeal."), el("p", {}, `Couldn't load the plays. ${error.message}. Try again in a sec.`)));
+          document.getElementById("moves").replaceChildren();
+          document.getElementById("next").replaceChildren();
         }
       }
 
       document.getElementById("prev").addEventListener("click", () => { date = shift(date, -1); load(); });
-      document.getElementById("next").addEventListener("click", () => { date = shift(date, 1); load(); });
+      document.getElementById("next-day").addEventListener("click", () => { date = shift(date, 1); load(); });
       document.getElementById("today").addEventListener("click", () => { date = londonToday(); load(); });
-      document.getElementById("flip").addEventListener("click", () => { state.flipped = !state.flipped; layoutHand(); });
-      document.getElementById("playIt").addEventListener("click", () => openPlay(state.active));
-      document.getElementById("backToHand").addEventListener("click", backToHand);
-      wideScreen.addEventListener("change", () => { showViews(); layoutHand(false); renderPlay(); });
       load();
     </script>
   </body>
