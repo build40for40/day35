@@ -172,6 +172,21 @@ importers:
         specifier: ^4.158.0
         version: 4.170.0(@cloudflare/workers-types@5.20261210.1)(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.4(@types/node@18.19.130)(esbuild@0.28.2)))
 
+  packages/chunker:
+    devDependencies:
+      '@cloudflare/vitest-plugin':
+        specifier: ^1.12.1
+        version: 1.12.1(@types/node@24.19.5)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)))
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2))
+      wrangler:
+        specifier: ^4.170.0
+        version: 4.170.0(@cloudflare/workers-types@5.20261210.1)(@types/node@24.19.5)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)))
+
   packages/ontology:
     dependencies:
       zod:
@@ -1832,7 +1847,7 @@ snapshots:
 
   '@types/ws@8.5.10':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 24.19.5
 
   '@types/yargs-parser@21.0.3': {}
 
