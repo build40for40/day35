@@ -1,6 +1,7 @@
 import { cleanMetrics, METRIC_KEYS, type Metrics } from "./metrics.ts";
 import { publicPage } from "./sources/public-page.ts";
-import { linkedinApi, unipile, youtubeApi } from "./sources/stubs.ts";
+import { linkedinApi, youtubeApi } from "./sources/stubs.ts";
+import { unipile } from "./sources/unipile.ts";
 import type { MetricSource, NotAvailableReason, Platform, SourceResult } from "./types.ts";
 
 export interface SourceRegistry {

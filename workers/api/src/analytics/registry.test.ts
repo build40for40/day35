@@ -21,11 +21,11 @@ describe("registry", () => {
     expect(registry.forPlatform("spotify")).toEqual([]);
   });
 
-  it("ships public-page as the only implemented source, with the three stubs documented", () => {
+  it("ships public-page and unipile as the implemented sources, with the two API stubs documented", () => {
     expect(defaultRegistry.all().map((s) => [s.id, s.implemented])).toEqual([
       ["linkedin-api", false],
       ["youtube-api", false],
-      ["unipile", false],
+      ["unipile", true],
       ["public-page", true],
     ]);
     for (const stub of defaultRegistry.all().filter((s) => !s.implemented)) expect(stub.unlocks.length).toBeGreaterThan(0);
