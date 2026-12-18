@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@day35/ontology": "workspace:*",
+    "@workos-inc/node": "^12.6.0",
     "zod": "^4.6.6"
   }
 }

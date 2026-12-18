@@ -193,6 +193,9 @@ importers:
       '@day35/ontology':
         specifier: workspace:*
         version: link:../../packages/ontology
+      '@workos-inc/node':
+        specifier: ^12.6.0
+        version: 12.6.0
       zod:
         specifier: ^4.6.6
         version: 4.6.6
@@ -922,6 +925,10 @@ packages:
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@workos-inc/node@12.6.0':
+    resolution: {integrity: sha512-XlNmNTa9B771FEw50KVO+Tc+ZL3u+v7qOLF28VbBpakNAYHW75ACKspMaQ0z1qlJ2sxIec4YwCUMJ+Cge3cEJg==}
+    engines: {node: '>=22.11.0'}
 
   abort-controller@3.0.0:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
@@ -1920,6 +1927,8 @@ snapshots:
       vite: 8.4.4(@types/node@24.19.5)(esbuild@0.28.2)
 
   '@vitest/spy@5.1.2': {}
+
+  '@workos-inc/node@12.6.0': {}
 
   abort-controller@3.0.0:
     dependencies:
