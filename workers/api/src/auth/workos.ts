@@ -1,0 +1,95 @@
+import { WorkOS } from "@workos-inc/node";
+
+export type AuthEnv = Env & {
+  WORKOS_API_KEY?: string;
+  WORKOS_CLIENT_ID?: string;
+  WORKOS_COOKIE_PASSWORD?: string;
+};
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+}
+
+export interface SignIn {
+  user: AuthUser;
+  organizationId?: string;
+  refreshToken: string;
+  sealedSession: string;
+}
+
+/** `sealedSession` is set when the access token had expired and the session was refreshed. */
+export type SessionCheck =
+  | { ok: true; user: AuthUser; organizationId?: string; sealedSession?: string }
+  | { ok: false };
+
+/** The slice of WorkOS the API uses, so tests can swap in a fake. */
+export interface Workos {
+  authorizationUrl(redirectUri: string, state: string): string;
+  signIn(code: string): Promise<SignIn>;
+  /** Reseals the session for another organization, using the refresh token from sign-in. */
+  switchOrganization(refreshToken: string, organizationId: string): Promise<string>;
+  checkSession(sealedSession: string): Promise<SessionCheck>;
+  logoutUrl(sealedSession: string, returnTo: string): Promise<string | null>;
+  organizationIdsFor(userId: string): Promise<string[]>;
+  createOrganization(name: string): Promise<{ id: string; name: string }>;
+  addAdmin(organizationId: string, userId: string): Promise<void>;
+}
+
+const user = ({ id, email, firstName, lastName }: AuthUser): AuthUser => ({ id, email, firstName, lastName });
+
+/** Null when any WorkOS secret is missing, so routes can answer 503. */
+export function workosFor(env: AuthEnv): Workos | null {
+  const { WORKOS_API_KEY: apiKey, WORKOS_CLIENT_ID: clientId, WORKOS_COOKIE_PASSWORD: cookiePassword } = env;
+  if (!apiKey || !clientId || !cookiePassword) return null;
+
+  const workos = new WorkOS(apiKey, { clientId });
+  const users = workos.userManagement;
+  const session = { sealSession: true, cookiePassword };
+  const load = (sessionData: string) => users.loadSealedSession({ sessionData, cookiePassword });
+
+  return {
+    authorizationUrl: (redirectUri, state) => users.getAuthorizationUrl({ provider: "authkit", clientId, redirectUri, state }),
+
+    async signIn(code) {
+      const auth = await users.authenticateWithCode({ code, clientId, session });
+      if (!auth.sealedSession) throw new Error("WorkOS returned no sealed session");
+      return { user: user(auth.user), organizationId: auth.organizationId, refreshToken: auth.refreshToken, sealedSession: auth.sealedSession };
+    },
+
+    async switchOrganization(refreshToken, organizationId) {
+      const auth = await users.authenticateWithRefreshToken({ refreshToken, organizationId, clientId, session });
+      if (!auth.sealedSession) throw new Error("WorkOS returned no sealed session");
+      return auth.sealedSession;
+    },
+
+    async checkSession(sealedSession) {
+      const cookie = load(sealedSession);
+      const auth = await cookie.authenticate();
+      if (auth.authenticated) return { ok: true, user: user(auth.user), organizationId: auth.organizationId };
+      if (String(auth.reason) !== "invalid_jwt") return { ok: false };
+
+      const refreshed = await cookie.refresh({ cookiePassword }).catch(() => null);
+      if (!refreshed?.authenticated || !refreshed.sealedSession) return { ok: false };
+      return { ok: true, user: user(refreshed.user), organizationId: refreshed.organizationId, sealedSession: refreshed.sealedSession };
+    },
+
+    logoutUrl: (sealedSession, returnTo) => load(sealedSession).getLogoutUrl({ returnTo }).catch(() => null),
+
+    async organizationIdsFor(userId) {
+      const memberships = await users.listOrganizationMemberships({ userId, statuses: ["active"] });
+      return memberships.data.map((m) => m.organizationId);
+    },
+
+    async createOrganization(name) {
+      const org = await workos.organizations.createOrganization({ name, metadata: { app: "day35" } });
+      return { id: org.id, name: org.name };
+    },
+
+    async addAdmin(organizationId, userId) {
+      await users.createOrganizationMembership({ organizationId, userId, roleSlug: "admin" });
+    },
+  };
+}

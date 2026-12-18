@@ -43,12 +43,27 @@ jobs:
       - uses: build40for40/actions/setup@v1
         id: setup
       # The API goes first, after its D1 migrations, so the page never calls a route that isn't deployed yet.
+      # A secret that isn't set is skipped and the Worker keeps its current value.
       - uses: build40for40/actions/deploy-worker@v1
+        env:
+          WORKOS_API_KEY: ${{ secrets.WORKOS_API_KEY }}
+          WORKOS_CLIENT_ID: ${{ secrets.WORKOS_CLIENT_ID }}
+          WORKOS_COOKIE_PASSWORD: ${{ secrets.WORKOS_COOKIE_PASSWORD }}
+          VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: workers/api
           package-manager: ${{ steps.setup.outputs.package-manager }}
           d1-database: day35
+          secrets: |
+            WORKOS_API_KEY
+            WORKOS_CLIENT_ID
+            WORKOS_COOKIE_PASSWORD
+            VOYAGE_API_KEY
+            TYPESAFE_API_KEY
+            ANTHROPIC_API_KEY
       - uses: build40for40/actions/deploy-worker@v1
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}

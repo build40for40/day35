@@ -1,0 +1,9 @@
+# Copy to .dev.vars for `pnpm dev`. Use the WorkOS staging client locally.
+WORKOS_API_KEY=
+WORKOS_CLIENT_ID=
+# 32 characters or more: openssl rand -base64 32
+WORKOS_COOKIE_PASSWORD=
+VOYAGE_API_KEY=
+TYPESAFE_API_KEY=
+ANTHROPIC_API_KEY=
+PLAYS_TOKEN=
