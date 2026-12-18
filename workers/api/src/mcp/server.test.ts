@@ -34,7 +34,7 @@ async function toolError(tenant: StoreTenant, name: string, args: Record<string,
   return result.content[0]!.text;
 }
 
-const STORE_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_audience_member", "related", "list_gaps", "update_tags", "log_contact"];
+const STORE_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "update_tags", "log_contact"];
 const PLAYS_TOOLS = ["list_occasions", "list_plays", "save_plays", "skip_play"];
 const ONBOARDING_TOOLS = ["get_onboarding", "save_answer", "set_vocabulary", "add_content", "add_amplifiers"];
 const MEMBER_TOOLS = ["list_members", "remove_member", "list_invites", "create_invite", "revoke_invite"];
