@@ -1,0 +1,25 @@
+{
+  "name": "@day35/ontology",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The machine-checkable version of docs/ontology.md: schemas, a validator and a CLI.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "schema": "node scripts/generate-schema.ts",
+    "validate": "node src/cli.ts"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

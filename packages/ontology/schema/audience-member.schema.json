@@ -1,0 +1,2188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "lp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "current",
+            "potential"
+          ]
+        },
+        "lp_type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "angel",
+                "operator_investor",
+                "impact_investor",
+                "exited_founder",
+                "institution",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sectors": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "other_fund_commitments": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overlapping_investments": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "board_roles": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "lp_type",
+        "sectors",
+        "other_fund_commitments",
+        "overlapping_investments",
+        "board_roles"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "founder"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "current",
+            "potential"
+          ]
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "company_sector": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "idea",
+                "pre_seed",
+                "seed",
+                "series_a",
+                "later"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raising": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "technical_background": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "phd",
+                  "researcher",
+                  "engineer",
+                  "other"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prior_exits": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ovni_portfolio": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "us_expansion_planned": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "company",
+        "company_sector",
+        "stage",
+        "raising",
+        "technical_background",
+        "prior_exits",
+        "ovni_portfolio",
+        "us_expansion_planned"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "talent"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "current",
+            "potential"
+          ]
+        },
+        "skill_area": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seniority": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "junior",
+                "mid",
+                "senior",
+                "lead",
+                "executive"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_employer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "open_to_roles": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "skill_area",
+        "seniority",
+        "current_employer",
+        "open_to_roles",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "partner"
+        },
+        "status": {
+          "type": "null"
+        },
+        "partner_type": {
+          "type": "string",
+          "enum": [
+            "ovni_partner",
+            "other_partner"
+          ]
+        },
+        "stage_focus": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "pre_seed",
+                  "seed",
+                  "series_a",
+                  "later"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ticket_min": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ticket_max": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "geography_focus": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sectors": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "open_to_co_invest": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "media_activity": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "partner_type",
+        "stage_focus",
+        "ticket_min",
+        "ticket_max",
+        "geography_focus",
+        "sectors",
+        "open_to_co_invest",
+        "media_activity"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "journalist_pr"
+        },
+        "status": {
+          "type": "null"
+        },
+        "outlet": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "beat": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outlet_reach": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "past_ovni_coverage": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "press_preferences": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "outlet",
+        "beat",
+        "outlet_reach",
+        "past_ovni_coverage",
+        "press_preferences"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "phd"
+        },
+        "status": {
+          "type": "null"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "research_topic": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "institution": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "year_of_study": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startup_interest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "none",
+                "curious",
+                "spinout"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "field",
+        "research_topic",
+        "institution",
+        "year_of_study",
+        "startup_interest"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "industry_head"
+        },
+        "status": {
+          "type": "null"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seniority": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "director",
+                "vp",
+                "c_level"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "could_be": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "customer",
+                  "partner",
+                  "guest"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "company",
+        "sector",
+        "seniority",
+        "could_be"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "record_type": {
+          "type": "string",
+          "const": "audience_member"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preferred_channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "pdf",
+                "linkedin",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_to_ovni": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "portfolio_founder",
+              "lp",
+              "co_investor",
+              "team",
+              "none"
+            ]
+          }
+        },
+        "last_contacted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_amplify": {
+          "type": "boolean"
+        },
+        "owned_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "podcast",
+                  "newsletter",
+                  "youtube",
+                  "social"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_size": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "audience_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "opted_in",
+            "legitimate_interest",
+            "opted_out",
+            "unknown"
+          ]
+        },
+        "segment": {
+          "type": "string",
+          "const": "enthusiast"
+        },
+        "status": {
+          "type": "null"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "topics_followed": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "found_us_via": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "engagement": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriber",
+                  "listener",
+                  "event_attendee"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_type",
+        "id",
+        "role",
+        "organisation",
+        "city",
+        "country",
+        "languages",
+        "topics",
+        "preferred_channel",
+        "relationship_to_ovni",
+        "last_contacted_at",
+        "can_amplify",
+        "owned_channels",
+        "consent",
+        "segment",
+        "status",
+        "industry",
+        "topics_followed",
+        "found_us_via",
+        "engagement"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

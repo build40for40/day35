@@ -240,6 +240,18 @@ You extract records from the CMS (and the CRM, for audience members) into the st
 13. **Report.** After every run, report: records written per type, records skipped with a reason for each, CMS fields you could not map to any key, enum values you had to map to `other`, and records with `needs_review` set. Do not hide problems to make the run look clean.
 14. **When in doubt, stop and ask.** If the CMS structure contradicts this contract (for example no way to tell published from draft), report it and don't guess.
 
+## The automatic checker
+
+This document is enforced by code in [`packages/ontology`](../packages/ontology): typed schemas (Zod), JSON Schema files in `packages/ontology/schema/`, and a validator. The two always change together and share the contract version. If they disagree, the document is wrong or the code is, and either way it's a bug to fix.
+
+Check an extraction before loading it:
+
+```bash
+pnpm --filter @day35/ontology validate path/to/records.jsonl
+```
+
+It exits 1 if any record breaks the contract, names the failing line and field, and lists the assets that need a human review. The extraction agent MUST run it on its output and include the result in its report.
+
 ## CMS mapping
 
 Not written yet. It needs a sample of the CMS schema. The first extraction run should produce a table of each CMS field and the contract key it maps to, for review before anything is loaded.
