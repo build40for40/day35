@@ -1,0 +1,27 @@
+[
+  {
+    "id": "build_stream",
+    "parent": "episode",
+    "label": "Live build stream"
+  },
+  {
+    "id": "day_recap",
+    "parent": "highlight_video",
+    "label": "Demo or recap video"
+  },
+  {
+    "id": "exec_coaching",
+    "parent": "pdf",
+    "label": "Exec coaching notes"
+  },
+  {
+    "id": "prd",
+    "parent": "pdf",
+    "label": "Product requirements document"
+  },
+  {
+    "id": "build_log_entry",
+    "parent": "post",
+    "label": "Build log entry"
+  }
+]

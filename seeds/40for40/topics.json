@@ -1,0 +1,170 @@
+[
+  {
+    "id": "vibe_coding_craft",
+    "parent_id": null,
+    "label_en": "How we build with AI",
+    "label_fr": "Comment on construit avec l'IA",
+    "belongs": "How people build software by directing AI: prompting, working with an agent, what works, what goes wrong and how to steer it. Includes non-coders learning to do it.",
+    "not_belongs": "Which tools or models were chosen, which is ai_tools_models, or getting the app online, which is shipping_infra."
+  },
+  {
+    "id": "ai_tools_models",
+    "parent_id": null,
+    "label_en": "AI tools and models",
+    "label_fr": "Outils et modèles d'IA",
+    "belongs": "Which AI tools and models were used (assistants, coding agents, voice, image, video) and what each was good or bad at, including credits and costs.",
+    "not_belongs": "The act of prompting or steering, which is vibe_coding_craft."
+  },
+  {
+    "id": "product_definition",
+    "parent_id": null,
+    "label_en": "Defining the product",
+    "label_fr": "Définir le produit",
+    "belongs": "Turning a problem into something buildable in a day: the five W's, the brief or PRD, the MVP, what to cut and what to keep.",
+    "not_belongs": "How it looks and sounds, which is design_brand."
+  },
+  {
+    "id": "design_brand",
+    "parent_id": null,
+    "label_en": "Design, brand and voice",
+    "label_fr": "Design, marque et ton",
+    "belongs": "How the app looks, sounds and reads: branding, colours, copy, tone, the demo's polish.",
+    "not_belongs": null
+  },
+  {
+    "id": "form_factors",
+    "parent_id": null,
+    "label_en": "Choosing a form factor",
+    "label_fr": "Choisir un format",
+    "belongs": "Why an app is a web page, phone app, WhatsApp assistant, browser extension, command line tool or voice agent, and what each form factor changes about the build.",
+    "not_belongs": null
+  },
+  {
+    "id": "ai_agents",
+    "parent_id": null,
+    "label_en": "Agents, memory and voice",
+    "label_fr": "Agents, mémoire et voix",
+    "belongs": "Building assistants that remember people, take actions or talk out loud: memory, tools, guard rails, voice calls.",
+    "not_belongs": "Using an AI to write the code, which is vibe_coding_craft."
+  },
+  {
+    "id": "shipping_infra",
+    "parent_id": null,
+    "label_en": "Shipping it live",
+    "label_fr": "Mettre en ligne",
+    "belongs": "Getting the app online and keeping it running: hosting, repos, CI, domains, payments, email, sign-in, secrets, deploy problems.",
+    "not_belongs": null
+  },
+  {
+    "id": "build_failures",
+    "parent_id": null,
+    "label_en": "Failures and lessons",
+    "label_fr": "Échecs et leçons",
+    "belongs": "What broke, what was cut, bugs found live, what the team would do differently, and honest verdicts on the day.",
+    "not_belongs": "A feature working as planned, which is demo_results."
+  },
+  {
+    "id": "demo_results",
+    "parent_id": null,
+    "label_en": "Demo and results",
+    "label_fr": "Démo et résultats",
+    "belongs": "Showing the finished app, what it does, who tried it and what they said, what shipped and what did not.",
+    "not_belongs": null
+  },
+  {
+    "id": "problem_story",
+    "parent_id": null,
+    "label_en": "The problem and who owns it",
+    "label_fr": "Le problème et son propriétaire",
+    "belongs": "The problem the day tackles: who has it, why it matters to them, what they do today and what a good answer looks like.",
+    "not_belongs": "The guest's wider life story, which is guest_story."
+  },
+  {
+    "id": "guest_story",
+    "parent_id": null,
+    "label_en": "The guest's story",
+    "label_fr": "L'histoire de l'invité",
+    "belongs": "The special guest's background, work, how they came to the problem and what building it was like for someone who has never vibe coded.",
+    "not_belongs": "The problem itself, which is problem_story."
+  },
+  {
+    "id": "first_time_builders",
+    "parent_id": null,
+    "label_en": "First time building",
+    "label_fr": "Première fois",
+    "belongs": "The feelings and surprises of someone building with AI for the first time: fear, doubt, the moment it clicks, what they would tell a beginner.",
+    "not_belongs": null
+  },
+  {
+    "id": "home_family_food",
+    "parent_id": null,
+    "label_en": "Home, family and food",
+    "label_fr": "Maison, famille et cuisine",
+    "belongs": "Apps for daily home life: cooking, kids, family routines, household admin, hobbies.",
+    "not_belongs": "Work and business tools, which is business_admin."
+  },
+  {
+    "id": "health_wellbeing",
+    "parent_id": null,
+    "label_en": "Health and wellbeing",
+    "label_fr": "Santé et bien-être",
+    "belongs": "Apps for health, sleep, mood, fitness, care and mental wellbeing.",
+    "not_belongs": null
+  },
+  {
+    "id": "business_admin",
+    "parent_id": null,
+    "label_en": "Business and admin tools",
+    "label_fr": "Outils métier et administratif",
+    "belongs": "Apps for running a small business or a team: invoices, signatures, scheduling, sales, operations, client work.",
+    "not_belongs": "Money raised for the series itself, which is unlocks_sponsors."
+  },
+  {
+    "id": "creative_media",
+    "parent_id": null,
+    "label_en": "Creators and media",
+    "label_fr": "Créateurs et médias",
+    "belongs": "Apps for people who make and publish content: video, audio, writing, social, newsletters, distribution.",
+    "not_belongs": null
+  },
+  {
+    "id": "community_events",
+    "parent_id": null,
+    "label_en": "Community and events",
+    "label_fr": "Communauté et événements",
+    "belongs": "Apps for groups, clubs, events, local life and bringing people together.",
+    "not_belongs": null
+  },
+  {
+    "id": "learning_education",
+    "parent_id": null,
+    "label_en": "Learning and education",
+    "label_fr": "Apprentissage et éducation",
+    "belongs": "Apps for teaching, studying, coaching and skills.",
+    "not_belongs": null
+  },
+  {
+    "id": "unlocks_sponsors",
+    "parent_id": null,
+    "label_en": "Unlocks, sponsors and supporters",
+    "label_fr": "Déblocages, sponsors et soutiens",
+    "belongs": "How the pay-to-unlock mechanic works, who pays and why, sponsors and supporters (office space, credits, a CTO for a day), and what they get back.",
+    "not_belongs": "Investment or donations, which the community does not take."
+  },
+  {
+    "id": "behind_the_series",
+    "parent_id": null,
+    "label_en": "Behind the series",
+    "label_fr": "Les coulisses de la série",
+    "belongs": "The team, the schedule, the rules, the plan for the 40 days, why it exists, and where it is going. Includes community, press and public reactions.",
+    "not_belongs": "Running the stream itself, which is stream_production."
+  },
+  {
+    "id": "stream_production",
+    "parent_id": null,
+    "label_en": "Running the live stream",
+    "label_fr": "Produire le live",
+    "belongs": "The mechanics of going live: OBS, screens, links, audio, chat, timing, and setup problems on air.",
+    "not_belongs": "The build the stream is showing, which belongs to the build topics."
+  }
+]
