@@ -64,6 +64,7 @@
       .mark { display: flex; align-items: center; gap: 9px; color: var(--brass); text-decoration: none; font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
       .mark svg { width: 20px; height: 20px; flex: none; }
       .top .button { padding: 6px 10px; min-height: 36px; }
+      .spaces { margin: -6px 0 18px; }
       h1 { margin: 0 0 8px; font: 500 clamp(2.2rem, 9vw, 3.2rem)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
       .lede { color: var(--muted); margin: 0 0 20px; }
 
@@ -127,6 +128,7 @@
         </a>
         <a class="button" href="/day35/start/">← Setup</a>
       </div>
+      <div class="spaces" data-spaces hidden></div>
       <h1>Members</h1>
       <p class="lede" id="lede">Who's in your space, and links to bring more people in.</p>
       <div id="app" aria-live="polite"><p class="signin">Checking who you are…</p></div>
@@ -347,5 +349,6 @@
 
       load();
     </script>
+    <script src="/day35/spaces.js" defer></script>
   </body>
 </html>

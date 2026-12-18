@@ -1,9 +1,10 @@
-import { ensureTenant, forTenant, getTenant, type TenantRow } from "../db/index.ts";
+import { ensureTenant, forTenant, getTenant, rememberSpace, type TenantRow } from "../db/index.ts";
 import { handleKeys } from "../keys/routes.ts";
 import { acceptInvite, displayName, INVITE_TOKEN } from "../members/invites.ts";
 import { handleMembers } from "../members/routes.ts";
 import { clearedSessionCookie, identify, readCookie, SESSION_COOKIE, sessionCookie, signInOff } from "./session.ts";
 import { setupStatus } from "./setup.ts";
+import { chooseOrganization, existingSpace, handleSpaces } from "./spaces.ts";
 import { workosFor, type AuthEnv, type AuthUser, type Workos } from "./workos.ts";
 
 const STATE_COOKIE = "day35_auth_state";
@@ -27,14 +28,10 @@ const inviteCookie = authCookie(INVITE_COOKIE);
 
 export const spaceName = (user: AuthUser) => `${displayName(user)}'s space`;
 
-/** A user's tenant is the first of their organizations this API knows. A new user gets an organization of their own. */
+/** The space a user opens on signing in (see `existingSpace`). A new user gets an organization of their own. */
 export async function tenantFor(env: AuthEnv, workos: Workos, user: AuthUser, signedInOrg?: string): Promise<TenantRow> {
-  const signedInTenant = signedInOrg ? await getTenant(env.DB, signedInOrg) : null;
-  if (signedInTenant) return signedInTenant;
-  for (const id of await workos.organizationIdsFor(user.id)) {
-    const tenant = id === signedInOrg ? null : await getTenant(env.DB, id);
-    if (tenant) return tenant;
-  }
+  const existing = await existingSpace(env.DB, workos, user.id, signedInOrg);
+  if (existing) return existing;
   const org = await workos.createOrganization(spaceName(user));
   await workos.addAdmin(org.id, user.id);
   return ensureTenant(env.DB, org.id, org.name);
@@ -48,7 +45,7 @@ async function callback(request: Request, env: AuthEnv, workos: Workos): Promise
     return json({ error: "That sign-in link has gone stale. Start again from /day35/api/auth/login" }, 400);
   }
 
-  const signIn = await workos.signIn(code).catch(() => null);
+  const signIn = await workos.signIn(code, chooseOrganization(env.DB)).catch(() => null);
   if (!signIn) return json({ error: "WorkOS didn't accept that sign-in. Try again" }, 400);
 
   const cleared = [stateCookie("", 0), inviteCookie("", 0)];
@@ -58,6 +55,7 @@ async function callback(request: Request, env: AuthEnv, workos: Workos): Promise
 
   const tenant = joined ?? (await tenantFor(env, workos, signIn.user, signIn.organizationId));
   const sealed = tenant.id === signIn.organizationId ? signIn.sealedSession : await workos.switchOrganization(signIn.refreshToken, tenant.id);
+  await rememberSpace(env.DB, signIn.user.id, tenant.id);
   return redirect(new URL(joined ? AFTER_JOIN : AFTER_SIGN_IN, url).toString(), [sessionCookie(sealed), ...cleared]);
 }
 
@@ -103,5 +101,5 @@ export async function handleAuth(request: Request, route: string, env: AuthEnv, 
     return handleKeys(request, route, forTenant(env.DB, caller.tenantId));
   }
 
-  return handleMembers(request, route, env, workos);
+  return (await handleSpaces(request, route, env, workos)) ?? handleMembers(request, route, env, workos);
 }

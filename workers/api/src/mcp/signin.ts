@@ -1,5 +1,7 @@
 import { AuthorizationError, authorizationErrorRedirect, CimdFetchError, type ConsentDescription, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { tenantFor } from "../auth/routes.ts";
+import { chooseOrganization, spacesOf, type Space } from "../auth/spaces.ts";
+import { getTenant, lastSpace, rememberSpace } from "../db/index.ts";
 import type { AuthEnv, AuthUser, Workos } from "../auth/workos.ts";
 
 export const AUTHORIZE_PATH = "/authorize";
@@ -83,7 +85,7 @@ async function finish(request: Request, env: SignInEnv, workos: Workos): Promise
     headers.set("Location", authorizationErrorRedirect(original, "access_denied"));
     return new Response(null, { status: 302, headers });
   }
-  const result = await workos.signIn(code).catch(() => null);
+  const result = await workos.signIn(code, chooseOrganization(env.DB)).catch(() => null);
   if (!result) {
     console.error(JSON.stringify({ event: "mcp_sign_in_failed", client_id: original.clientId }));
     headers.set("Location", authorizationErrorRedirect(original, "server_error", "Signing in with WorkOS failed"));
@@ -96,13 +98,15 @@ async function finish(request: Request, env: SignInEnv, workos: Workos): Promise
   headers.set("Content-Security-Policy", "frame-ancestors 'none'");
   headers.set("X-Frame-Options", "DENY");
   headers.set("Cache-Control", "no-store");
-  return new Response(accountPage(data, state), { headers });
+  const [spaces, last] = await Promise.all([spacesOf(env.DB, workos, data.user.id), lastSpace(env.DB, data.user.id)]);
+  return new Response(accountPage(data, state, spaces, last), { headers });
 }
 
 /** AuthKit remembers whoever signed in last, so the person confirms the account here or signs out of AuthKit to pick another. */
 async function chooseAccount(request: Request, env: SignInEnv, workos: Workos): Promise<Response> {
   const oauth = env.OAUTH_PROVIDER;
-  const decision = (await request.formData()).get("decision");
+  const form = await request.formData();
+  const decision = form.get("decision");
   if (decision !== "continue" && decision !== "switch") return page(400, "That sign-in didn't work", "Head back to the app and connect again.");
   const { request: original, data, headers } = await oauth.finishUpstream<SignedIn>(request);
 
@@ -115,7 +119,10 @@ async function chooseAccount(request: Request, env: SignInEnv, workos: Workos): 
     return new Response(null, { status: 302, headers });
   }
 
-  const tenant = await tenantFor(env, workos, data.user, data.organizationId);
+  const picked = String(form.get("space") ?? "");
+  const mine = picked && (await spacesOf(env.DB, workos, data.user.id)).some((s) => s.id === picked);
+  const tenant = (mine ? await getTenant(env.DB, picked) : null) ?? (await tenantFor(env, workos, data.user, data.organizationId));
+  await rememberSpace(env.DB, data.user.id, tenant.id);
   const props: McpProps = { tenantId: tenant.id, via: "oauth", userId: data.user.id };
   const { redirectTo } = await oauth.completeAuthorization({ request: original, userId: data.user.id, metadata: {}, scope: original.scope, props });
   console.log(JSON.stringify({ event: "mcp_sign_in", client_id: original.clientId, tenant_id: tenant.id }));
@@ -154,7 +161,9 @@ h1{font:500 clamp(1.9rem,8vw,2.4rem)/1.08 Newsreader,Georgia,serif;letter-spacin
 p{color:#9C998F}strong{color:#F1EEE7;font-weight:500}.warn{color:#F1EEE7;border:1px solid #C9A55C;padding:12px 14px;border-radius:14px}
 form{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}button{min-height:48px;padding:0 22px;border-radius:999px;border:1px solid rgba(143,176,214,.28);background:none;color:#F1EEE7;font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
 button[value=approve],button.primary{background:#C9A55C;border-color:#C9A55C;color:#0B0B0C}
-button:focus-visible{outline:2px solid #C9A55C;outline-offset:3px}`;
+button:focus-visible{outline:2px solid #C9A55C;outline-offset:3px}
+fieldset{flex-basis:100%;border:1px solid rgba(143,176,214,.28);border-radius:14px;padding:8px 16px 12px;margin:0}legend{padding:0 4px;color:#8FB0D6;font:500 11px/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.space{display:flex;gap:10px;align-items:center;min-height:44px}.space span{color:#9C998F}input[type=radio]{accent-color:#C9A55C}`;
 
 const MARK = `<div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#F1EEE7" stroke-opacity=".25" stroke-width="3"/><path d="M16 5a11 11 0 0 1 11 11" fill="none" stroke="#C9A55C" stroke-width="3" stroke-linecap="round"/></svg>Plays</div>`;
 
@@ -176,15 +185,28 @@ ${local}<p>Next you'll sign in, so it opens your own space and nobody else's.</p
   );
 }
 
-function accountPage(signedIn: SignedIn, state: string): string {
+function spaceChoice(spaces: Space[], last: string | null): string {
+  if (spaces.length < 2) return "";
+  const selected = spaces.some((s) => s.id === last) ? last : spaces[0]!.id;
+  const options = spaces
+    .map((s) => {
+      const role = s.role === "owner" ? "yours" : "member";
+      return `<label class="space"><input type="radio" name="space" value="${escape(s.id)}"${s.id === selected ? " checked" : ""}> ${escape(s.name)} <span>(${role})</span></label>`;
+    })
+    .join("");
+  return `<fieldset><legend>Which space should it open?</legend>${options}</fieldset>`;
+}
+
+function accountPage(signedIn: SignedIn, state: string, spaces: Space[], last: string | null): string {
   const email = escape(signedIn.user.email);
   const into = signedIn.client ? escape(signedIn.client) : "the app";
   const action = `${ACCOUNT_PATH}?state=${encodeURIComponent(state)}`;
+  const which = spaces.length > 1 ? "the space you pick" : "this account's space";
   return html(
     "Signed in to Day 35",
     `<h1>You're signed in as <strong>${email}</strong></h1>
-<p>Carry on and ${into} opens this account's space. Not you, or want a different account? Sign out and pick another.</p>
-<form method="post" action="${escape(action)}">
+<p>Carry on and ${into} opens ${which}. Not you, or want a different account? Sign out and pick another.</p>
+<form method="post" action="${escape(action)}">${spaceChoice(spaces, last)}
 <button name="decision" value="continue" class="primary">Continue as ${email}</button>
 <button name="decision" value="switch">Sign out and switch</button></form>`,
   );

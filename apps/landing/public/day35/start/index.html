@@ -58,7 +58,8 @@
       .mark svg { width: 20px; height: 20px; flex: none; }
       .top form { margin: 0; }
       .top nav { display: flex; gap: 8px; align-items: center; }
-      .top button, .top .button { padding: 6px 10px; min-height: 36px; }
+      .spaces { margin: -6px 0 18px; }
+      .top button, .top .button { padding: 6px 10px; min-height: 36px; white-space: nowrap; }
       h1 { margin: 0 0 8px; font: 500 clamp(2.2rem, 9vw, 3.2rem)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
       .lede { color: var(--muted); margin: 0 0 20px; }
 
@@ -140,6 +141,7 @@
           <form id="signout" method="post" hidden><button type="submit">Sign out</button></form>
         </nav>
       </div>
+      <div class="spaces" data-spaces hidden></div>
       <h1>Set up your space</h1>
       <p class="lede" id="lede">A few questions in your own words, then Claude does the boring bit.</p>
       <div id="app" aria-live="polite"><p class="signin">Checking who you are…</p></div>
@@ -449,5 +451,6 @@
 
       load();
     </script>
+    <script src="/day35/spaces.js" defer></script>
   </body>
 </html>

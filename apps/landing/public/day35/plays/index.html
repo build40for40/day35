@@ -33,6 +33,7 @@
       .muted { color: var(--muted); }
 
       .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1040px; margin: 0 auto; padding: 14px 16px 0; }
+      .spaces { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; }
       .mark { display: flex; align-items: center; gap: 9px; color: var(--brass); text-decoration: none; }
       .mark svg { width: 20px; height: 20px; flex: none; }
       .datenav { display: flex; align-items: center; color: var(--blue); }
@@ -200,6 +201,7 @@
         <button type="button" id="next-day" aria-label="Next day">›</button>
       </nav>
     </header>
+    <div class="spaces" data-spaces hidden></div>
 
     <main>
       <div class="layout" id="layout">
@@ -616,5 +618,6 @@
       document.getElementById("today").addEventListener("click", () => { date = londonToday(); load(); });
       load();
     </script>
+    <script src="/day35/spaces.js" defer></script>
   </body>
 </html>

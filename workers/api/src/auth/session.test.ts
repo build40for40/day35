@@ -76,4 +76,15 @@ describe("requireTenant", () => {
     expect(response.headers.get("Set-Cookie")).toContain("day35_session=sealed_fresh; Path=/day35;");
     expect(withSession(new Request(STORE_URL), Response.json({})).headers.get("Set-Cookie")).toBeNull();
   });
+
+  it("leaves a session the response sets itself, like a space switch, alone", async () => {
+    const { tenantId } = await seedTenant();
+    const workos = new FakeWorkos();
+    workos.sessions.set("sealed_expired", { ok: true, user: fakeUser(), organizationId: tenantId, sealedSession: "sealed_fresh" });
+    const request = withCookie("sealed_expired");
+    await requireTenant(request, env, workos);
+
+    const switched = new Response(null, { status: 204, headers: { "Set-Cookie": "day35_session=sealed_switched; Path=/day35" } });
+    expect(withSession(request, switched).headers.getSetCookie()).toEqual(["day35_session=sealed_switched; Path=/day35"]);
+  });
 });

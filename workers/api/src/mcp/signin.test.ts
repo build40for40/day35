@@ -1,6 +1,8 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { getTenant } from "../db/index.ts";
+import { FakeWorkos } from "../auth/fake-workos.ts";
+import { MEMBER_ROLE, OWNER_ROLE } from "../auth/workos.ts";
+import { getTenant, lastSpace, rememberSpace } from "../db/index.ts";
 import {
   accountAction,
   authorizePath,
@@ -65,6 +67,42 @@ describe("MCP sign-in", () => {
     const token = await exchangeCode(host, clientId, back.searchParams.get("code")!, verifier);
     expect(token.status).toBe(200);
     expect(await token.json()).toMatchObject({ token_type: "bearer", access_token: expect.any(String), refresh_token: expect.any(String) });
+  });
+
+  it("lets someone in two spaces pick which one the client opens, starting from the last one used", async () => {
+    const host = fakeHost(new FakeWorkos());
+    const own = await keyedTenant("Robin's space");
+    const joined = await keyedTenant("Fake Fund");
+    const signIn = fakeSignIn(own.tenantId, "robin@example.com");
+    host.workos.join(own.tenantId, signIn.user.id, OWNER_ROLE);
+    host.workos.join(joined.tenantId, signIn.user.id, MEMBER_ROLE);
+    await rememberSpace(env.DB, signIn.user.id, joined.tenantId);
+
+    const { approved, state } = await approve(host);
+    host.workos.codes.set("code_robin", signIn);
+    const callback = await host.fetch(`/callback?code=code_robin&state=${state}`, { headers: { Cookie: cookiesFrom(approved) } });
+    const page = await callback.text();
+    expect(page).toContain("Which space should it open?");
+    expect(page).toContain(`value="${joined.tenantId}" checked> Fake Fund <span>(member)</span>`);
+    expect(page).toContain(`value="${own.tenantId}"> Robin&#39;s space <span>(yours)</span>`);
+
+    const continued = await host.fetch(accountAction(page), form({ decision: "continue", space: own.tenantId }, cookiesFrom(callback)));
+    expect(continued.status).toBe(302);
+    expect(await lastSpace(env.DB, signIn.user.id)).toBe(own.tenantId);
+  });
+
+  it("ignores a picked space the person isn't in", async () => {
+    const host = fakeHost();
+    const own = await keyedTenant();
+    const elsewhere = await keyedTenant();
+    const signIn = fakeSignIn(own.tenantId, "robin@example.com");
+    const { approved, state } = await approve(host);
+    host.workos.codes.set("code_robin", signIn);
+    const callback = await host.fetch(`/callback?code=code_robin&state=${state}`, { headers: { Cookie: cookiesFrom(approved) } });
+    const page = await callback.text();
+    expect(page).not.toContain("Which space");
+    await host.fetch(accountAction(page), form({ decision: "continue", space: elsewhere.tenantId }, cookiesFrom(callback)));
+    expect(await lastSpace(env.DB, signIn.user.id)).toBe(own.tenantId);
   });
 
   it("gives someone new a space of their own, as the website's sign-in does", async () => {

@@ -1,4 +1,4 @@
-import { MEMBER_ROLE, OWNER_ROLE, type AuthUser, type Membership, type SessionCheck, type SignIn, type Workos } from "./workos.ts";
+import { MEMBER_ROLE, OWNER_ROLE, type AuthUser, type ChooseOrganization, type Membership, type SessionCheck, type SignIn, type Workos } from "./workos.ts";
 
 export const fakeUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   id: `user_test_${crypto.randomUUID().replaceAll("-", "")}`,
@@ -12,6 +12,9 @@ export const fakeUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
 export class FakeWorkos implements Workos {
   sessions = new Map<string, SessionCheck>();
   codes = new Map<string, SignIn>();
+  /** Codes for someone WorkOS asks to pick an organization. They sign in to whichever one `choose` returns. */
+  selections = new Map<string, { user: AuthUser; organizationIds: string[] }>();
+  refuseSwitch = false;
   memberships = new Map<string, string[]>();
   created: { id: string; name: string }[] = [];
   admins: { organizationId: string; userId: string }[] = [];
@@ -23,7 +26,12 @@ export class FakeWorkos implements Workos {
     return `https://auth.example.com/authorize?redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
   }
 
-  async signIn(code: string): Promise<SignIn> {
+  async signIn(code: string, choose: ChooseOrganization): Promise<SignIn> {
+    const selection = this.selections.get(code);
+    if (selection) {
+      const organizationId = await choose(selection.user, selection.organizationIds);
+      return { user: selection.user, organizationId, refreshToken: "refresh_selected", sealedSession: `sealed_signed_in_${organizationId}`, sessionId: null };
+    }
     const signIn = this.codes.get(code);
     if (!signIn) throw new Error("invalid_grant");
     return signIn;
@@ -37,6 +45,10 @@ export class FakeWorkos implements Workos {
     return this.sessions.get(sealedSession) ?? { ok: false };
   }
 
+  async switchSession(_sealedSession: string, organizationId: string): Promise<string | null> {
+    return this.refuseSwitch ? null : `sealed_for_${organizationId}`;
+  }
+
   async logoutUrl(_sealedSession: string, returnTo: string): Promise<string> {
     return `https://auth.example.com/logout?return_to=${encodeURIComponent(returnTo)}`;
   }
@@ -47,6 +59,13 @@ export class FakeWorkos implements Workos {
 
   async organizationIdsFor(userId: string): Promise<string[]> {
     return this.memberships.get(userId) ?? [];
+  }
+
+  async rolesFor(userId: string): Promise<{ organizationId: string; role: string }[]> {
+    return (this.memberships.get(userId) ?? []).map((organizationId) => ({
+      organizationId,
+      role: this.members.get(organizationId)?.find((m) => m.user.id === userId)?.role ?? MEMBER_ROLE,
+    }));
   }
 
   async createOrganization(name: string): Promise<{ id: string; name: string }> {
