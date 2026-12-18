@@ -25,14 +25,17 @@ export const sessionCookie = (sealed: string) => `${SESSION_COOKIE}=${sealed}; P
 export const clearedSessionCookie = () => `${SESSION_COOKIE}=; Path=/day35; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
 // WorkOS refresh tokens are single use, so a refreshed session must reach the browser on this response.
-const refreshedCookies = new WeakMap<Request, string>();
+const refreshedSessions = new WeakMap<Request, string>();
 
-/** Adds the refreshed session cookie, if checking this request refreshed one. */
+/** The request's sealed session, as refreshed while checking it. */
+export const sealedSessionOf = (request: Request) => refreshedSessions.get(request) ?? readCookie(request, SESSION_COOKIE);
+
+/** Adds the refreshed session cookie, if checking this request refreshed one and the response doesn't set its own. */
 export function withSession(request: Request, response: Response): Response {
-  const cookie = refreshedCookies.get(request);
-  if (!cookie) return response;
+  const sealed = refreshedSessions.get(request);
+  if (!sealed || response.headers.getSetCookie().some((c) => c.startsWith(`${SESSION_COOKIE}=`))) return response;
   const updated = new Response(response.body, response);
-  updated.headers.append("Set-Cookie", cookie);
+  updated.headers.append("Set-Cookie", sessionCookie(sealed));
   return updated;
 }
 
@@ -71,7 +74,7 @@ export async function identify(request: Request, env: AuthEnv, workos: Workos | 
 
   const session = await workos.checkSession(sealed);
   if (!session.ok || !session.organizationId) return unauthorised();
-  if (session.sealedSession) refreshedCookies.set(request, sessionCookie(session.sealedSession));
+  if (session.sealedSession) refreshedSessions.set(request, session.sealedSession);
   // SameSite=Lax still lets other build40for40.com apps post here, so writes check the origin too.
   if (!SAFE_METHODS.has(request.method) && !sameOrigin(request)) return json({ error: "Wrong origin" }, 403);
   return { tenantId: session.organizationId, via: "session", user: session.user, role: session.role === OWNER_ROLE ? "owner" : "member" };
