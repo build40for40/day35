@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members · Day 35</title>
+    <meta name="description" content="Who's in your space, and invite links to bring more people in.">
+    <meta name="robots" content="noindex">
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fbf7ef;
+        --card: #fffdf8;
+        --ink: #1c1a17;
+        --soft: #6b645a;
+        --line: #e4dccd;
+        --pop: #c8421c;
+        --on-pop: #fff;
+        --ok: #2f7a3e;
+        --wash: #f3ece0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #171512;
+          --card: #1f1c18;
+          --ink: #f4eee2;
+          --soft: #a59c8e;
+          --line: #332f28;
+          --pop: #ff7a52;
+          --on-pop: #1c1a17;
+          --ok: #7fd18e;
+          --wash: #29251f;
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { max-width: 40rem; margin: 0 auto; padding: 20px 16px 64px; }
+      a { color: inherit; }
+      button, .button {
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+      }
+      button:hover, .button:hover { border-color: var(--ink); }
+      button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+      button.primary, .button.primary { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+      button:disabled { opacity: 0.6; cursor: progress; }
+      input {
+        font: inherit;
+        font-size: 0.95rem;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--ink);
+        min-height: 40px;
+      }
+
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+      .day b { color: var(--pop); }
+      .top .button { padding: 6px 10px; min-height: 36px; }
+      h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; }
+      .lede { color: var(--soft); margin: 0 0 20px; }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 14px 16px 16px;
+        margin-bottom: 14px;
+        overflow-wrap: anywhere;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 1.1rem; line-height: 1.25; letter-spacing: -0.01em; }
+      .label { margin: 18px 0 8px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+      .hint { color: var(--soft); font-size: 0.88rem; margin: 0 0 10px; }
+
+      .list { list-style: none; margin: 0; padding: 0; }
+      .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+      .item:first-child { border-top: 0; }
+      .who { min-width: 0; }
+      .who strong { margin-right: 6px; }
+      .meta { display: block; color: var(--soft); font-size: 0.85rem; }
+      .item button { flex: 0 0 auto; }
+      .badge {
+        display: inline-block; vertical-align: 1px; margin-right: 4px;
+        font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+        padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft);
+      }
+      .badge.owner { border-color: var(--pop); color: var(--pop); }
+      .badge.you { background: var(--wash); }
+      .empty { color: var(--soft); margin: 0; }
+
+      .row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .row input { flex: 1 1 12rem; }
+      .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem;
+        white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
+        background: var(--wash); border-radius: 10px; padding: 10px 12px; margin: 0;
+      }
+      .key { border: 2px solid var(--pop); border-radius: 12px; padding: 12px; margin-top: 12px; }
+      .key .warn { color: var(--pop); font-weight: 700; font-size: 0.88rem; margin: 0 0 8px; }
+      .bad { color: var(--pop); font-weight: 700; margin: 10px 0 0; }
+
+      .signin, .error { text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 18px; }
+      .signin p, .error { color: var(--soft); }
+      .toast {
+        position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+        background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 999px;
+        font-weight: 600; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+      }
+      .toast.show { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <span class="day"><b>●</b> Day 35 of 40 for 40</span>
+        <a class="button" href="/day35/start/">← Setup</a>
+      </div>
+      <h1>Members</h1>
+      <p class="lede" id="lede">Who's in your space, and links to bring more people in.</p>
+      <div id="app" aria-live="polite"><p class="signin">Checking who you are…</p></div>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      const local = location.hostname === "localhost" && location.port === "8787";
+      const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
+
+      let me = null;
+
+      // Builds an element with text set safely: nothing from the API is ever parsed as HTML.
+      function el(tag, attrs = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value === null || value === undefined || value === false) continue;
+          if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+          else if (key === "class") node.className = value;
+          else if (key === "value") node.value = value;
+          else node.setAttribute(key, value === true ? "" : value);
+        }
+        for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child);
+        return node;
+      }
+
+      function toast(text) {
+        const t = document.getElementById("toast");
+        t.textContent = text;
+        t.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
+      }
+
+      async function copy(text) {
+        try { await navigator.clipboard.writeText(text); toast("Copied"); }
+        catch { toast("Couldn't copy, long press the link instead"); }
+      }
+
+      class ApiError extends Error {
+        constructor(status, body) {
+          super(body?.error ?? `The API said ${status}`);
+          this.status = status;
+          this.body = body;
+        }
+      }
+
+      async function api(path, init) {
+        const response = await fetch(API + path, init);
+        if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null));
+        return response.status === 204 ? null : response.json();
+      }
+      const send = (method, path, body) => api(path, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+
+      function busy(button, box, work) {
+        return async (...args) => {
+          button.disabled = true;
+          box.replaceChildren();
+          try { await work(...args); }
+          catch (error) { box.replaceChildren(el("p", { class: "bad" }, error.message)); }
+          finally { button.disabled = false; }
+        };
+      }
+
+      const DAY = 24 * 60 * 60 * 1000;
+      const dateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
+      const date = (iso) => dateFormat.format(new Date(iso));
+      function expiresIn(iso) {
+        const days = Math.ceil((new Date(iso).getTime() - Date.now()) / DAY);
+        return days <= 1 ? "expires within a day" : `expires in ${days} days`;
+      }
+
+      const spaceName = () => me.tenant.name ?? "your space";
+
+      // Members
+
+      const membersList = el("ul", { class: "list" });
+      const membersOut = el("div");
+
+      function memberItem(member) {
+        const name = member.name || member.email;
+        const removable = member.role === "member" && !member.you;
+        let remove = null;
+        if (removable) {
+          remove = el("button", { type: "button", "aria-label": `Remove ${name}` }, "Remove");
+          remove.addEventListener("click", busy(remove, membersOut, async () => {
+            if (!confirm(`Remove ${name} from ${spaceName()}? They lose access within a few minutes.`)) return;
+            await send("DELETE", `/members/${encodeURIComponent(member.id)}`);
+            toast(`${name} is out`);
+            await loadMembers();
+          }));
+        }
+        return el("li", { class: "item" },
+          el("div", { class: "who" },
+            el("strong", {}, name),
+            el("span", { class: `badge ${member.role}` }, member.role === "owner" ? "Owner" : "Member"),
+            member.you ? el("span", { class: "badge you" }, "You") : null,
+            el("span", { class: "meta" }, member.name ? `${member.email} · ` : "", `joined ${date(member.joined_at)}`)),
+          remove);
+      }
+
+      async function loadMembers() {
+        try {
+          const { members } = await api("/members");
+          membersList.replaceChildren(...members.map(memberItem));
+        } catch (error) {
+          membersOut.replaceChildren(el("p", { class: "bad" }, `Couldn't load members. ${error.message}`));
+        }
+      }
+
+      // Invites
+
+      const invitesList = el("ul", { class: "list" });
+      const invitesOut = el("div");
+      const created = el("div");
+
+      function inviteItem(invite) {
+        const name = invite.label || "Unlabelled invite";
+        const revoke = el("button", { type: "button", "aria-label": `Revoke ${name}` }, "Revoke");
+        revoke.addEventListener("click", busy(revoke, invitesOut, async () => {
+          await send("DELETE", `/invites/${encodeURIComponent(invite.id)}`);
+          toast("Revoked. That link is dead now.");
+          await loadInvites();
+        }));
+        return el("li", { class: "item" },
+          el("div", { class: "who" },
+            el("strong", {}, name),
+            el("span", { class: "meta" }, `Made ${date(invite.created_at)} · ${expiresIn(invite.expires_at)}`)),
+          revoke);
+      }
+
+      async function loadInvites() {
+        try {
+          const { invites } = await api("/invites");
+          invitesList.replaceChildren(...(invites.length
+            ? invites.map(inviteItem)
+            : [el("li", { class: "empty" }, "No invites waiting. Make one above.")]));
+        } catch (error) {
+          invitesOut.replaceChildren(el("p", { class: "bad" }, `Couldn't load invites. ${error.message}`));
+        }
+      }
+
+      function showCreated(invite) {
+        const text = `Join ${spaceName()} on Day 35`;
+        const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text}: ${invite.url}`)}`;
+        const share = navigator.share ? el("button", { type: "button", class: "primary" }, "Share") : null;
+        share?.addEventListener("click", async () => {
+          try { await navigator.share({ title: text, text, url: invite.url }); }
+          catch (error) { if (error.name !== "AbortError") copy(invite.url); }
+        });
+        created.replaceChildren(el("div", { class: "key" },
+          el("p", { class: "warn" }, `${invite.label ? `For ${invite.label}. ` : ""}Works once, for one person, and dies in 7 days. We won't show it again, so send it now.`),
+          el("pre", {}, invite.url),
+          el("div", { class: "buttons" },
+            share,
+            el("button", { type: "button", class: share ? null : "primary", onclick: () => copy(invite.url) }, "Copy"),
+            el("a", { class: "button", href: whatsapp, target: "_blank", rel: "noopener" }, "WhatsApp"))));
+      }
+
+      function inviteForm() {
+        const input = el("input", { type: "text", name: "label", "aria-label": "Who's it for", placeholder: "Who's it for? e.g. Sam", autocomplete: "off" });
+        const button = el("button", { type: "submit", class: "primary" }, "Create invite link");
+        const form = el("form", { class: "row" }, input, button);
+        form.addEventListener("submit", (event) => event.preventDefault());
+        form.addEventListener("submit", busy(button, invitesOut, async () => {
+          const label = input.value.trim();
+          const invite = await send("POST", "/invites", label ? { label } : {});
+          input.value = "";
+          showCreated(invite);
+          await loadInvites();
+        }));
+        return form;
+      }
+
+      // Pages
+
+      function renderOwner() {
+        document.getElementById("lede").textContent = `Who's in ${spaceName()}, and links to bring more people in.`;
+        document.getElementById("app").replaceChildren(
+          el("section", { class: "card", "aria-labelledby": "members-h" },
+            el("h2", { id: "members-h" }, "Members"),
+            el("p", { class: "hint" }, "Members see the space's plays and content. Only you can invite or remove people."),
+            membersList, membersOut),
+          el("section", { class: "card", "aria-labelledby": "invites-h" },
+            el("h2", { id: "invites-h" }, "Invite links"),
+            el("p", { class: "hint" }, "One link per person. Make it, send it on WhatsApp or wherever, and they're in once they sign in."),
+            inviteForm(),
+            created,
+            el("p", { class: "label" }, "Waiting to be used"),
+            invitesList, invitesOut));
+      }
+
+      function renderNotOwner() {
+        document.getElementById("app").replaceChildren(el("div", { class: "signin" },
+          el("p", {}, `Only the owner of ${spaceName()} can manage members. You're in, though, which is the fun part.`),
+          el("a", { class: "button primary", href: "/day35/start/" }, "Back to setup")));
+      }
+
+      function renderSignedOut(message) {
+        document.getElementById("app").replaceChildren(el("div", { class: "signin" },
+          el("p", {}, message),
+          el("a", { class: "button primary", href: `${API}/auth/login` }, "Sign in")));
+      }
+
+      async function load() {
+        try {
+          me = await api("/me");
+        } catch (error) {
+          if (error.status === 401) return renderSignedOut("Sign in first. It takes ten seconds and you get your own space.");
+          if (error.status === 503) return renderSignedOut("Sign-in is having a lie down. Try again in a minute.");
+          document.getElementById("app").replaceChildren(el("p", { class: "error" }, `Couldn't reach the brain. ${error.message}. Try again in a sec.`));
+          return;
+        }
+        if (me.role !== "owner") return renderNotOwner();
+        renderOwner();
+        await Promise.all([loadMembers(), loadInvites()]);
+      }
+
+      load();
+    </script>
+  </body>
+</html>

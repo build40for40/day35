@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're invited · Day 35</title>
+    <meta name="description" content="Someone wants you in their Day 35 space.">
+    <meta name="robots" content="noindex">
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fbf7ef;
+        --card: #fffdf8;
+        --ink: #1c1a17;
+        --soft: #6b645a;
+        --line: #e4dccd;
+        --pop: #c8421c;
+        --on-pop: #fff;
+        --wash: #f3ece0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #171512;
+          --card: #1f1c18;
+          --ink: #f4eee2;
+          --soft: #a59c8e;
+          --line: #332f28;
+          --pop: #ff7a52;
+          --on-pop: #1c1a17;
+          --wash: #29251f;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { max-width: 40rem; margin: 0 auto; padding: 20px 16px 64px; }
+      a { color: inherit; }
+      .button {
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+      }
+      .button:hover { border-color: var(--ink); }
+      a:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+      .button.primary { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+      .button.big { font-size: 1.1rem; min-height: 52px; padding: 12px 20px; width: 100%; max-width: 20rem; }
+
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+      .day b { color: var(--pop); }
+      h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+      .lede { color: var(--soft); margin: 0 0 20px; }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px 16px;
+        overflow-wrap: anywhere;
+      }
+      .card p { margin: 0 0 14px; }
+      .hint { color: var(--soft); font-size: 0.88rem; }
+      .card .hint:last-child { margin: 14px 0 0; }
+      .signin, .error { text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 18px; color: var(--soft); }
+      .error p { margin: 0 0 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <span class="day"><b>●</b> Day 35 of 40 for 40</span>
+      </div>
+      <h1 id="title">You're invited</h1>
+      <p class="lede" id="lede">Somebody wants you in their space.</p>
+      <div id="app" aria-live="polite"><p class="signin">Checking your invite…</p></div>
+    </main>
+
+    <script>
+      const local = location.hostname === "localhost" && location.port === "8787";
+      const API = local ? "http://localhost:8788/day35/api" : "/day35/api";
+
+      const params = new URLSearchParams(location.search);
+      const token = params.get("invite");
+
+      // Builds an element with text set safely: nothing from the API is ever parsed as HTML.
+      function el(tag, attrs = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value === null || value === undefined || value === false) continue;
+          if (key === "class") node.className = value;
+          else node.setAttribute(key, value === true ? "" : value);
+        }
+        for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child);
+        return node;
+      }
+
+      const dateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
+
+      function dead(message) {
+        document.getElementById("lede").textContent = "Well, this is awkward.";
+        document.getElementById("app").replaceChildren(el("div", { class: "error" },
+          el("p", {}, message),
+          el("a", { class: "button", href: "/day35/" }, "What's Day 35?")));
+      }
+
+      const GONE = "This invite has been used, revoked or has expired. Ask whoever sent it for a fresh one.";
+
+      function renderInvite(invite) {
+        const space = invite.tenant?.name ?? "their space";
+        const who = invite.invited_by || "Someone";
+        document.title = `Join ${space} · Day 35`;
+        document.getElementById("title").textContent = `${who} invited you to ${space}`;
+        document.getElementById("lede").textContent = "Day 35 is a brain for your content that tells you what to post, and who to tell, every morning.";
+        document.getElementById("app").replaceChildren(el("div", { class: "card" },
+          el("p", {}, `Joining means you'll see ${space}'s plays and content, so you can help sweat the good stuff. Sign in or make an account, and you're in.`),
+          el("a", { class: "button primary big", href: `${API}/auth/login?invite=${encodeURIComponent(token)}` }, "Join"),
+          el("p", { class: "hint" }, `This link works once and is good until ${dateFormat.format(new Date(invite.expires_at))}.`)));
+      }
+
+      async function load() {
+        if (!token) return dead("This link is missing its invite. Ask for a fresh one.");
+        if (params.get("error") === "invite") return dead(GONE);
+        let response;
+        try {
+          response = await fetch(`${API}/join/${encodeURIComponent(token)}`);
+        } catch {
+          return dead("Couldn't reach the brain. Try again in a sec.");
+        }
+        if (response.status === 404) return dead(GONE);
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          return dead(`Couldn't check this invite. ${body?.error ?? `The API said ${response.status}`}. Try again in a sec.`);
+        }
+        renderInvite(await response.json());
+      }
+
+      load();
+    </script>
+  </body>
+</html>

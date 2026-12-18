@@ -77,8 +77,9 @@
       .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
       .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
       .day b { color: var(--pop); }
+      .top nav { display: flex; gap: 8px; align-items: center; }
       .top form { margin: 0; }
-      .top button { padding: 6px 10px; min-height: 36px; }
+      .top button, .top .button { padding: 6px 10px; min-height: 36px; }
       h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; }
       .lede { color: var(--soft); margin: 0 0 20px; }
 
@@ -170,7 +171,10 @@
     <main>
       <div class="top">
         <span class="day"><b>●</b> Day 35 of 40 for 40</span>
-        <form id="signout" method="post" hidden><button type="submit">Sign out</button></form>
+        <nav>
+          <a class="button" id="members" href="/day35/members/" hidden>Members</a>
+          <form id="signout" method="post" hidden><button type="submit">Sign out</button></form>
+        </nav>
       </div>
       <h1>Set up your space</h1>
       <p class="lede" id="lede">Five steps between you and a brain that tells you what to post every morning.</p>
@@ -786,9 +790,13 @@
         const signout = document.getElementById("signout");
         signout.action = `${API}/auth/logout`;
         signout.hidden = !me.user;
+        document.getElementById("members").hidden = me.role !== "owner";
+        const joined = new URLSearchParams(location.search).get("joined") === "1";
+        if (joined) history.replaceState(null, "", location.pathname);
 
         const steps = [vocabStep(), contentStep(), peopleStep(), claudeStep(), playsStep()];
         document.getElementById("app").replaceChildren(
+          ...(joined ? [el("div", { class: "allset" }, el("strong", {}, `You're in. Welcome to ${me.tenant.name ?? "the space"}.`))] : []),
           el("div", { class: "progress" }, el("div", { class: "bar" }, el("span")), el("span", { id: "count" })),
           el("div", { class: "allset", id: "allset", hidden: true },
             el("strong", {}, "You're all set 🎉"),

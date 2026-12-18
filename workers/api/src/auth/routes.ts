@@ -1,12 +1,16 @@
 import { ensureTenant, forTenant, getTenant, type TenantRow } from "../db/index.ts";
 import { handleKeys } from "../keys/routes.ts";
+import { acceptInvite, displayName, INVITE_TOKEN } from "../members/invites.ts";
+import { handleMembers } from "../members/routes.ts";
 import { clearedSessionCookie, identify, readCookie, SESSION_COOKIE, sessionCookie, signInOff } from "./session.ts";
 import { setupStatus } from "./setup.ts";
 import { workosFor, type AuthEnv, type AuthUser, type Workos } from "./workos.ts";
 
 const STATE_COOKIE = "day35_auth_state";
+const INVITE_COOKIE = "day35_invite";
 const STATE_PATH = "/day35/api/auth";
 const AFTER_SIGN_IN = "/day35/start/";
+const AFTER_JOIN = "/day35/start/?joined=1";
 const AFTER_SIGN_OUT = "/day35/plays/";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -17,9 +21,11 @@ function redirect(location: string, cookies: string[] = [], status = 302): Respo
   return new Response(null, { status, headers });
 }
 
-const stateCookie = (state: string, maxAge = 600) => `${STATE_COOKIE}=${state}; Path=${STATE_PATH}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+const authCookie = (name: string) => (value: string, maxAge = 600) => `${name}=${value}; Path=${STATE_PATH}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+const stateCookie = authCookie(STATE_COOKIE);
+const inviteCookie = authCookie(INVITE_COOKIE);
 
-export const spaceName = (user: AuthUser) => `${user.firstName?.trim() || user.email.split("@")[0]}'s space`;
+export const spaceName = (user: AuthUser) => `${displayName(user)}'s space`;
 
 /** A user's tenant is the first of their organizations this API knows. A new user gets an organization of their own. */
 export async function tenantFor(env: AuthEnv, workos: Workos, user: AuthUser, signedInOrg?: string): Promise<TenantRow> {
@@ -45,9 +51,14 @@ async function callback(request: Request, env: AuthEnv, workos: Workos): Promise
   const signIn = await workos.signIn(code).catch(() => null);
   if (!signIn) return json({ error: "WorkOS didn't accept that sign-in. Try again" }, 400);
 
-  const tenant = await tenantFor(env, workos, signIn.user, signIn.organizationId);
+  const cleared = [stateCookie("", 0), inviteCookie("", 0)];
+  const invite = readCookie(request, INVITE_COOKIE);
+  const joined = invite ? await acceptInvite(env.DB, workos, invite, signIn.user) : null;
+  if (invite && !joined) return redirect(new URL(`/day35/join/?invite=${invite}&error=invite`, url).toString(), cleared);
+
+  const tenant = joined ?? (await tenantFor(env, workos, signIn.user, signIn.organizationId));
   const sealed = tenant.id === signIn.organizationId ? signIn.sealedSession : await workos.switchOrganization(signIn.refreshToken, tenant.id);
-  return redirect(new URL(AFTER_SIGN_IN, url).toString(), [sessionCookie(sealed), stateCookie("", 0)]);
+  return redirect(new URL(joined ? AFTER_JOIN : AFTER_SIGN_IN, url).toString(), [sessionCookie(sealed), ...cleared]);
 }
 
 async function logout(request: Request, workos: Workos): Promise<Response> {
@@ -58,7 +69,7 @@ async function logout(request: Request, workos: Workos): Promise<Response> {
 }
 
 /**
- * `/auth/login`, `/auth/callback`, `/auth/logout`, `/me` and `/keys` under the API prefix.
+ * `/auth/login`, `/auth/callback`, `/auth/logout`, `/me`, `/keys`, `/members`, `/invites` and `/join` under the API prefix.
  * Returns null for any other route.
  */
 export async function handleAuth(request: Request, route: string, env: AuthEnv, workos = workosFor(env)): Promise<Response | null> {
@@ -68,7 +79,9 @@ export async function handleAuth(request: Request, route: string, env: AuthEnv, 
     if (!workos) return signInOff();
     const state = crypto.randomUUID();
     const redirectUri = new URL("/day35/api/auth/callback", request.url).toString();
-    return redirect(workos.authorizationUrl(redirectUri, state), [stateCookie(state)]);
+    const invite = new URL(request.url).searchParams.get("invite");
+    const cookies = [stateCookie(state), invite && INVITE_TOKEN.test(invite) ? inviteCookie(invite) : inviteCookie("", 0)];
+    return redirect(workos.authorizationUrl(redirectUri, state), cookies);
   }
 
   if (route === "/auth/callback" && method === "GET") return workos ? callback(request, env, workos) : signInOff();
@@ -79,7 +92,8 @@ export async function handleAuth(request: Request, route: string, env: AuthEnv, 
     if (caller instanceof Response) return caller;
     const [tenant, setup] = await Promise.all([getTenant(env.DB, caller.tenantId), setupStatus(forTenant(env.DB, caller.tenantId))]);
     const user = caller.via === "session" ? { id: caller.user.id, email: caller.user.email, first_name: caller.user.firstName, last_name: caller.user.lastName } : null;
-    return json({ user, tenant: { id: caller.tenantId, name: tenant?.name ?? null }, setup });
+    const role = caller.via === "session" ? caller.role : null;
+    return json({ user, role, tenant: { id: caller.tenantId, name: tenant?.name ?? null }, setup });
   }
 
   if (route === "/keys" || route.startsWith("/keys/")) {
@@ -89,5 +103,5 @@ export async function handleAuth(request: Request, route: string, env: AuthEnv, 
     return handleKeys(request, route, forTenant(env.DB, caller.tenantId));
   }
 
-  return null;
+  return handleMembers(request, route, env, workos);
 }

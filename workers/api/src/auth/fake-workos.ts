@@ -1,4 +1,4 @@
-import type { AuthUser, SessionCheck, SignIn, Workos } from "./workos.ts";
+import { MEMBER_ROLE, OWNER_ROLE, type AuthUser, type Membership, type SessionCheck, type SignIn, type Workos } from "./workos.ts";
 
 export const fakeUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   id: `user_test_${crypto.randomUUID().replaceAll("-", "")}`,
@@ -15,6 +15,9 @@ export class FakeWorkos implements Workos {
   memberships = new Map<string, string[]>();
   created: { id: string; name: string }[] = [];
   admins: { organizationId: string; userId: string }[] = [];
+  /** Organization id to its memberships. `addAdmin` and `addMember` fill it, and tests can too. */
+  members = new Map<string, Membership[]>();
+  users = new Map<string, AuthUser>();
 
   authorizationUrl(redirectUri: string, state: string): string {
     return `https://auth.example.com/authorize?redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
@@ -54,5 +57,36 @@ export class FakeWorkos implements Workos {
 
   async addAdmin(organizationId: string, userId: string): Promise<void> {
     this.admins.push({ organizationId, userId });
+    this.join(organizationId, userId, OWNER_ROLE);
+  }
+
+  async addMember(organizationId: string, userId: string): Promise<void> {
+    this.join(organizationId, userId, MEMBER_ROLE);
+  }
+
+  async listMembers(organizationId: string): Promise<Membership[]> {
+    return this.members.get(organizationId) ?? [];
+  }
+
+  async removeMember(organizationId: string, membershipId: string): Promise<boolean> {
+    const members = this.members.get(organizationId) ?? [];
+    const removed = members.find((m) => m.id === membershipId);
+    if (!removed) return false;
+    this.members.set(organizationId, members.filter((m) => m !== removed));
+    this.memberships.set(removed.user.id, (this.memberships.get(removed.user.id) ?? []).filter((id) => id !== organizationId));
+    return true;
+  }
+
+  /** Adds a membership, for a user from `users` or a fresh fake one. */
+  join(organizationId: string, userId: string, role: string): Membership {
+    const membership: Membership = {
+      id: `om_test_${crypto.randomUUID().replaceAll("-", "")}`,
+      user: this.users.get(userId) ?? fakeUser({ id: userId }),
+      role,
+      createdAt: new Date().toISOString(),
+    };
+    this.members.set(organizationId, [...(this.members.get(organizationId) ?? []), membership]);
+    this.memberships.set(userId, [...(this.memberships.get(userId) ?? []), organizationId]);
+    return membership;
   }
 }

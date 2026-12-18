@@ -250,8 +250,11 @@ Everything is under `/day35/api`, and every request resolves to one tenant from 
 | `GET /auth/login` | Redirects to AuthKit |
 | `GET /auth/callback` | Exchanges the code, creates the organization on first sign-up, sets the session cookie and lands on the setup page, `/day35/start/` |
 | `POST /auth/logout` | Clears the session |
-| `GET /me` | The user (null for an API key), their tenant, and `setup`: counts of the tenant's shows, active topics, relationships, assets, audience members and live API keys, which the setup page ticks its steps off from |
+| `GET /me` | The user and their `role`, `owner` or `member` (both null for an API key), their tenant, and `setup`: counts of the tenant's shows, active topics, relationships, assets, audience members and live API keys, which the setup page ticks its steps off from |
 | `POST /keys`, `DELETE /keys/:id` | Tenant-scoped API keys for bridges and agents |
+| `GET /members`, `DELETE /members/:id` | The owner's list of the tenant's WorkOS members, and removing one. The owner is the WorkOS `admin`, everyone else a `member` |
+| `GET /invites`, `POST /invites`, `DELETE /invites/:id` | The owner's open one-time invite links: list, make (the link is shown once) and revoke. Links last 7 days |
+| `GET /join/:token` | Public preview of an open invite. `GET /auth/login?invite=<token>` then joins the person to the tenant as a member after sign-in |
 
 On the MCP host, `https://day35.build40for40.com`, the OAuth library and the sign-in pages:
 

@@ -2,6 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { getTenant } from "../db/index.ts";
 import { createKey } from "../keys/keys.ts";
+import { createInvite } from "../members/invites.ts";
 import { seedTenant } from "../test/seed.ts";
 import { FakeWorkos, fakeUser } from "./fake-workos.ts";
 import { handleAuth } from "./routes.ts";
@@ -17,8 +18,8 @@ function signInCode(workos: FakeWorkos, organizationId?: string) {
   return user;
 }
 
-const callback = (workos: FakeWorkos, state = "state_1") =>
-  call(workos, `/auth/callback?code=code_1&state=${state}`, { headers: { Cookie: "day35_auth_state=state_1" } });
+const callback = (workos: FakeWorkos, state = "state_1", cookies = "") =>
+  call(workos, `/auth/callback?code=code_1&state=${state}`, { headers: { Cookie: `day35_auth_state=state_1${cookies}` } });
 
 describe("sign-in", () => {
   it("sends the browser to AuthKit with a state cookie", async () => {
@@ -78,6 +79,40 @@ describe("sign-in", () => {
     expect(response.headers.getSetCookie()[0]).toContain(`day35_session=sealed_for_${tenantId};`);
   });
 
+  it("remembers a well-formed invite through sign-in", async () => {
+    const token = "a".repeat(43);
+    expect((await call(new FakeWorkos(), `/auth/login?invite=${token}`)).headers.getSetCookie()).toContain(
+      `day35_invite=${token}; Path=/day35/api/auth; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
+    );
+    expect((await call(new FakeWorkos(), "/auth/login?invite=x;Path=/")).headers.getSetCookie()).toContain(
+      "day35_invite=; Path=/day35/api/auth; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+    );
+  });
+
+  it("joins a new user to the invite's tenant instead of making them a space", async () => {
+    const { tenantId, db } = await seedTenant();
+    const { token } = await createInvite(db, fakeUser(), "Sam");
+    const workos = new FakeWorkos();
+    const user = signInCode(workos);
+
+    const response = await callback(workos, "state_1", `; day35_invite=${token}`);
+    expect(workos.created).toEqual([]);
+    expect((await workos.listMembers(tenantId)).map((m) => [m.user.id, m.role])).toEqual([[user.id, "member"]]);
+    expect(response.headers.get("Location")).toBe("https://build40for40.com/day35/start/?joined=1");
+    expect(response.headers.getSetCookie()).toContain(`day35_session=sealed_for_${tenantId}; Path=/day35; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+  });
+
+  it("sends someone back to the join page when the invite has gone", async () => {
+    const workos = new FakeWorkos();
+    signInCode(workos);
+    const token = "b".repeat(43);
+
+    const response = await callback(workos, "state_1", `; day35_invite=${token}`);
+    expect(workos.created).toEqual([]);
+    expect(response.headers.get("Location")).toBe(`https://build40for40.com/day35/join/?invite=${token}&error=invite`);
+    expect(response.headers.getSetCookie().some((c) => c.startsWith("day35_session="))).toBe(false);
+  });
+
   it("signs out through WorkOS and clears the cookie", async () => {
     const response = await call(new FakeWorkos(), "/auth/logout", { method: "POST", headers: { Cookie: "day35_session=sealed_ok" } });
     expect(response.status).toBe(303);
@@ -91,11 +126,12 @@ describe("/me", () => {
     const { tenantId } = await seedTenant("Fake Fund");
     const workos = new FakeWorkos();
     const user = fakeUser();
-    workos.sessions.set("sealed_ok", { ok: true, user, organizationId: tenantId });
+    workos.sessions.set("sealed_ok", { ok: true, user, organizationId: tenantId, role: "admin" });
 
     const response = await call(workos, "/me", { headers: { Cookie: "day35_session=sealed_ok" } });
     expect(await response.json()).toEqual({
       user: { id: user.id, email: "host@example.com", first_name: "Robin", last_name: "Tester" },
+      role: "owner",
       tenant: { id: tenantId, name: "Fake Fund" },
       setup: { shows: 2, topics: 2, relationships: 3, assets: 0, audience_members: 0, api_keys: 0 },
     });
@@ -106,7 +142,7 @@ describe("/me", () => {
     const { key } = await createKey(db, "Agent");
 
     const response = await call(new FakeWorkos(), "/me", { headers: { Authorization: `Bearer ${key}` } });
-    expect(await response.json()).toMatchObject({ user: null, tenant: { id: tenantId, name: "Fake Fund" }, setup: { api_keys: 1 } });
+    expect(await response.json()).toMatchObject({ user: null, role: null, tenant: { id: tenantId, name: "Fake Fund" }, setup: { api_keys: 1 } });
   });
 });
 
