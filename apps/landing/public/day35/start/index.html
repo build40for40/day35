@@ -6,52 +6,38 @@
     <title>Set up your space · Day 35</title>
     <meta name="description" content="Answer a few questions in your own words, then let Claude set up the brain that tells you what to post every morning.">
     <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
       :root {
-        color-scheme: light dark;
-        --paper: #fbf7ef;
-        --card: #fffdf8;
-        --ink: #1c1a17;
-        --soft: #6b645a;
-        --line: #e4dccd;
-        --pop: #c8421c;
-        --on-pop: #fff;
-        --ok: #2f7a3e;
-        --wash: #f3ece0;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #171512;
-          --card: #1f1c18;
-          --ink: #f4eee2;
-          --soft: #a59c8e;
-          --line: #332f28;
-          --pop: #ff7a52;
-          --on-pop: #1c1a17;
-          --ok: #7fd18e;
-          --wash: #29251f;
-        }
+        color-scheme: dark;
+        --bg: #0B0B0C; --surface: #18181B; --raised: #222226; --bone: #F1EEE7; --muted: #9C998F;
+        --blue: #8FB0D6; --faint: rgba(143, 176, 214, 0.28); --brass: #C9A55C;
+        --serif: "Newsreader", Georgia, serif;
+        --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       body {
         margin: 0;
-        background: var(--paper);
-        color: var(--ink);
-        font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--bone);
+        font: 400 14.5px/1.6 var(--mono);
+        -webkit-font-smoothing: antialiased;
       }
       main { max-width: 40rem; margin: 0 auto; padding: 20px 16px 64px; }
       a { color: inherit; }
       button, .button {
-        font: inherit;
-        font-size: 0.9rem;
-        font-weight: 600;
-        padding: 8px 14px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: var(--card);
-        color: var(--ink);
+        font: 600 11.5px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 10px 18px;
+        border: 1px solid var(--faint);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--bone);
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
@@ -60,30 +46,30 @@
         gap: 6px;
         min-height: 44px;
       }
-      button:hover, .button:hover { border-color: var(--ink); }
-      button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
-      button.primary, .button.primary { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
-      button.quiet { background: none; border-color: transparent; color: var(--soft); }
-      button.quiet:hover { color: var(--ink); border-color: transparent; text-decoration: underline; }
+      button:hover, .button:hover { border-color: var(--bone); }
+      button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+      button.primary, .button.primary { background: var(--brass); border-color: var(--brass); color: var(--bg); }
+      button.quiet { background: none; border-color: transparent; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
+      button.quiet:hover { color: var(--bone); border-color: transparent; text-decoration: underline; }
       button:disabled { opacity: 0.55; cursor: not-allowed; }
 
       .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-      .day { color: var(--soft); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
-      .day b { color: var(--pop); }
+      .mark { display: flex; align-items: center; gap: 9px; color: var(--brass); text-decoration: none; font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+      .mark svg { width: 20px; height: 20px; flex: none; }
       .top form { margin: 0; }
       .top nav { display: flex; gap: 8px; align-items: center; }
       .top button, .top .button { padding: 6px 10px; min-height: 36px; }
-      h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; }
-      .lede { color: var(--soft); margin: 0 0 20px; }
+      h1 { margin: 0 0 8px; font: 500 clamp(2.2rem, 9vw, 3.2rem)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+      .lede { color: var(--muted); margin: 0 0 20px; }
 
-      .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 0.88rem; color: var(--soft); }
-      .bar { flex: 1; height: 8px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line); overflow: hidden; }
-      .bar span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.3s; }
+      .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 0.88rem; color: var(--muted); }
+      .bar { flex: 1; height: 8px; border-radius: 999px; background: var(--raised); border: 1px solid var(--faint); overflow: hidden; }
+      .bar span { display: block; height: 100%; width: 0; background: var(--blue); transition: width 0.3s; }
 
-      .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
-      .card h2 { margin: 0 0 6px; font-size: clamp(1.35rem, 6vw, 1.7rem); line-height: 1.15; letter-spacing: -0.02em; }
-      .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
-      .hint { color: var(--soft); font-size: 0.92rem; margin: 0 0 14px; }
+      .card { background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
+      .card h2 { font-family: var(--serif); font-weight: 500; margin: 0 0 6px; font-size: clamp(1.35rem, 6vw, 1.7rem); line-height: 1.15; letter-spacing: -0.02em; }
+      .card h3 { margin: 0 0 8px; font: 500 1.4rem/1.2 var(--serif); }
+      .hint { color: var(--muted); font-size: 0.92rem; margin: 0 0 14px; }
       .card > p:last-child { margin-bottom: 0; }
       textarea {
         display: block;
@@ -92,59 +78,63 @@
         resize: vertical;
         font: inherit;
         padding: 12px;
-        border: 1px solid var(--line);
+        border: 1px solid var(--faint);
         border-radius: 12px;
-        background: var(--paper);
-        color: var(--ink);
+        background: var(--bg);
+        color: var(--bone);
       }
-      textarea[readonly] { border-color: var(--pop); }
+      textarea[readonly] { border-color: var(--brass); }
       .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
       .controls .spacer { flex: 1; }
-      .mic.on { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+      .mic.on { background: var(--brass); border-color: var(--brass); color: var(--bg); }
       .mic.on .dot { animation: pulse 1s infinite; }
       @keyframes pulse { 50% { opacity: 0.2; } }
       @media (prefers-reduced-motion: reduce) { .mic.on .dot { animation: none; } }
-      .status { min-height: 1.4em; margin: 8px 0 0; font-size: 0.85rem; color: var(--soft); }
-      .alt { text-align: center; font-size: 0.9rem; color: var(--soft); }
+      .status { min-height: 1.4em; margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
+      .alt { text-align: center; font-size: 0.9rem; color: var(--muted); }
 
       .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
       .checks li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; }
       .tick {
         width: 28px; height: 28px; border-radius: 999px;
         display: grid; place-items: center;
-        border: 2px solid var(--line); color: var(--soft); font-weight: 800; font-size: 0.8rem;
+        border: 2px solid var(--faint); color: var(--muted); font-weight: 800; font-size: 0.8rem;
       }
-      .is-done .tick { background: var(--ok); border-color: var(--ok); color: var(--paper); }
-      .checks small { display: block; color: var(--soft); }
+      .is-done .tick { background: var(--blue); border-color: var(--blue); color: var(--bg); }
+      .checks small { display: block; color: var(--muted); }
 
-      .label { margin: 16px 0 8px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
-      code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
-      code { background: var(--wash); border-radius: 6px; padding: 1px 5px; }
+      .label { margin: 16px 0 8px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+      code, pre { font-family: var(--mono); font-size: 0.85rem; }
+      code { background: var(--raised); border-radius: 6px; padding: 1px 5px; }
       pre {
         white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
-        background: var(--wash); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px;
+        background: var(--raised); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px;
       }
-      .key { border: 2px solid var(--pop); border-radius: 12px; padding: 12px; margin-top: 12px; }
-      .warn { color: var(--pop); font-weight: 700; font-size: 0.88rem; margin: 0 0 8px; }
+      .key { border: 2px solid var(--brass); border-radius: 12px; padding: 12px; margin-top: 12px; }
+      .warn { color: var(--brass); font-weight: 700; font-size: 0.88rem; margin: 0 0 8px; }
       .say { font-size: 1.05rem; font-weight: 600; }
       ol.howto { padding-left: 20px; margin: 0; }
       ol.howto li { margin-bottom: 8px; }
-      .allset { border-color: var(--ok); background: var(--wash); }
+      .allset { border-color: var(--blue); background: var(--raised); }
 
-      .signin, .error { text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 18px; }
-      .signin p, .error { color: var(--soft); }
+      .signin, .error { text-align: center; padding: 40px 16px; border: 1px dashed var(--faint); border-radius: 18px; }
+      .signin p, .error { color: var(--muted); }
       .toast {
         position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-        background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 999px;
+        background: var(--bone); color: var(--bg); padding: 10px 16px; border-radius: 999px;
         font-weight: 600; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s; pointer-events: none;
       }
       .toast.show { opacity: 1; }
+      input, select, textarea { font-size: 16px; }
     </style>
   </head>
   <body>
     <main>
       <div class="top">
-        <span class="day"><b>●</b> Day 35 of 40 for 40</span>
+        <a class="mark" href="/day35/" aria-label="Plays, home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#F1EEE7" stroke-opacity=".25" stroke-width="3"/><path d="M16 5a11 11 0 0 1 11 11" fill="none" stroke="#C9A55C" stroke-width="3" stroke-linecap="round"/></svg>
+          Plays
+        </a>
         <nav>
           <a class="button" id="members" href="/day35/members/" hidden>Members</a>
           <form id="signout" method="post" hidden><button type="submit">Sign out</button></form>

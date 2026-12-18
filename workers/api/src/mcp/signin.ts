@@ -145,13 +145,21 @@ function readCookie(request: Request, name: string): string | null {
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-const STYLE = `body{font:17px/1.5 system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:32px 16px;color:#1a1a1a;background:#fff;overflow-wrap:break-word}
-h1{font-size:1.5rem;line-height:1.25}.warn{background:#fff4e5;padding:12px;border-radius:8px}
-form{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}button{font:inherit;min-height:48px;padding:0 20px;border-radius:10px;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;max-width:100%;cursor:pointer}
-button[value=approve],button.primary{background:#1a1a1a;color:#fff}`;
+const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">`;
+
+const STYLE = `:root{color-scheme:dark}
+body{font:400 15px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;max-width:32rem;margin:0 auto;padding:24px 20px 48px;color:#F1EEE7;background:#0B0B0C;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+.mark{display:flex;align-items:center;gap:9px;margin-bottom:32px;color:#C9A55C;font:500 11px/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.mark svg{width:20px;height:20px}
+h1{font:500 clamp(1.9rem,8vw,2.4rem)/1.08 Newsreader,Georgia,serif;letter-spacing:-.015em;margin:0 0 16px}h1 strong{font-weight:500;color:#C9A55C}
+p{color:#9C998F}strong{color:#F1EEE7;font-weight:500}.warn{color:#F1EEE7;border:1px solid #C9A55C;padding:12px 14px;border-radius:14px}
+form{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}button{min-height:48px;padding:0 22px;border-radius:999px;border:1px solid rgba(143,176,214,.28);background:none;color:#F1EEE7;font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+button[value=approve],button.primary{background:#C9A55C;border-color:#C9A55C;color:#0B0B0C}
+button:focus-visible{outline:2px solid #C9A55C;outline-offset:3px}`;
+
+const MARK = `<div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#F1EEE7" stroke-opacity=".25" stroke-width="3"/><path d="M16 5a11 11 0 0 1 11 11" fill="none" stroke="#C9A55C" stroke-width="3" stroke-linecap="round"/></svg>Plays</div>`;
 
 function html(title: string, body: string): string {
-  return `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${STYLE}</style><body>${body}</body></html>`;
+  return `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title>${FONTS}<style>${STYLE}</style><body>${MARK}${body}</body></html>`;
 }
 
 function consentPage(details: ConsentDescription, handle: string): string {
