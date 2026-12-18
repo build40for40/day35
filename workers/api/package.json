@@ -17,5 +17,9 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@day35/ontology": "workspace:*",
+    "zod": "^4.6.6"
   }
 }

@@ -1,0 +1,88 @@
+# Plays: how the product shows up
+
+> **Day 35, first cut.** This is the layer on top of the store: what the host actually sees every morning. It runs on fake data for now. The store ([ontology.md](ontology.md)), the tables, auth and the MCP server ([architecture.md](architecture.md)) belong to Samira and Ben, and this layer plugs into them without changing them.
+
+## The idea
+
+The host already makes plenty of good content. What's missing is sweating it: the old photo that fits Demo Day again, the two-year-old clip the news has just proven right, the LP who was at Slush with you last year. So the product is one message every morning, made of up to 3 **plays**:
+
+- **Why now:** a date coming up, a news story, a gap, or a person worth reconnecting with
+- **What to sweat:** one asset from the store, down to the clip
+- **Who and where:** a few actions along the reach dial (1:1, group, newsletter, public), each with a draft for that channel
+
+The host is the only user. They pick what to send, copy the draft, send it from their own WhatsApp, email or LinkedIn, and tick it off. Nothing is sent for them, and nobody else signs up.
+
+### Every day, on a ladder
+
+The message goes out every morning so the habit sticks and silence never looks broken. It sends the highest rung it can fill:
+
+1. `timely`: a moment, a news hook or a reconnect
+2. `fresh`: the newest content isn't out everywhere yet
+3. `evergreen`: a top-decile asset that hasn't been reposted in a while
+4. `caught_up`: everything really is out, enjoy the quiet
+
+### The reach dial
+
+A WhatsApp to one LP before Slush is content marketing too, just 1:1. So every action has a `reach` (`one_to_one`, `group`, `newsletter`, `public`) and a `channel`, and a play mixes them. A collab post is a follow-up to a reconnect (`follows`), because it only happens if the other person says yes.
+
+## How it runs
+
+```mermaid
+flowchart LR
+  Cron[Claude scheduled task, 6:00 London] --> Skill[morning-plays skill]
+  Skill -->|search_content, list_gaps, find_amplifiers| Store[(Store MCP, Ben)]
+  Skill -->|list_moments, list_plays| Plays[Plays routes]
+  Skill -->|web search| News[Today's news]
+  Skill -->|save_plays| Plays
+  Skill --> Push[Notification on the phone]
+  Push --> Page[Play page /day35/plays/]
+  Page -->|tick off, skip with a reason| Plays
+```
+
+- **The brain is Claude.** The playbook is a skill, [`skills/morning-plays/SKILL.md`](../skills/morning-plays/SKILL.md), run by a Claude scheduled task. The task's notification is the morning message, so we don't build push, WhatsApp or email, and the host can reply in the same conversation to steer it. Our users already live in Claude and ChatGPT, so this fits them.
+- **The API holds no LLM.** It stores plays, lists moments and records what the host did.
+- **The Play page** at `/day35/plays/` is where the notification's link lands: the day's plays, each with Copy, Open WhatsApp, email or LinkedIn with the draft filled in, Mark sent, They replied, and Skip with a reason. `?date=` picks a day and `?id=` highlights one play.
+
+## Routes
+
+Under `/day35/api`. Everything is scoped to one tenant; until Ben's auth lands that's a `demo` tenant for everyone (`tenantFor` in `workers/api/src/plays/routes.ts`).
+
+| Route | Does |
+| --- | --- |
+| `GET /plays?date=YYYY-MM-DD` | The day's plays (default today in London), plus the `notification` to push: the top headline, how many more, and the page link |
+| `GET /plays?asset_id=` | Every play that used an asset, for the cooldown check |
+| `GET /plays/:id` | One play |
+| `POST /plays` | Saves a morning run of 1 to 3 plays. Rerunning a day replaces the plays nobody has touched. Needs `Authorization: Bearer <PLAYS_TOKEN>` until tenant API keys exist, and answers 503 while the secret isn't set. |
+| `PATCH /plays/:id` | `{ "status": "done" }`, `{ "status": "open" }` or `{ "status": "skipped", "reason": "posted_recently" \| "wrong_tone" \| "not_relevant" \| "no_time" \| "other", "note"? }` |
+| `PATCH /plays/:id/actions/:actionId` | `{ "status": "done" \| "open" \| "skipped", "outcome"?: "replied" \| "no_reply" }`. A play turns done once any action on it is sent. |
+| `GET /moments?within_days=30` | Moments coming up |
+
+The request shapes are Zod schemas in `workers/api/src/plays/schema.ts`, and the store sits behind the `PlayStore` interface in `store.ts`.
+
+### Tools for the MCP server
+
+Thin wrappers over the routes above, for Ben to add beside the store's tools: `list_moments`, `list_plays`, `save_plays` and `skip_play`. Their input schemas can come straight from the Zod schemas.
+
+## Tables
+
+A proposal for Samira, for when the `day35` database exists. Today the same shapes live in memory (`MemoryPlayStore`), and a D1 version replaces it behind the same interface. Ids for assets and audience members are the contract's ids, without foreign keys, so plays survive a re-import.
+
+| Table | Columns |
+| --- | --- |
+| `plays` | `id`, `tenant_id`, `run_date`, `rank`, `rung`, `headline`, `why_now`, `trigger_kind`, `trigger_label`, `trigger_url`, `trigger_date`, `asset_id`, `asset` (JSON copy of what the page shows, so a play still reads well if the asset changes), `status`, `skip_reason`, `skip_note`, `created_at`, `updated_at` |
+| `play_actions` | `id`, `tenant_id`, `play_id`, `ordinal`, `reach`, `channel`, `audience_label`, `audience_member_id`, `segment`, `audience_size`, `why`, `draft`, `follows` (an action id), `status`, `outcome`, `updated_at` |
+| `moments` | `id`, `tenant_id`, `name`, `next_date`, `lead_days`, `topics` (JSON), `asset_ids` (JSON), `audience_member_ids` (JSON), `notes` |
+
+When an action is marked sent to a person, that should also write the store's `last_contacted_at` (Ben's `log_contact`), so the relationship tracker fills itself in.
+
+## What's fake today
+
+- **The data.** `workers/api/src/plays/fixtures.ts` seeds 3 plays for today and 1 for yesterday: the bench photo for Demo Day, a clip the news caught up with, and a Slush reconnect with a collab follow-up. Every name, number and link is made up, and dates move with today.
+- **Persistence.** The store lives in the Worker's memory, so ticks reset when the isolate restarts.
+- **Moments** are seeded. There's no way to add one yet.
+
+## Open
+
+- Where do moments come from for a new tenant: typed in, read from their calendar, or suggested from past posts that clustered around a date?
+- Who was at an event with the host: photo tags, calendar invites, or the host saying so?
+- Should "They replied" feed `audience_topics` weights, like engagement does in the architecture's feedback loop?

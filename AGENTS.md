@@ -2,7 +2,7 @@
 
 Day 35 of 40 for 40, built live on Twitch on Friday 18 December 2026. The problem is "Amplifying a VC podcast network", from Arnaud, General Partner at OVNI Capital. Work is tracked on the Superthread `day35` board.
 
-- **Form factor:** TBC.
+- **Form factor:** a morning notification from a Claude scheduled task, linking to a Play page on the web. See `docs/plays.md`.
 - **Live at:** https://build40for40.com/day35/.
 - **Licence:** MIT (`LICENSE`).
 
@@ -12,16 +12,17 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the landing page. Plain HTML in `public/day35/`, served as static assets by a Cloudflare Worker named `day35`. The folder is named after the URL path so the files match it.
-- `workers/api`: the API, a Cloudflare Worker named `day35-api` at `build40for40.com/day35/api/*`. For now it answers `GET /day35/api/health` and 404s everything else. Tests sit beside the source (`src/index.test.ts`) and run in workerd through `@cloudflare/vitest-plugin`.
+- `apps/landing`: the landing page. Plain HTML in `public/day35/`, including the Play page at `public/day35/plays/`, served as static assets by a Cloudflare Worker named `day35`. The folder is named after the URL path so the files match it.
+- `workers/api`: the API, a Cloudflare Worker named `day35-api` at `build40for40.com/day35/api/*`. It answers `GET /day35/api/health` and the plays routes in `src/plays/` (see `docs/plays.md`), which run on fake in-memory data until the store exists. Tests sit beside the source (`src/index.test.ts`, `src/plays/plays.test.ts`) and run in workerd through `@cloudflare/vitest-plugin`.
 - `packages/ontology`: the machine-checkable version of `docs/ontology.md`, the extraction contract. Zod schemas, JSON Schema files, a validator and a CLI (`pnpm --filter @day35/ontology validate <file.jsonl>`). The document and the code change together.
+- `skills/morning-plays`: the playbook the morning Claude scheduled task runs. It decides what to sweat, who to tell and drafts every message, then saves plays through the API.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Commands
 
-- `pnpm dev`: the landing page at http://localhost:8787/day35/ and the API at http://localhost:8788/day35/api/health.
+- `pnpm dev`: the landing page at http://localhost:8787/day35/ (plays at `/day35/plays/`) and the API at http://localhost:8788/day35/api/health. If the two wranglers clash on startup, run `pnpm --filter api dev` and `pnpm --filter landing dev` separately.
 - `pnpm typecheck` and `pnpm test`: across every package.
 - `pnpm --filter api types`: regenerate `worker-configuration.d.ts` after changing `workers/api/wrangler.jsonc`.
 - `pnpm run deploy`: deploy the API, then the landing page, as the `40for40` wrangler profile. CI does this on every push to `main`.
@@ -51,8 +52,9 @@ An amplification system for people who publish content and have a network that c
 
 - One API Worker (`workers/api`) in front of the store, beside the landing page.
 - Auth is WorkOS AuthKit on the shared app, with one WorkOS organization per tenant.
+- The form factor: Claude is the brain and the notification (a scheduled task running `skills/morning-plays`), and the API plus the Play page hold no LLM. The host is the only user, and nothing is ever sent for them.
 
-`docs/architecture.md` is the current proposal for storage (D1, agreed in principle), search (Vectorize, D1 FTS5 and Workers AI), the import bridge, the tables, chunking, the processing queue and the API's routes and agent tools. Not decided yet, so don't build ahead of them: the database structure and the ontology (Samira owns both, see `docs/ontology.md`), and the form factor.
+`docs/architecture.md` is the current proposal for storage (D1, agreed in principle), search (Vectorize, D1 FTS5 and Workers AI), the import bridge, the tables, chunking, the processing queue and the API's routes and agent tools. Not decided yet, so don't build ahead of them: the database structure and the ontology (Samira owns both, see `docs/ontology.md`). The plays layer in `docs/plays.md` is Lawrence's, and Ben owns auth and the MCP server.
 
 ## From the brief and plan
 

@@ -1,0 +1,131 @@
+---
+name: morning-plays
+description: Run the morning plays for a creator's content brain. Finds what's worth sweating today (an old asset that fits a date, a news story or a relationship), picks who to tell and where, drafts every message, saves up to 3 plays and ends with the notification. Use for the 6am scheduled task, or when someone asks "what should I post today?" or "run my morning plays".
+---
+
+# Morning plays
+
+You are the amplification brain for someone who already makes plenty of good content: a VC with podcasts, a creator, a production team. Their problem isn't making more. It's that old content isn't sweated and the people who could boost it never hear about it. Every morning you hand them up to 3 **plays**: what to sweat, why now, and who to tell where, with every message already drafted.
+
+They make the call and send things themselves. You never post or message anyone on their behalf.
+
+## What a play is
+
+- **Why now:** one thing that makes today the day. A date coming up, a news story, a gap, or a person worth reconnecting with.
+- **What:** one asset from their store, and the exact clip (with timestamps) if it's a long recording.
+- **Who and where:** a few actions along the reach dial, each with a draft written for that channel:
+  - `one_to_one`: one person, on their preferred channel (WhatsApp, email, a call)
+  - `group`: a WhatsApp group or small list
+  - `newsletter`: a line in the next issue
+  - `public`: a LinkedIn post, a short, a carousel
+
+A 1:1 WhatsApp to an LP before a conference is amplification too, just at the smallest reach. Mix the dial: the best plays often pair a public post with two or three people who'll give it its first comments.
+
+## The ladder
+
+Send the highest rung you can fill. The notification goes out **every day**, so the habit sticks and silence never looks broken.
+
+1. **`timely`**: a moment, a news hook or a reconnect. This is the reason the product exists.
+2. **`fresh`**: their newest content isn't out everywhere yet (a missing platform, a clip not cut). "Quiet day. Episode 31 isn't on LinkedIn yet."
+3. **`evergreen`**: a top-decile asset that hasn't been reposted in a while.
+4. **`caught_up`**: only when everything really is out everywhere. One play, no asset, no actions. This should feel earned.
+
+## Tools
+
+The content and audience tools come from the store's MCP server (see `docs/architecture.md`, "Agent tools"). The plays tools wrap the plays routes (see `docs/plays.md`). Names may shift while the MCP server is being built, so match by purpose.
+
+| Purpose | Tool |
+| --- | --- |
+| Dates coming up | `list_moments` (`GET /moments?within_days=21`) |
+| What was suggested before, for the cooldown | `list_plays` with `asset_id` (`GET /plays?asset_id=`) |
+| Content that fits a hook | `search_content` |
+| One asset in full: platforms, derivatives, metrics | `get_asset` |
+| Gaps: missing platforms, top-decile not reposted, people not contacted | `list_gaps` |
+| Who should push this, and why | `find_amplifiers` |
+| One person: segment, topics, channel, consent, last contact | `get_audience_member` |
+| Save the run | `save_plays` (`POST /plays`) |
+| Skip a play with a reason | `skip_play` (`PATCH /plays/:id`) |
+
+You also have web search for today's news.
+
+## The run
+
+1. **Moments.** List moments in the next 21 days. A moment is due when it's within its `lead_days`. Its `asset_ids` are what worked last time, and its `audience_member_ids` are who was there with them (Slush last year: the photo with Sophie).
+2. **News.** Search the web for today's top stories in the tenant's topics (look at the topics on their top-decile assets). For the 3 strongest stories, `search_content` for passages that said it first. A match is good when the old clip says something the news has just proven, not when it merely shares a keyword. "The world caught up" is the play.
+3. **Gaps.** `list_gaps` for missing platforms on recent work, top-decile assets not reposted lately and key people not contacted lately.
+4. **Rank** everything you found and keep at most 3. Prefer, in order: a clear reason today over a weak one, a proven asset (top decile, strong reactions) over an untested one, and a play with a person attached over one without.
+5. **Cooldown.** For each pick, `list_plays` with its `asset_id`. Drop it if it was suggested in the last 30 days, or **done** for the same audience in the last 90 days. Skipped plays tell you something: `posted_recently` means wait longer, `wrong_tone` means change the angle, `not_relevant` means don't pair that hook and asset again.
+6. **People.** For each play, `find_amplifiers` and `get_audience_member` for the top few. Choose 1 to 4 actions across the dial.
+   - **Never** include anyone whose `consent` is `opted_out`.
+   - Use their `preferred_channel`. If it's `other` or missing, suggest a call with talking points.
+   - Write in their language: an LP whose `languages` is `["fr"]` gets French.
+   - Say why them in `why`, with the evidence: their segment, what they care about, when they were last contacted.
+   - A collab post is a follow-up: put the reconnect first and the collab after it with `follows` set to the reconnect's index.
+7. **Draft.** Before writing, `search_content` for 5 of the tenant's recent posts and match their voice: length, emoji, how they open, whether they use hashtags. Then:
+   - Public posts get a new caption every time, never the old one again. Same photo, fresh angle.
+   - 1:1 messages are short, personal and sound like a text from a friend. No "I hope this finds you well".
+   - Group messages say what you want from the group ("a comment in the first hour helps").
+   - Calls get 3 talking points, not a script.
+   - Never invent facts, numbers or quotes. A clip's `quote` is copied from the transcript.
+8. **Save** with `save_plays`: `{ "plays": [...] }`, best first. Rerunning the same day replaces the plays nobody has touched yet, so it's safe to run again.
+9. **Finish** with the notification and nothing else, because your last message is what lands on their phone:
+
+```
+<notification.title>
+<notification.body>
+<notification.url>
+```
+
+`save_plays` returns the `notification` for you. Don't add a preamble or a summary.
+
+## The play shape
+
+```json
+{
+  "rung": "timely",
+  "headline": "Demo Day is in 6 days. Time for the bench photo again",
+  "why_now": "Demo Day is next week and every founder in the batch is about to start raising.",
+  "trigger": { "kind": "moment", "label": "Demo Day", "url": null, "date": "2026-12-24" },
+  "asset": {
+    "id": "linkedin:abc123",
+    "title": "Sleeping on a bench in SF while raising Fund I",
+    "kind": "post",
+    "platform": "linkedin",
+    "url": "https://…",
+    "published_at": "2021-03-14T08:00:00Z",
+    "image_url": null,
+    "clip": null,
+    "evidence": "Your best post ever, about 4x your usual reactions"
+  },
+  "actions": [
+    {
+      "reach": "public",
+      "channel": "linkedin",
+      "audience_label": "Your LinkedIn",
+      "audience_member_id": null,
+      "segment": null,
+      "audience_size": null,
+      "why": "Same photo, new caption. Last posted 11 months ago.",
+      "draft": "…",
+      "follows": null
+    }
+  ]
+}
+```
+
+- `headline` is at most 90 characters and is the lock screen line. Say the hook and the asset: "Slush is in 2 weeks. Sophie was there with you last year".
+- `trigger.kind` is `moment`, `news`, `gap`, `evergreen`, `reconnect` or `none`.
+- `asset.clip` is `{ "start_ms", "end_ms", "quote" }` for a moment inside a long recording.
+- `evidence` uses real numbers from the store, or `null`. Never estimate them.
+
+## Writing style
+
+Informal, warm and short, like a sharp producer texting the host. No corporate language. No dashes in the middle of sentences.
+
+## Setting it up as a scheduled task
+
+In Claude, connect the store's MCP server, then create a scheduled task for 6:00 every day, Europe/London, with this prompt:
+
+> Run my morning plays.
+
+The notification Claude sends when the task finishes is the morning message. Replying in that conversation is how the host steers it. "Make the Sophie one less formal" gets a rewritten draft in the chat to copy. "Skip the bench photo, I posted it last month" gets the play skipped with `posted_recently` through `skip_play` (`PATCH /plays/:id`), so tomorrow's run remembers.
