@@ -1,6 +1,6 @@
 # Architecture
 
-> **Proposal, Day 35.** It sits beside [ontology.md](ontology.md), the extraction contract (version 0.1): that file says what a record looks like, this one says where records live, how agents find them and where the seams are. Samira owns the database structure and the ontology, so the tables below are a suggestion for her to react to.
+> **Proposal, Day 35.** It sits beside [ontology.md](ontology.md), the extraction contract (version 0.2): that file says what a record looks like, this one says where records live, how agents find them and where the seams are. Samira owns the database structure and the ontology, so the tables below are a suggestion for her to react to.
 
 ## Summary
 
@@ -95,25 +95,29 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 | Table | Columns |
 | --- | --- |
-| `topics` | `id`, `tenant_id`, `slug`, `label`, `aliases` (JSON, for French and English variants), `status` (`active` or `suggested`), `created_at`. The controlled list the contract refers to. Accepted `topic_suggestions` become rows here. |
+| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. OVNI's 25 starter topics live in `packages/ontology/src/topics.ts` and seed the first tenant. |
+| `shows` | `id` (slug), `tenant_id`, `label`, `language`. The values `asset.show` may take. OVNI's starter ids are `fault_lines`, `ovnis`, `other`. |
+| `relationships` | `id` (slug), `tenant_id`, `label`. The values `relationship_to_ovni` may take. A tenant's own list replaces OVNI's, and the validator takes both lists. |
 
 ### Content
 
 | Table | Columns |
 | --- | --- |
 | `works` | `id`, `tenant_id`, `kind`, `show`, `episode_number`, `title`, `language`, `text_hash`, `parent_work_id`. One piece of content across every platform it's on. Computed by the store. |
-| `assets` | The contract's Asset record, one row per item per platform. Primary key (`tenant_id`, `id`). Adds `work_id`. Columns for everything we filter or sort on: `kind`, `show`, `episode_number`, `language`, `platform`, `url`, `title`, `published_at`, `parent_id`, `guest`, `timeliness`, `tagged_by`, `tag_confidence`, `needs_review`, the latest metrics, `metrics_updated_at`, `rank_percentile`, `top_decile`. JSON columns: `keywords`, `topic_suggestions`, `missing_derivatives`, `audience_segments`. Plus `text`, `contract_version` and `updated_at`. |
+| `assets` | The contract's Asset record, one row per item per platform. Primary key (`tenant_id`, `id`). Adds `work_id`. Columns for everything we filter or sort on: `kind`, `show`, `episode_number`, `language`, `platform`, `url`, `title`, `published_at`, `parent_id`, `guest`, `timeliness`, `tagged_by`, `tag_confidence`, `needs_review`, the latest metrics, `metrics_updated_at`, `rank_percentile`, `top_decile`. JSON columns: `keywords`, `topic_suggestions`, `missing_derivatives`, `audience_segments`. The contract's `moments` are not a column: they load into `asset_moments`. Plus `text`, `contract_version` and `updated_at`. |
 | `asset_topics` | `tenant_id`, `asset_id`, `topic_id` |
+| `asset_moments` | `id`, `tenant_id`, `asset_id`, `ordinal`, `start_ms`, `end_ms`, `summary`, `clip_worthy`. The contract's moments: timed stretches of an episode, in order, with no overlap. |
+| `moment_topics` | `tenant_id`, `moment_id`, `topic_id`, `confidence`. At most two per moment. |
 | `asset_mentions` | `tenant_id`, `asset_id`, `name`, `type` (`person` or `company`), `role` (`guest` or `mentioned`), `audience_member_id` (null until resolved) |
 | `metric_snapshots` | `tenant_id`, `asset_id`, `captured_at`, one nullable column per contract metric. Never overwritten. |
-| `chunks` | `id`, `tenant_id`, `work_id`, `ordinal`, `kind` (`header` or `passage`), `text`, `start_ms`, `end_ms`, `speakers` (JSON), `embedded_at` |
+| `chunks` | `id`, `tenant_id`, `work_id`, `ordinal`, `kind` (`header` or `passage`), `text`, `start_ms`, `end_ms`, `speakers` (JSON), `moment_id` (nullable), `embedded_at`. A passage chunk gets the `moment_id` of the moment its time range falls in and inherits that moment's topics, so the keyword side of search can filter by topic through `moment_topics`. The vector side has no topic filter yet, because Vectorize metadata would need an array index. Chunks from a text with no timestamps have no moment. |
 | `chunks_fts` | FTS5 over `chunks.text`, tokenizer `unicode61 remove_diacritics 2` so "réseau" matches "reseau" |
 
 ### Audience
 
 | Table | Columns |
 | --- | --- |
-| `audience_members` | The contract's Audience member record. Primary key (`tenant_id`, `id`). Columns for the common fields: `segment`, `status`, `role`, `organisation`, `city`, `country`, `preferred_channel`, `last_contacted_at`, `can_amplify`, `consent`. JSON: `languages`, `relationship_to_ovni`, `owned_channels`, and `segment_fields` for the per-segment keys. Plus `card_text`, `card_embedded_at`, `contract_version`, `updated_at`. |
+| `audience_members` | The contract's Audience member record. Primary key (`tenant_id`, `id`). Columns for the common fields: `name`, `linkedin_url`, `segment`, `status`, `role`, `organisation`, `city`, `country`, `preferred_channel`, `last_contacted_at`, `can_amplify`, `consent`. JSON: `languages`, `relationship_to_ovni`, `owned_channels`, and `segment_fields` for the per-segment keys. Plus `card_text`, `card_embedded_at`, `contract_version`, `updated_at`. |
 | `audience_topics` | `tenant_id`, `audience_member_id`, `topic_id`, `source` (`declared` from the record, or `inferred` from engagement), `weight` |
 | `audience_fts` | FTS5 over role, organisation and the text in `segment_fields` |
 
@@ -271,8 +275,8 @@ What `workers/api/wrangler.jsonc` will need: `DB` (D1 `day35`), `VECTORS` (Vecto
 
 ## Open
 
-- **Audience members have no name in the contract.** Without one (or a public LinkedIn URL) we can't match a guest to a member, and an agent can't say who to contact. Proposal: add `name` and `linkedin_url` to the common fields. Neither is contact data, so the personal data rule still holds.
-- **The contract is OVNI shaped.** `show` and `relationship_to_ovni` are fixed enums. A second tenant needs shows and relationships as tenant data, the way topics already are.
+- **Resolved in contract 0.2:** audience members now carry `name` and `linkedin_url` (the match keys for guests), topics are records with English and French names, assets carry `moments` with topics, and `show` and `relationship_to_ovni` are tenant data rather than fixed enums. The tables above follow it.
+- **Still OVNI shaped:** the audience `segment` list and `partner_type` (`ovni_partner`) are fixed in the contract. A second tenant will want to shape those too.
 - **Do CMS transcripts carry timestamps?** If not, finding a clip by time needs our own transcription.
 - **How do we group platform copies into works?** First guess: same `show`, `episode_number` and `kind`, falling back to the same text, falling back to one work per asset. A `work_id` in the contract would be cleaner.
 - **Do agents run inside the API Worker per request, or as Agents SDK DOs per tenant with alarms?**
