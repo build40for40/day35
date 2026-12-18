@@ -31,6 +31,16 @@ const moment = z
   })
   .refine((m) => m.end_ms > m.start_ms, { message: "end_ms must be after start_ms", path: ["end_ms"] });
 
+const tagChange = z.strictObject({
+  at: z.iso.datetime(),
+  by: text,
+  /** Null when the change was to the whole asset's tags, otherwise the start of the moment it was made on. */
+  moment_start_ms: count.nullable(),
+  from: z.array(slug),
+  to: z.array(slug),
+});
+export type TagChange = z.infer<typeof tagChange>;
+
 const snapshot = z.strictObject(metrics).partial().extend({ captured_at: z.iso.datetime() });
 
 const AUDIO_VIDEO_KINDS = ["episode", "short", "highlight_video"];
@@ -40,7 +50,11 @@ function duplicates(values: readonly string[]): string[] {
   return values.filter((value, index) => values.indexOf(value) !== index);
 }
 
-function build(rank: { rank_percentile: z.ZodType<number | null>; top_decile: z.ZodType<boolean | null> }) {
+function build(extra: {
+  rank_percentile: z.ZodType<number | null>;
+  top_decile: z.ZodType<boolean | null>;
+  tag_history: z.ZodType<TagChange[]>;
+}) {
   return z
     .strictObject({
       contract_version: z.literal(CONTRACT_VERSION),
@@ -63,37 +77,50 @@ function build(rank: { rank_percentile: z.ZodType<number | null>; top_decile: z.
       people_mentioned: z.array(text),
       companies_mentioned: z.array(text),
 
-      topics: z.array(text).max(3),
+      topics: z.array(z.strictObject({ topic: slug, confidence: z.number().min(0).max(1) })).max(3),
+      /** Which version of the tenant's topic list these tags were made against, so a split shows what needs re-tagging. */
+      topic_list_version: z.number().int().min(1),
+      /** Narrows `kind` and `platform`. Null, or a value from the tenant's sub-lists whose parent is this record's own value. */
+      sub_kind: slug.nullable(),
+      sub_platform: slug.nullable(),
       topic_suggestions: z.array(text),
       keywords: z.array(text).max(10),
       timeliness,
       missing_derivatives: z.array(kind),
       audience_segments: z.array(segment),
       tagged_by: taggedBy,
+      /** The lowest confidence among `topics`. 0 for an agent that found no topic, 1 for a human tag. Derived, and checked. */
       tag_confidence: z.number().min(0).max(1),
       needs_review: z.boolean(),
+      /** Changes a person made to the tags. Computed by the store, so an extractor writes []. */
+      tag_history: extra.tag_history,
 
       ...metrics,
       metrics_updated_at: z.iso.datetime().nullable(),
-      rank_percentile: rank.rank_percentile,
-      top_decile: rank.top_decile,
+      rank_percentile: extra.rank_percentile,
+      top_decile: extra.top_decile,
       metric_snapshots: z.array(snapshot),
     })
     .superRefine((asset, ctx) => {
       const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
 
-      const expectedReview = asset.tagged_by === "agent" && asset.tag_confidence < REVIEW_THRESHOLD;
+      const confidences = asset.topics.map((t) => t.confidence);
+      const lowest = confidences.length > 0 ? Math.min(...confidences) : asset.tagged_by === "human" ? 1 : 0;
+      if (asset.tag_confidence !== lowest) issue("tag_confidence", `must be the lowest topic confidence, ${lowest}`);
+      const expectedReview = asset.tagged_by === "agent" && (asset.topics.length === 0 || lowest < REVIEW_THRESHOLD);
       if (asset.needs_review !== expectedReview) {
-        issue("needs_review", `must be ${expectedReview} when tagged_by is ${asset.tagged_by} and tag_confidence is ${asset.tag_confidence}`);
+        issue("needs_review", `must be ${expectedReview} when tagged_by is ${asset.tagged_by} and the lowest topic confidence is ${lowest}`);
       }
-      if (asset.tagged_by === "human" && asset.tag_confidence !== 1) issue("tag_confidence", "must be 1 for human tags");
+      if (asset.tagged_by === "human" && confidences.some((c) => c !== 1)) issue("topics", "every human tag must have confidence 1");
+      const repeatedTopics = duplicates(asset.topics.map((t) => t.topic));
+      if (repeatedTopics.length > 0) issue("topics", `has duplicates: ${[...new Set(repeatedTopics)].join(", ")}`);
 
       if (asset.parent_id !== null && asset.missing_derivatives.length > 0) {
         issue("missing_derivatives", "only source assets (parent_id null) can list missing derivatives");
       }
       if (asset.parent_id === asset.id) issue("parent_id", "an asset cannot be its own parent");
 
-      for (const key of ["people_mentioned", "companies_mentioned", "topics", "topic_suggestions", "keywords", "audience_segments", "missing_derivatives"] as const) {
+      for (const key of ["people_mentioned", "companies_mentioned", "topic_suggestions", "keywords", "audience_segments", "missing_derivatives"] as const) {
         const repeated = duplicates(asset[key]);
         if (repeated.length > 0) issue(key, `has duplicates: ${[...new Set(repeated)].join(", ")}`);
       }
@@ -134,13 +161,14 @@ function build(rank: { rank_percentile: z.ZodType<number | null>; top_decile: z.
     });
 }
 
-/** What an extractor writes: the store computes the rank fields, so they must be null. */
-export const ExtractedAssetSchema = build({ rank_percentile: z.null(), top_decile: z.null() });
+/** What an extractor writes: the store computes the rank fields and the tag history, so they must be null and empty. */
+export const ExtractedAssetSchema = build({ rank_percentile: z.null(), top_decile: z.null(), tag_history: z.array(tagChange).max(0) });
 
-/** What the store holds: the same record with its computed rank fields filled in. */
+/** What the store holds: the same record with its computed rank fields and tag history filled in. */
 export const StoredAssetSchema = build({
   rank_percentile: z.number().min(0).max(100).nullable(),
   top_decile: z.boolean().nullable(),
+  tag_history: z.array(tagChange),
 });
 
 export type ExtractedAsset = z.infer<typeof ExtractedAssetSchema>;

@@ -1,0 +1,27 @@
+{
+  "name": "@day35/enrich",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Voyage embeddings and reranking, TypeSafe judgments and Haiku chunk summaries for the content store.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "probe": "node scripts/probe.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@day35/ontology": "workspace:*",
+    "@typesafe-ai/sdk": "^0.7.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
