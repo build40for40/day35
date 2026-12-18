@@ -1,7 +1,15 @@
 [
   {
-    "id": "vibe_coding_craft",
+    "id": "building_with_ai",
     "parent_id": null,
+    "label_en": "Building with AI",
+    "label_fr": "Construire avec l'IA",
+    "belongs": "How the team uses AI to build: the craft of directing it, the tools and models chosen, and assistants that remember or talk. Use a sub-topic whenever one fits.",
+    "not_belongs": "What is being built or how it is defined, which is product_definition."
+  },
+  {
+    "id": "vibe_coding_craft",
+    "parent_id": "building_with_ai",
     "label_en": "How we build with AI",
     "label_fr": "Comment on construit avec l'IA",
     "belongs": "How people build software by directing AI: prompting, working with an agent, what works, what goes wrong and how to steer it. Includes non-coders learning to do it.",
@@ -9,7 +17,7 @@
   },
   {
     "id": "ai_tools_models",
-    "parent_id": null,
+    "parent_id": "building_with_ai",
     "label_en": "AI tools and models",
     "label_fr": "Outils et modèles d'IA",
     "belongs": "Which AI tools and models were used (assistants, coding agents, voice, image, video) and what each was good or bad at, including credits and costs.",
@@ -80,8 +88,16 @@
     "not_belongs": null
   },
   {
-    "id": "form_factors",
+    "id": "making_it_real",
     "parent_id": null,
+    "label_en": "Making it real",
+    "label_fr": "Le rendre réel",
+    "belongs": "The practical parts that turn an idea into something that runs: the data and APIs it depends on, the form it takes and getting it online. Use a sub-topic whenever one fits.",
+    "not_belongs": "How it looks, which is design_brand."
+  },
+  {
+    "id": "form_factors",
+    "parent_id": "making_it_real",
     "label_en": "Choosing a form factor",
     "label_fr": "Choisir un format",
     "belongs": "Why an app is a web page, phone app, WhatsApp assistant, browser extension, command line tool or voice agent, and what each form factor changes about the build.",
@@ -89,7 +105,7 @@
   },
   {
     "id": "ai_agents",
-    "parent_id": null,
+    "parent_id": "building_with_ai",
     "label_en": "Agents, memory and voice",
     "label_fr": "Agents, mémoire et voix",
     "belongs": "Building assistants that remember people, take actions or talk out loud: memory, tools, guard rails, voice calls.",
@@ -97,7 +113,7 @@
   },
   {
     "id": "data_and_apis",
-    "parent_id": null,
+    "parent_id": "making_it_real",
     "label_en": "Data and APIs",
     "label_fr": "Données et API",
     "belongs": "Finding, licensing and connecting data sources and APIs the app depends on: which source, how reliable, what it costs, how to get it.",
@@ -105,15 +121,23 @@
   },
   {
     "id": "shipping_infra",
-    "parent_id": null,
+    "parent_id": "making_it_real",
     "label_en": "Shipping it live",
     "label_fr": "Mettre en ligne",
     "belongs": "Getting the app online and keeping it running: hosting, repos, CI, domains, payments, email, sign-in, secrets, deploy problems.",
     "not_belongs": null
   },
   {
-    "id": "build_failures",
+    "id": "how_it_went",
     "parent_id": null,
+    "label_en": "How it went",
+    "label_fr": "Comment ça s'est passé",
+    "belongs": "What happened as the day played out: what broke and what was learned, and what was shown and what people said. Use a sub-topic whenever one fits.",
+    "not_belongs": "The plan for the build, which is product_definition."
+  },
+  {
+    "id": "build_failures",
+    "parent_id": "how_it_went",
     "label_en": "Failures and lessons",
     "label_fr": "Échecs et leçons",
     "belongs": "What broke, what was cut, bugs found live, what the team would do differently, and honest verdicts on the day.",
@@ -121,15 +145,23 @@
   },
   {
     "id": "demo_results",
-    "parent_id": null,
+    "parent_id": "how_it_went",
     "label_en": "Demo and results",
     "label_fr": "Démo et résultats",
     "belongs": "Showing the finished app, what it does, who tried it and what they said, what shipped and what did not.",
     "not_belongs": null
   },
   {
-    "id": "problem_story",
+    "id": "the_people",
     "parent_id": null,
+    "label_en": "The people",
+    "label_fr": "Les personnes",
+    "belongs": "The humans in the day: whose problem it is, the special guest and how first-time builders experience it. Use a sub-topic whenever one fits.",
+    "not_belongs": "The series team and its plans, which is the_series_itself."
+  },
+  {
+    "id": "problem_story",
+    "parent_id": "the_people",
     "label_en": "The problem and who owns it",
     "label_fr": "Le problème et son propriétaire",
     "belongs": "The conversation with the person whose problem it is: who has it, why it matters to them, what they do today and what a good answer looks like.",
@@ -137,7 +169,7 @@
   },
   {
     "id": "guest_story",
-    "parent_id": null,
+    "parent_id": "the_people",
     "label_en": "The guest's story",
     "label_fr": "L'histoire de l'invité",
     "belongs": "The special guest's background, work and how they came to the problem.",
@@ -145,23 +177,39 @@
   },
   {
     "id": "first_time_builders",
-    "parent_id": null,
+    "parent_id": "the_people",
     "label_en": "First time building",
     "label_fr": "Première fois",
     "belongs": "The feelings and surprises of someone building with AI for the first time: fear, doubt, the moment it clicks, what they would tell a beginner.",
     "not_belongs": null
   },
   {
-    "id": "unlocks_sponsors",
+    "id": "startup_and_money",
     "parent_id": null,
+    "label_en": "Startup and money",
+    "label_fr": "Startup et argent",
+    "belongs": "The business side: startup strategy and pitching, and how unlocks, sponsors and supporters work. Use a sub-topic whenever one fits.",
+    "not_belongs": "Investment or donations, which the community does not take."
+  },
+  {
+    "id": "unlocks_sponsors",
+    "parent_id": "startup_and_money",
     "label_en": "Unlocks, sponsors and supporters",
     "label_fr": "Déblocages, sponsors et soutiens",
     "belongs": "How the pay-to-unlock mechanic works, who pays and why, sponsors and supporters (office space, credits, a CTO for a day), and what they get back.",
     "not_belongs": "Investment or donations, which the community does not take."
   },
   {
-    "id": "behind_the_series",
+    "id": "the_series_itself",
     "parent_id": null,
+    "label_en": "The series itself",
+    "label_fr": "La série elle-même",
+    "belongs": "The 40 for 40 series as a thing in its own right: the content made about it, the team and plans behind it, and running the live stream. Use a sub-topic whenever one fits.",
+    "not_belongs": "What the day's app is, which is product_definition."
+  },
+  {
+    "id": "behind_the_series",
+    "parent_id": "the_series_itself",
     "label_en": "Behind the series",
     "label_fr": "Les coulisses de la série",
     "belongs": "The team, the schedule, the rules, the plan for the 40 days, why it exists, and where it is going. Includes community, press and public reactions.",
@@ -169,7 +217,7 @@
   },
   {
     "id": "series_content",
-    "parent_id": null,
+    "parent_id": "the_series_itself",
     "label_en": "Making the series' own content",
     "label_fr": "Créer le contenu de la série",
     "belongs": "Making the content about the series: shorts, footage, the daily letter, social posts, thumbnails, and briefing someone to make them.",
@@ -177,7 +225,7 @@
   },
   {
     "id": "startup_strategy",
-    "parent_id": null,
+    "parent_id": "startup_and_money",
     "label_en": "Startup strategy and pitching",
     "label_fr": "Stratégie de startup et pitch",
     "belongs": "Talking about startups in general: strategy, pitching, fundraising, positioning an idea, or whether the series itself could become a company.",
@@ -185,7 +233,7 @@
   },
   {
     "id": "stream_production",
-    "parent_id": null,
+    "parent_id": "the_series_itself",
     "label_en": "Running the live stream",
     "label_fr": "Produire le live",
     "belongs": "The mechanics of going live: OBS, screens, links, audio, chat, timing, and setup problems on air.",
