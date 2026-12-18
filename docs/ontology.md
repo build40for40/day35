@@ -11,7 +11,7 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 - The store holds **published assets only**. Drafts, raw files and anything not live on a platform MUST NOT be extracted.
 - One asset record is **one published item on one platform**. The same episode on YouTube and on Spotify is two records.
 - There are two record types: **Asset** (with its analytics) and **Audience member**. Assets come from the CMS. Audience members come from the CRM or other lists, and this contract covers their shape too.
-- The contract is **structure only**. Each tenant (a fund, a network, anyone who publishes) brings its own shows, relationships and topics as data. See [Tenant lists](#tenant-lists).
+- The contract is **structure only**. Each tenant (a fund, a network, anyone who publishes) brings its own shows, relationships and topics as data. See [Tenant lists](#tenant-lists). To build a tenant's lists from scratch, for any kind of content, follow [the method](ontology-method.md).
 
 ## Conventions
 
@@ -252,7 +252,7 @@ Three lists, plus the optional [sub-lists](#sub-lists), belong to each tenant, n
 
 Ids MUST be unique within a list. A relationship list SHOULD include `none`, the one id the contract gives a meaning: no relationship.
 
-A seed is a folder `seeds/<tenant>/` with one JSON file per list, `topics.json`, `shows.json` and `relationships.json`, each an array of records in the shapes above. [`seeds/ovni/`](../seeds/ovni) is an example. For instance:
+A seed is a folder `seeds/<tenant>/` with one JSON file per list, `topics.json`, `shows.json` and `relationships.json`, each an array of records in the shapes above. [`seeds/ovni/`](../seeds/ovni) and [`seeds/40for40/`](../seeds/40for40) are examples, and [the method](ontology-method.md) says how a new one is made. A test checks that every seed folder is valid. For instance:
 
 ```json
 [{ "id": "example_show", "label": "Example Show", "language": "en" }]
@@ -327,7 +327,8 @@ Not written yet. It needs a sample of the CMS schema. The first extraction run s
 ## Open questions
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
-2. Who signs off a tenant's topic list, and how a tenant adds a topic.
+2. Who signs off a tenant's topic list, and how a tenant adds a topic. The method proposes one named owner and a proposed diff for every change, see [Govern it](ontology-method.md#7-govern-it).
 3. Is there a CRM to hold audience data, or do we start our own?
 4. Which platforms can we pull analytics from first, and how often?
 5. Is `0.7` the right review threshold for agent tags?
+6. Should audience segments and topic languages become tenant lists too? See [Known limits](ontology-method.md#known-limits).

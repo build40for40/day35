@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "schema": "node scripts/generate-schema.ts",
-    "validate": "node src/cli.ts"
+    "validate": "node src/cli.ts",
+    "brief": "node src/brief-cli.ts"
   },
   "dependencies": {
     "zod": "^4.1.0"

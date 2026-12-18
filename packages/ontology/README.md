@@ -8,6 +8,17 @@ The machine-checkable version of [`docs/ontology.md`](../../docs/ontology.md). T
 
 The package holds structure only. A tenant's own topics, shows and relationships are data, kept in `seeds/<tenant>/` at the repo root or loaded by the tenant, and the validator takes them as arguments.
 
+## Make the tagging brief
+
+To onboard a tenant, turn its topic list into the brief an agent reads before tagging a transcript (see [the method](../../docs/ontology-method.md)):
+
+```bash
+pnpm --filter @day35/ontology brief --tenant "Acme" --about "Who they are and what the content is." \
+  --topics seeds/<tenant>/topics.json --version 1 [--transcript-note "Speakers are not labelled."]
+```
+
+It prints markdown. The rules in it are the same for every tenant. Only the description and the topic list change. A test checks that every folder in `seeds/` holds valid lists.
+
 ## Check an extraction
 
 An extractor writes JSON Lines, one record per line. Check it with:
