@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fundraising",
+    "parent_id": null,
+    "label_en": "Fundraising",
+    "label_fr": "Levée de fonds",
+    "belongs": "Raising money from investors: rounds, terms, picking investors.",
+    "not_belongs": "Revenue, sales or grants."
+  },
+  {
+    "id": "hiring",
+    "parent_id": null,
+    "label_en": "Hiring",
+    "label_fr": "Recrutement",
+    "belongs": "Finding, hiring and keeping people, especially early engineers.",
+    "not_belongs": "Fundraising or customers."
+  },
+  {
+    "id": "deeptech",
+    "parent_id": null,
+    "label_en": "Deep tech",
+    "label_fr": "Deep tech",
+    "belongs": "Science-based startups, lab spinouts, hardware and quantum.",
+    "not_belongs": null
+  }
+]

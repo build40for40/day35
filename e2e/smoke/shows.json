@@ -1,0 +1,12 @@
+[
+  {
+    "id": "example_show",
+    "label": "The Example Show",
+    "language": "en"
+  },
+  {
+    "id": "le_show",
+    "label": "Le Show Exemple",
+    "language": "fr"
+  }
+]
