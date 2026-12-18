@@ -129,12 +129,17 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 | `audience_topics` | `tenant_id`, `audience_member_id`, `topic_id`, `source` (`declared` from the record, or `inferred` from engagement), `weight` |
 | `audience_fts` | FTS5 over role, organisation and the text in `segment_fields` |
 
+### Log
+
+| Table | Columns |
+| --- | --- |
+| `events` | `id`, `tenant_id`, `type`, `asset_id`, `audience_member_id`, `actor`, `payload` (JSON), `occurred_at`. A log of contacts and sends. `log_contact` writes `type = 'contact'` with the channel and note in `payload` (migration `0004_store.sql`, beside `tag_changes`). |
+
 ### Later, with Unipile
 
 | Table | Columns |
 | --- | --- |
 | `engagements` | `id`, `tenant_id`, `asset_id`, `audience_member_id`, `kind` (reaction, comment, share, reply), `occurred_at` |
-| `events` | `id`, `tenant_id`, `type`, `asset_id`, `audience_member_id`, `actor`, `payload` (JSON), `occurred_at`. A log of contacts and sends. |
 
 ### Vectorize
 
@@ -267,13 +272,18 @@ Tagging isn't a store step: records arrive tagged by whoever extracted them, wit
 
 ### 4. Store
 
+Built in `workers/api/src/store/`. Every route answers 401 without an API key or session.
+
 | Route | Does |
 | --- | --- |
-| `GET /assets`, `GET /assets/:id` | List with filters; one asset with its work, its other platforms, its derivatives and its metric history |
-| `PATCH /assets/:id` | A human confirms or fixes tags, which sets `tagged_by` to `human` and clears `needs_review` |
-| `GET /works?missing_platform=spotify` | Works that are out somewhere but missing from a platform |
-| `GET /audience`, `GET /audience/:id`, `PATCH /audience/:id` | Members with filters; one member with topics and mentions; record a contact |
-| `GET /topics`, `POST /topics`, `PATCH /topics/:id` | The tenant's vocabulary; accept or reject suggestions |
+| `GET /assets`, `GET /assets/:id` | List with filters (`show`, `kind`, `platform`, `language`, `topic`, `work_id`, `needs_review`, `top_decile`, `published_after`, `published_before`, `q`); one asset with its work, its other platforms, its parent and derivatives, moments, mentions, metric history and tag history |
+| `PATCH /assets/:id` | `{ topics: [{ id, confidence? }], tagged_by?, by? }`. A human confirms or fixes tags, which sets `tagged_by` to `human` and clears `needs_review`; an agent's tags below 0.7 are flagged for review. Each change lands in `tag_changes`. |
+| `GET /works?missing_platform=spotify` | Works with every platform they're on and `missing_platforms`: platforms at least half (and at least two) of the show's works of that kind are on |
+| `GET /audience`, `GET /audience/:id`, `PATCH /audience/:id` | Members with filters (`segment`, `consent`, `can_amplify`, `topic`, `relationship`, `not_contacted_days`, `q`); one member with topics, mentions and contacts; record a contact `{ contacted_at?, channel?, asset_id?, note?, by? }`, which logs an `events` row and moves `last_contacted_at` forward. Refused for anyone `opted_out`. |
+| `GET /topics`, `POST /topics`, `PATCH /topics/:id`, `DELETE /topics/:id` | The tenant's vocabulary with usage counts; add a topic (`active` or `suggested`); accept a suggestion with `{ "status": "active" }`, which raises `topic_list_version`; reject a suggested one |
+| `GET /work-matches`, `PATCH /work-matches` | The `review` band of `work_matches`; settle a pair with `{ asset_id, candidate_asset_id, decision: "linked" \| "separate" }`. `linked` moves the asset into the candidate's work and queues both; either way `decided_by` becomes `human`. |
+| `GET /gaps?types=` | `missing_platform`, `missing_derivative`, `not_reposted` (top decile with nothing new out in `repost_days`, default 90) and `not_contacted` (can amplify, not contacted in `contact_days`, default 60) |
+| `GET /related?asset_id= \| work_id= \| audience_member_id=` | Works sharing topics or people, a shared person counting double |
 
 ### 5. Search
 
@@ -284,7 +294,7 @@ Tagging isn't a store step: records arrive tagged by whoever extracted them, wit
 
 ### 6. Agent tools
 
-Thin wrappers over seams 4 and 5, scoped to the caller's tenant. They can be served as MCP from the same Worker once the routes exist.
+Served over MCP at `POST /mcp` (Streamable HTTP) from the API Worker, in `workers/api/src/mcp/`. It's stateless: each request builds a fresh server for the tenant of the API key, with `createMcpHandler` from `@modelcontextprotocol/server`, so there's no session and no Durable Object. The tools call the store and search code in process, never over HTTP, and search tools answer with a tool error while `VOYAGE_API_KEY` is missing.
 
 There's no `describe_schema` tool. The schema is fixed and versioned in `packages/ontology`, which already exports JSON Schema, so each tool's input and output schemas are generated from it and the agent learns every field and enum from the tool definitions themselves. The one part that varies per tenant, the topic list (and shows, once there's a second tenant), is written into the tools' enums when we build the tool list for that tenant. A `list_topics` lookup only earns its place if the list grows past what fits in a tool definition.
 
@@ -294,12 +304,14 @@ There's no `describe_schema` tool. The schema is fixed and versioned in `package
 | `get_asset` | `GET /assets/:id` | Full detail: every platform, derivatives, metrics |
 | `find_amplifiers` | `POST /search/audience` | Who should push this, and why |
 | `get_audience_member` | `GET /audience/:id` | Segment, topics, channels, last contact |
-| `related` | D1 queries | Works that share topics or people with a given work or member |
-| `list_gaps` | `GET /works`, `GET /assets`, `GET /audience` | Missing platforms, missing derivatives, top decile work not reposted lately, members not contacted lately |
+| `related` | `GET /related` | Works that share topics or people with a given asset, work or member |
+| `list_gaps` | `GET /gaps` | Missing platforms, missing derivatives, top decile work not reposted lately, members not contacted lately |
 | `update_tags` | `PATCH /assets/:id` | Writes tags with provenance and confidence, flagged for review below the threshold |
 | `log_contact` | `PATCH /audience/:id` | Records that someone was contacted |
 
-The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process with the caller's own `Authorization` header, falling back to `PLAYS_TOKEN` for saving, so they keep working once the plays routes read the tenant from the key. Until then the plays are the demo tenant's, whoever calls. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+
+The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions and the server's instructions.
 
 ### 7. Later: the feedback loop
 

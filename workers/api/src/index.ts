@@ -1,5 +1,13 @@
-import { handleAuth, withSession } from "./auth/index.ts";
+import { createVoyage } from "@day35/enrich";
+import { handleAuth, requireTenant, withSession, type AuthEnv } from "./auth/index.ts";
+import { readCookie, SESSION_COOKIE } from "./auth/session.ts";
+import { handleImport } from "./import/routes.ts";
+import { handleMcp } from "./mcp/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
+import { handleSearch, vectorizeIndex, type SearchServices } from "./search/index.ts";
+import { handleStore } from "./store/index.ts";
+
+type ApiEnv = PlaysEnv & AuthEnv & { VOYAGE_API_KEY?: string };
 
 const API = "/day35/api";
 
@@ -15,13 +23,38 @@ function withCors(request: Request, response: Response): Response {
   if (!origin || !DEV_ORIGINS.has(origin)) return response;
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", origin);
-  headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   headers.set("Vary", "Origin");
   return new Response(response.body, { status: response.status, headers });
 }
 
-async function route(request: Request, env: PlaysEnv): Promise<Response> {
+// Everything here needs a tenant, from an API key or the session cookie.
+const TENANT_ROUTES = /^\/(mcp|import|vocabulary|search|assets|works|audience|topics|work-matches|gaps|related)(\/|$)/;
+
+const searchServices = (env: ApiEnv): SearchServices | null =>
+  env.VOYAGE_API_KEY ? { ...createVoyage({ apiKey: env.VOYAGE_API_KEY }), vectors: vectorizeIndex(env.VECTORS) } : null;
+
+async function tenantRoute(request: Request, route: string, env: ApiEnv): Promise<Response | null> {
+  if (!TENANT_ROUTES.test(route)) return null;
+  // With no credentials at all it's a 401 even while sign-in is off, so agents and bridges know to send a key.
+  if (!request.headers.has("Authorization") && !readCookie(request, SESSION_COOKIE)) {
+    return json({ error: "Send an API key as Authorization: Bearer <key>, or sign in" }, 401);
+  }
+  const auth = await requireTenant(request, env);
+  if (auth instanceof Response) return auth;
+  const { tenantId } = auth;
+
+  if (route === "/mcp") return handleMcp({ env, tenantId, request, search: searchServices(env) });
+  if (route.startsWith("/search/")) {
+    const services = searchServices(env);
+    if (!services) return json({ error: "Search isn't switched on yet" }, 503);
+    return handleSearch(request, route, env, tenantId, services);
+  }
+  return (await handleImport(request, route, env, tenantId)) ?? (await handleStore(request, route, env, tenantId));
+}
+
+async function route(request: Request, env: ApiEnv): Promise<Response> {
   const { pathname } = new URL(request.url);
   const route = pathname.startsWith(API) ? pathname.slice(API.length) || "/" : null;
 
@@ -32,6 +65,8 @@ async function route(request: Request, env: PlaysEnv): Promise<Response> {
     if (auth) return auth;
     const plays = await handlePlays(request, route, env);
     if (plays) return plays;
+    const tenant = await tenantRoute(request, route, env);
+    if (tenant) return tenant;
   }
 
   return json({ error: "Not found" }, 404);
@@ -46,4 +81,4 @@ export default {
   async queue(batch): Promise<void> {
     batch.retryAll({ delaySeconds: 3600 });
   },
-} satisfies ExportedHandler<PlaysEnv>;
+} satisfies ExportedHandler<ApiEnv>;
