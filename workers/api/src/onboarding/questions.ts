@@ -38,7 +38,7 @@ export const QUESTIONS = [
     id: "questions",
     question: "What do you wish you could ask your back catalogue?",
     hint: "Like “which episode should I repost now this is in the news?” or “who should hear about this clip?”",
-    use: "What the topic list has to make findable, and what the morning plays should chase.",
+    use: "What the topic list has to make findable, and what the Noon Post should chase.",
   },
   {
     id: "people",

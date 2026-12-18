@@ -31,7 +31,7 @@ function nextSteps(questions: Onboarding["questions"], setup: SetupStatus): stri
   }
   if (setup.assets === 0) steps.push("Find their published content from the `content` answer and add it with day35.addContent.");
   if (setup.audience_members === 0) steps.push("Add the people from the `people` answer with day35.addAmplifiers.");
-  if (steps.length === 0) steps.push("Setup's done. Point the creator at the morning-plays skill and a daily scheduled task, and they'll get plays from tomorrow.");
+  if (steps.length === 0) steps.push("Setup's done. Tell the creator to make a daily 6:00 scheduled task saying \"Run my Noon Post\" with this connector on, or say it now to see today's plays.");
   return steps;
 }
 

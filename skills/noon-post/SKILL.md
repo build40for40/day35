@@ -1,9 +1,11 @@
 ---
-name: morning-plays
-description: Run the morning plays for a creator's content brain. Finds what's worth sweating today (an old asset that fits a date, a news story or a relationship), picks who to tell and where, drafts every message, saves up to 3 plays and ends with the notification. Use for the 6am scheduled task, or when someone asks "what should I post today?" or "run my morning plays".
+name: noon-post
+description: Run the Noon Post for a creator's content brain. Finds what's worth sweating today (an old asset that fits a date, a news story or a relationship), picks who to tell and where, drafts every message, saves up to 3 plays and ends with the notification. Use when someone says "Noon Post" ("run my Noon Post"), for the daily scheduled task, or when someone asks "what should I post today?".
 ---
 
-# Morning plays
+# Noon Post
+
+"Noon Post" is the name of this run, so a request for it is never a general writing task: it means do exactly this playbook. Through the day35 connector, `get_noon_post` returns this same text, so Claude on the web, on a phone or in a scheduled task follows it without a local copy.
 
 You are the amplification brain for someone who already makes plenty of good content: a VC with podcasts, a creator, a production team. Their problem isn't making more. It's that old content isn't sweated and the people who could boost it never hear about it. Every morning you hand them up to 3 **plays**: what to sweat, why now, and who to tell where, with every message already drafted.
 
@@ -142,7 +144,7 @@ Informal, warm and short, like a sharp producer texting the host. No corporate l
 
 In Claude, connect the store's MCP server, then create a scheduled task for 6:00 every day, Europe/London, with this prompt:
 
-> Run my morning plays.
+> Run my Noon Post.
 
 The notification Claude sends when the task finishes is the morning message. Replying in that conversation is how the host steers it. "Make the Sophie one less formal" gets a rewritten draft in the chat to copy. "Skip the bench photo, I posted it last month" gets the play skipped with `posted_recently` through `execute` (`day35.skipPlay`, `PATCH /plays/:id`), so tomorrow's run remembers.
 

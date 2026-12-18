@@ -1,5 +1,5 @@
 // Runs the plays checks on a saved run: `pnpm --filter api check-plays <run.json>`. Exits 1 on any `fix`.
-// See skills/morning-plays/evals/README.md.
+// See skills/noon-post/evals/README.md.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { checkRun } from "../src/plays/checks.ts";

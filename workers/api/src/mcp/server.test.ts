@@ -42,9 +42,17 @@ async function toolError(tenant: StoreTenant, name: string, args: Record<string,
   return result.content[0]!.text;
 }
 
-const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "list_notes", "get_onboarding", "list_members", "list_invites"];
+const READ_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "list_occasions", "list_plays", "list_notes", "get_noon_post", "get_onboarding", "list_members", "list_invites"];
 
 describe("MCP server", () => {
+  it("hands over the Noon Post playbook, and says so in its instructions", async () => {
+    const tenant = await seedStore();
+    const { playbook } = await tool<{ playbook: string }>(tenant, "get_noon_post", {});
+    expect(playbook).toContain("name: noon-post");
+    const init = await mcp<{ instructions: string }>(tenant, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
+    expect(init.instructions).toContain("get_noon_post");
+  });
+
   it("lists the read tools and one execute tool, with the tenant's topics in the search filter", async () => {
     const tenant = await seedStore();
     const { tools } = await mcp<{ tools: (Tool & { annotations?: { readOnlyHint?: boolean } })[] }>(tenant, "tools/list");

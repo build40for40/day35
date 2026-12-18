@@ -4,6 +4,7 @@ import { SearchError } from "../search/index.ts";
 import { MemberError } from "../members/members.ts";
 import { StoreError } from "../store/index.ts";
 import { EXECUTE_ANNOTATIONS, executeDescription, executeInput, renderScriptRun, runScript } from "./execute.ts";
+import { NOON_POST_INSTRUCTION, registerNoonPostPrompt } from "./noon-post.ts";
 import { registerOnboardPrompt } from "./onboarding.ts";
 import { operations, type McpContext } from "./operations.ts";
 import { PlaysError } from "./plays.ts";
@@ -40,6 +41,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
         "Everything is scoped to the creator whose account or API key you connected with. Nothing here sends a message to anyone.",
         "Look things up with the read tools. Save through execute, whose script calls day35.* and can chain several steps in one call.",
         "If their space is new or they ask to set it up, call get_onboarding and follow its `next` steps.",
+        NOON_POST_INSTRUCTION,
         `Their topics: ${topicList}.`,
       ].join(" "),
     },
@@ -68,6 +70,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   );
 
   registerOnboardPrompt(server);
+  registerNoonPostPrompt(server);
 
   return server;
 }

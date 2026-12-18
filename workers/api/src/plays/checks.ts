@@ -2,7 +2,7 @@ import { LINK, type NewRun } from "./schema.ts";
 
 // The host's feedback, turned into checks a saved run must pass. The schema refuses what can't be shown at all;
 // these catch what can be shown but reads badly. Each rule is a lesson from a morning, kept so it never comes back.
-// The judged half (would a founder find this annoying?) lives in skills/morning-plays/evals/.
+// The judged half (would a founder find this annoying?) lives in skills/noon-post/evals/.
 
 export type Check = {
   /** Index of the play in the run, and of the action when it's about one. */

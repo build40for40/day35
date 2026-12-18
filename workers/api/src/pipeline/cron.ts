@@ -3,7 +3,7 @@ import { embedChunks, embedMembers } from "./embed.ts";
 import { recomputeRanks } from "./ranks.ts";
 import type { PipelineServices } from "./services.ts";
 
-/** 04:30 UTC: 04:30 in London in winter and 05:30 in summer, both before the 06:00 morning plays. */
+/** 04:30 UTC: 04:30 in London in winter and 05:30 in summer, both before the 06:00 Noon Post. */
 export const DAILY_CRON = "30 4 * * *";
 
 const EMBED_LIMIT = 500;

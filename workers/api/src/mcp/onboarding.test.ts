@@ -28,7 +28,7 @@ describe("onboarding over MCP", () => {
   it("offers an onboard prompt", async () => {
     const space = await newSpace();
     const { prompts } = await mcp<{ prompts: { name: string }[] }>(space, "prompts/list");
-    expect(prompts.map((p) => p.name)).toEqual(["onboard"]);
+    expect(prompts.map((p) => p.name).sort()).toEqual(["noon_post", "onboard"]);
     const { messages } = await mcp<{ messages: { content: { text: string } }[] }>(space, "prompts/get", { name: "onboard" });
     expect(messages[0]!.content.text).toMatch(/get_onboarding/);
   });

@@ -22,7 +22,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 - `packages/chunker`: splits a work's text into a header and passages, with character positions always and timings only when the text has them.
 - `packages/enrich`: Voyage embeddings and reranking, TypeSafe judgments (chunk topics, work matching) and Haiku chunk summaries, used by the ingest pipeline and search.
 - `e2e/smoke`: a fake tenant fixture and a script that loads it into the live API and runs searches. See its README.
-- `skills/morning-plays`: the playbook the morning Claude scheduled task runs. It decides what to sweat, who to tell and drafts every message, then saves plays through the API.
+- `skills/noon-post`: the Noon Post, the playbook the daily Claude scheduled task runs ("Run my Noon Post"). The MCP server serves it as `get_noon_post`, from a copy made by `pnpm --filter api playbook`. It decides what to sweat, who to tell and drafts every message, then saves plays through the API.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
@@ -59,7 +59,7 @@ An amplification system for people who publish content and have a network that c
 
 - One API Worker (`workers/api`) in front of the store, beside the landing page.
 - Auth is WorkOS AuthKit on the shared app, with one WorkOS organization per tenant.
-- The form factor: Claude is the brain and the notification (a scheduled task running `skills/morning-plays`), and the API plus the Play page hold no LLM. The host is the only user, and nothing is ever sent for them.
+- The form factor: Claude is the brain and the notification (a scheduled task running `skills/noon-post`), and the API plus the Play page hold no LLM. The host is the only user, and nothing is ever sent for them.
 
 - Search embeds and reranks with Voyage AI (`voyage-4`, `rerank-3`) over Vectorize and D1 FTS5. TypeSafe makes the judgments (chunk topics, which platform copies are one work), and Claude Haiku 5.5 summarises chunks no moment covers. These models only index content in the ingest pipeline; nothing the host reads comes from an LLM in the API.
 - The contract is structure only: no tenant's data lives in `packages/ontology` or `docs/ontology.md`. Starter values are a tenant seed in `seeds/<tenant>/`.
