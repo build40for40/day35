@@ -18,10 +18,12 @@ import {
   tagUpdate,
   updateTags,
 } from "../store/index.ts";
+import { registerOnboarding } from "./onboarding.ts";
 import { callPlays, PlaysError } from "./plays.ts";
+import { SIGNED_IN } from "./security.ts";
 
 export interface McpContext {
-  env: PlaysEnv;
+  env: PlaysEnv & Pick<Env, "INGEST">;
   tenantId: string;
   /** The MCP request itself, so the plays tools can forward its credentials. */
   request: Request;
@@ -71,6 +73,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
       instructions: [
         "The content brain of one creator: their published content (works, each on several platforms), the people who can amplify it, and the daily plays.",
         "Everything is scoped to the creator whose account or API key you connected with. Nothing here sends a message to anyone.",
+        "If their space is new or they ask to set it up, call get_onboarding and follow its `next` steps.",
         `Their topics: ${topicList}.`,
       ].join(" "),
     },
@@ -85,6 +88,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "search_content",
     {
+      _meta: SIGNED_IN,
       title: "Search content",
       description:
         "Find passages of the creator's content that fit a topic, a news hook or a question, in English or French. " +
@@ -99,6 +103,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "find_amplifiers",
     {
+      _meta: SIGNED_IN,
       title: "Find amplifiers",
       description:
         "Rank the people who should push a piece of content, with the reasons (topics they care about, segment, reach, mentions, when they were last contacted). " +
@@ -113,6 +118,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "get_asset",
     {
+      _meta: SIGNED_IN,
       title: "Get asset",
       description:
         "One asset in full: its work and every other platform it's on, its parent and derivatives, topics, timed moments (with `clip_worthy`), people mentioned, metric history and tag history. " +
@@ -126,6 +132,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "get_audience_member",
     {
+      _meta: SIGNED_IN,
       title: "Get audience member",
       description:
         "One person: segment, role, organisation, languages, preferred channel, consent, owned channels and reach, topics, the assets they appear in and the last contacts logged. " +
@@ -139,6 +146,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "related",
     {
+      _meta: SIGNED_IN,
       title: "Related work",
       description:
         "Works that share topics or people with an asset, a work or an audience member, best first, with what they share and every platform URL. " +
@@ -152,6 +160,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "list_gaps",
     {
+      _meta: SIGNED_IN,
       title: "List gaps",
       description:
         "What's worth sweating today. `missing_platform`: works missing from a platform their show is usually on. " +
@@ -167,6 +176,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "update_tags",
     {
+      _meta: SIGNED_IN,
       title: "Update tags",
       description:
         "Replace an asset's topics (at most three) and record the change in its tag history. " +
@@ -181,6 +191,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "log_contact",
     {
+      _meta: SIGNED_IN,
       title: "Log contact",
       description:
         "Record that the creator contacted someone (after they say they sent the message, not before). " +
@@ -193,6 +204,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "list_occasions",
     {
+      _meta: SIGNED_IN,
       title: "List occasions",
       description:
         "Dates coming up that are worth sweating content for (Demo Day, a conference, the fund's birthday), with `lead_days`, " +
@@ -213,6 +225,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "list_plays",
     {
+      _meta: SIGNED_IN,
       title: "List plays",
       description:
         "Plays already suggested. With `date`, that day's plays and its notification. With `asset_id`, every play that used the asset, " +
@@ -231,6 +244,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "save_plays",
     {
+      _meta: SIGNED_IN,
       title: "Save plays",
       description:
         "Save the morning run: 1 to 3 plays, best first, each with why now, the asset (and clip) and drafted actions along the reach dial. " +
@@ -243,6 +257,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
   server.registerTool(
     "skip_play",
     {
+      _meta: SIGNED_IN,
       title: "Skip play",
       description:
         "Skip a play when the creator says no, with the reason, so later runs learn from it: `posted_recently` means wait longer, " +
@@ -252,6 +267,8 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
     ({ play_id, reason, note }) =>
       run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null })),
   );
+
+  registerOnboarding(server, db, ctx.env.INGEST, run);
 
   return server;
 }

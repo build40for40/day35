@@ -36,15 +36,21 @@ async function toolError(tenant: StoreTenant, name: string, args: Record<string,
 
 const STORE_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_audience_member", "related", "list_gaps", "update_tags", "log_contact"];
 const PLAYS_TOOLS = ["list_occasions", "list_plays", "save_plays", "skip_play"];
+const ONBOARDING_TOOLS = ["get_onboarding", "save_answer", "set_vocabulary", "add_content", "add_amplifiers"];
 
 describe("MCP server", () => {
-  it("lists every store and plays tool, with the tenant's topics in the search filter", async () => {
+  it("lists every store, plays and onboarding tool, with the tenant's topics in the search filter", async () => {
     const tenant = await seedStore();
     const { tools } = await mcp<{ tools: Tool[] }>(tenant, "tools/list");
-    expect(tools.map((t) => t.name).sort()).toEqual([...STORE_TOOLS, ...PLAYS_TOOLS].sort());
+    expect(tools.map((t) => t.name).sort()).toEqual([...STORE_TOOLS, ...PLAYS_TOOLS, ...ONBOARDING_TOOLS].sort());
     const search = tools.find((t) => t.name === "search_content")!;
     expect(search.inputSchema.properties.filters!.properties!.topic!.enum).toEqual(["deeptech", "fundraising"]);
     for (const t of tools) expect(t.description.length, t.name).toBeGreaterThan(80);
+  });
+
+  it("tells ChatGPT every tool needs the person signed in", async () => {
+    const { tools } = await mcp<{ tools: (Tool & { _meta?: unknown })[] }>(await seedStore(), "tools/list");
+    for (const t of tools) expect(t._meta, t.name).toEqual({ securitySchemes: [{ type: "oauth2", scopes: [] }] });
   });
 
   it("searches content in process", async () => {

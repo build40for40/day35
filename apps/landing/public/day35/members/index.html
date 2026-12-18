@@ -332,7 +332,7 @@
       function renderNotOwner() {
         document.getElementById("app").replaceChildren(el("div", { class: "signin" },
           el("p", {}, `Only the owner of ${spaceName()} can manage members. You're in, though, which is the fun part.`),
-          el("a", { class: "button primary", href: "/day35/start/" }, "Back to setup")));
+          el("a", { class: "button primary", href: "/day35/plays/" }, "To the Play page")));
       }
 
       function renderSignedOut(message) {

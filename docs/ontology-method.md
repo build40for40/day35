@@ -188,7 +188,16 @@ A daily live build with guests, plus short videos, letters and notes. The conten
 - **`product_definition` fell from 23% of those moments to 2%** as its sub-topics took over, with `scoping_the_mvp` (9%), `idea_selection` (7%) and `architecture_and_roles` (7%) now the main process topics.
 - **`design_brand` was still 18% of moments**, the one topic over the 15% limit, so it got its second sub-topic. The other 12 flagged topics are each under 15% of moments. They are caught by the asset-share half of the reach test, which every day trips by design, plus the hesitation test, which stays unreliable until a person has calibrated the agents' confidence.
 - **Untagged time did not change** (30% on these three days). It is real silence, so it is a property of the content and not something a list can fix.
-- **Not yet shown:** that `visual_and_ui` brings `design_brand` under the limit, that the sub-topics hold up on the other seven days, and that anyone on the team agrees with the domain labels. The next step is to re-tag all ten days and have a host hand-check two of them.
+- **Not yet shown:** that `visual_and_ui` brings `design_brand` under the limit, that the sub-topics hold up on the other seven days, and that anyone on the team agrees with the domain labels. Round 3 answers the first two.
+
+**Round 3, all ten days on the 33 topic list** (10 days, 492 moments). The rework held:
+
+- **No topic is over 15% of moments.** The biggest is `scoping_the_mvp` at 9%, then `idea_selection` (8%), `architecture_and_roles` (7%), `build_failures` (7%) and `users_and_use_case` (7%). Round 1 had `product_definition` at 27% and `design_brand` at 10%. Now they are 1% each, because `visual_and_ui` (6%) and the four product sub-topics took the load. No segment topic is used fewer than three times.
+- **Asset topics say what each day is for, and 4 of 10 days need review, not 10.** Asset confidence went up because "what is this day for" has an obvious answer. Two second picks are weak and worth a human look: `for_home_family_food` at 0.4 on a "brain for scattered AI chats", and `for_work_business` at 0.4 on a crossover ranking.
+- **The checker's broadness flags are now mostly noise for this tenant.** 11 topics are flagged too broad, but only because they appear in most days (every day has the same skeleton) and because agent hesitation is high everywhere until a person calibrates it. Neither is a sign the topics need splitting. The checker also counts topic use on segments only, so it reports all nine `for_` topics as unused and suggests merging them. It does not yet know about the asset-only convention, which is a real gap in the checker.
+- **Untagged time did not move** (22% of these ten days). It is silence, lunch and Whisper looping, so no topic list changes it.
+- **Gap suggestions that recur, by our grouping:** team working habits and retros (days 2, 4, 13, 29), teaching or adopting AI in teams (6, 28), and metric or analytics design (9, 18). The 18 others came from one day each. The first meets the rule for a new topic (two separate assets) and the other two just do, so all three are proposals for a person to approve, not changes.
+- **Still not shown:** that a host agrees with the domain labels or the new sub-topics, and that tags are right. All of this is still agent output, uncalibrated.
 
 ## Known limits
 

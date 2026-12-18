@@ -10,7 +10,7 @@ const STATE_COOKIE = "day35_auth_state";
 const INVITE_COOKIE = "day35_invite";
 const STATE_PATH = "/day35/api/auth";
 const AFTER_SIGN_IN = "/day35/start/";
-const AFTER_JOIN = "/day35/start/?joined=1";
+const AFTER_JOIN = "/day35/plays/";
 const AFTER_SIGN_OUT = "/day35/plays/";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });

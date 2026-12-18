@@ -98,7 +98,7 @@ describe("sign-in", () => {
     const response = await callback(workos, "state_1", `; day35_invite=${token}`);
     expect(workos.created).toEqual([]);
     expect((await workos.listMembers(tenantId)).map((m) => [m.user.id, m.role])).toEqual([[user.id, "member"]]);
-    expect(response.headers.get("Location")).toBe("https://build40for40.com/day35/start/?joined=1");
+    expect(response.headers.get("Location")).toBe("https://build40for40.com/day35/plays/");
     expect(response.headers.getSetCookie()).toContain(`day35_session=sealed_for_${tenantId}; Path=/day35; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
   });
 
@@ -133,7 +133,7 @@ describe("/me", () => {
       user: { id: user.id, email: "host@example.com", first_name: "Robin", last_name: "Tester" },
       role: "owner",
       tenant: { id: tenantId, name: "Fake Fund" },
-      setup: { shows: 2, topics: 2, relationships: 3, assets: 0, audience_members: 0, api_keys: 0 },
+      setup: { answers: 0, shows: 2, topics: 2, relationships: 3, assets: 0, audience_members: 0, api_keys: 0 },
     });
   });
 
