@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "types": "pnpm wrangler types --env-interface Env",
-    "deploy": "pnpm wrangler deploy",
+    "migrate": "pnpm wrangler d1 migrations apply day35 --remote",
+    "deploy": "pnpm run migrate && pnpm wrangler deploy",
     "wrangler": "env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_EMAIL wrangler --profile 40for40"
   },
   "devDependencies": {
