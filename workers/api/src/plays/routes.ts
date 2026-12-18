@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { DEMO_TENANT, demoStore } from "./fixtures.ts";
 import { actionUpdate, newRun, playUpdate, type Play } from "./schema.ts";
-import type { PlayStore } from "./store.ts";
+import { MemoryPlayStore } from "./store.ts";
 import { londonDate } from "./time.ts";
 
 export type PlaysEnv = Env & {
@@ -9,17 +8,13 @@ export type PlaysEnv = Env & {
   PLAYS_TOKEN?: string;
 };
 
-// Fake data for now: one demo store per isolate, reseeded when the London date changes.
-let cached: { date: string; store: Promise<PlayStore> } | null = null;
-function store(): Promise<PlayStore> {
-  const today = londonDate();
-  if (cached?.date !== today) cached = { date: today, store: demoStore() };
-  return cached.store;
-}
+// One store per isolate until the D1 store lands, so plays reset when the isolate restarts.
+const plays = new MemoryPlayStore();
+const SHARED_TENANT = "demo";
 
-/** Ben's WorkOS session and API keys replace this. Until then everyone sees the demo tenant. */
+/** Ben's WorkOS session and API keys replace this. Until then everyone shares one tenant. */
 function tenantFor(_request: Request): string {
-  return DEMO_TENANT;
+  return SHARED_TENANT;
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -57,11 +52,10 @@ export async function handlePlays(request: Request, route: string, env: PlaysEnv
   if (parts[0] === "occasions" && parts.length === 1 && method === "GET") {
     const from = url.searchParams.get("from") ?? londonDate();
     const withinDays = Math.min(Number(url.searchParams.get("within_days") ?? 30) || 30, 366);
-    return json({ occasions: await (await store()).listOccasions(tenant, { from, withinDays }) });
+    return json({ occasions: await plays.listOccasions(tenant, { from, withinDays }) });
   }
 
   if (parts[0] !== "plays") return null;
-  const plays = await store();
 
   // GET /plays?date=YYYY-MM-DD or ?asset_id=...
   if (parts.length === 1 && method === "GET") {

@@ -1,6 +1,6 @@
 # Plays: how the product shows up
 
-> **Day 35, first cut.** This is the layer on top of the store: what the host actually sees every morning. It runs on fake data for now. The store ([ontology.md](ontology.md)), the tables, auth and the MCP server ([architecture.md](architecture.md)) belong to Samira and Ben, and this layer plugs into them without changing them.
+> **Day 35, first cut.** This is the layer on top of the store: what the host actually sees every morning. It starts empty: plays appear once a morning run saves them. The store ([ontology.md](ontology.md)), the tables, auth and the MCP server ([architecture.md](architecture.md)) belong to Samira and Ben, and this layer plugs into them without changing them.
 
 ## The idea
 
@@ -75,11 +75,12 @@ A proposal for Samira, for when the `day35` database exists. Today the same shap
 
 When an action is marked sent to a person, that should also write the store's `last_contacted_at` (Ben's `log_contact`), so the relationship tracker fills itself in.
 
-## What's fake today
+## Not real yet
 
-- **The data.** `workers/api/src/plays/fixtures.ts` seeds 3 plays for today and 1 for yesterday: the bench photo for Demo Day, a clip the news caught up with, and a Slush reconnect with a collab follow-up. Every name, number and link is made up, and dates move with today.
-- **Persistence.** The store lives in the Worker's memory, so ticks reset when the isolate restarts.
-- **Occasions** are seeded. There's no way to add one yet.
+- **No seeded data.** The store starts empty, and plays appear only when a morning run saves them. The made-up runs and occasions in `workers/api/src/plays/test-fixtures.ts` are for the tests only.
+- **Persistence.** The store lives in the Worker's memory, so plays and ticks reset when the isolate restarts.
+- **One shared tenant.** Every caller reads and writes the same plays until the routes take the tenant from the session or key.
+- **Occasions.** There's no way to add one yet, so the list is empty.
 
 ## Open
 
