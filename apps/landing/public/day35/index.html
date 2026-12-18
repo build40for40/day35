@@ -3,94 +3,170 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Day 35 of 40 for 40</title>
-    <meta name="description" content="Being built live today, from London, as part of 40 for 40.">
+    <title>Plays · Day 35 of 40 for 40</title>
+    <meta name="description" content="Every morning, the one thing worth posting today, who to send it to, and the messages already written. Built live on Day 35 of 40 for 40.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
       :root {
-        color-scheme: light dark;
-        --paper: #fbf7ef;
-        --ink: #1c1a17;
-        --soft: #6b645a;
-        --line: #e4dccd;
-        --pop: #c8421c;
-        --on-pop: #fff;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #171512;
-          --ink: #f4eee2;
-          --soft: #a59c8e;
-          --line: #332f28;
-          --pop: #ff7a52;
-          --on-pop: #1c1a17;
-        }
+        color-scheme: dark;
+        --bg: #0B0B0C; --surface: #18181B; --bone: #F1EEE7; --muted: #9C998F;
+        --blue: #8FB0D6; --faint: rgba(143, 176, 214, 0.3); --brass: #C9A55C;
+        --serif: "Newsreader", Georgia, serif;
+        --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
       }
       * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100svh;
-        display: grid;
-        place-items: center;
-        padding: 24px 16px;
-        background: var(--paper);
-        color: var(--ink);
-        font: 17px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      body { margin: 0; background: var(--bg); color: var(--bone); font: 400 15px/1.6 var(--mono); }
+      a { color: inherit; }
+      .w { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+      .cap { font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+
+      header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+      .mark { display: flex; align-items: center; gap: 10px; color: var(--brass); text-decoration: none; }
+      .mark svg { width: 22px; height: 22px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px; border-radius: 23px; border: 1px solid var(--faint); color: var(--bone); text-decoration: none; font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+      .btn.primary { background: var(--brass); border-color: var(--brass); color: var(--bg); }
+      .btn.small { height: 36px; padding: 0 14px; font-size: 11px; }
+      .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+      .hero { padding: 48px 0 56px; display: grid; gap: 40px; }
+      .label { color: var(--brass); margin: 0 0 14px; }
+      h1 { margin: 0; font: 500 clamp(2.5rem, 9vw, 4.6rem)/1.02 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+      .lede { margin: 20px 0 0; color: var(--muted); max-width: 34rem; font-size: 15.5px; }
+      .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+      .sample { background: var(--surface); border: 1px solid var(--brass); border-radius: 22px; overflow: hidden; max-width: 420px; width: 100%; justify-self: center; }
+      .sample .where { display: flex; justify-content: space-between; padding: 14px 18px 0; color: var(--muted); }
+      .sample .cover { margin: 12px 14px 0; background: var(--bone); color: #141416; border-radius: 14px; padding: 22px; }
+      .sample .cover b { display: block; font: 500 1.6rem/1.1 var(--serif); margin-top: 8px; }
+      .sample .cover .cap { color: #6B675E; }
+      .sample .made { margin: 12px 18px 0; color: var(--muted); font-size: 12px; }
+      .sample h2 { margin: 8px 18px 0; font: 500 1.55rem/1.15 var(--serif); }
+      .sample .go { margin: 16px 14px 16px; height: 46px; border-radius: 23px; background: var(--brass); color: var(--bg); display: grid; place-items: center; }
+
+      section { padding: 56px 0; border-top: 1px solid var(--faint); }
+      h2.title { margin: 0 0 28px; font: 500 clamp(1.9rem, 6vw, 2.8rem)/1.08 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+      .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: step; }
+      .steps > li { counter-increment: step; background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 20px; }
+      .steps > li::before { content: counter(step); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--brass); color: var(--brass); font-weight: 600; margin-bottom: 12px; }
+      .steps h3 { margin: 0 0 6px; font: 500 1.35rem/1.2 var(--serif); }
+      .steps p { margin: 0; color: var(--muted); }
+
+      .install { display: grid; gap: 14px; }
+      .panel { background: var(--surface); border: 1px solid var(--faint); border-radius: 18px; padding: 20px; }
+      .panel h3 { margin: 0 0 12px; font: 500 1.35rem/1.2 var(--serif); }
+      .panel ol { margin: 0; padding-left: 20px; color: var(--muted); }
+      .panel li { margin-bottom: 8px; }
+      .panel li b, .panel li q { color: var(--bone); font-weight: 500; }
+      .copy { display: flex; gap: 8px; align-items: center; margin: 4px 0 14px; background: #0F0F11; border: 1px solid var(--faint); border-radius: 12px; padding: 8px 8px 8px 12px; }
+      .copy code { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--blue); font-size: 13px; }
+      .copy button { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: var(--bone); color: var(--bg); font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+      .panel code { overflow-wrap: anywhere; }
+      .note { color: var(--muted); margin: 18px 0 0; }
+
+      footer { border-top: 1px solid var(--faint); padding: 32px 0 48px; color: var(--muted); font-size: 13px; }
+      footer p { margin: 0 0 10px; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
+
+      @media (min-width: 900px) {
+        .hero { grid-template-columns: 1.2fr 1fr; align-items: center; padding: 72px 0; }
+        .steps { grid-template-columns: repeat(3, 1fr); }
+        .install { grid-template-columns: 1fr 1fr; }
       }
-      main { width: 100%; max-width: 34rem; }
-      .day {
-        display: inline-block;
-        margin: 0 0 20px;
-        padding: 4px 10px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        color: var(--soft);
-        font-size: 0.8rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-      .day b { color: var(--pop); font-weight: 600; }
-      h1 {
-        margin: 0 0 12px;
-        font-size: clamp(2.4rem, 11vw, 4rem);
-        line-height: 1.02;
-        letter-spacing: -0.03em;
-        text-wrap: balance;
-      }
-      p { margin: 0 0 16px; text-wrap: pretty; }
-      .problem { color: var(--soft); }
-      nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 28px;
-      }
-      nav a {
-        padding: 10px 16px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        color: inherit;
-        font-weight: 600;
-        text-decoration: none;
-      }
-      nav a:first-child { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
-      nav a:hover { border-color: var(--ink); }
-      a:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
-      footer { margin-top: 40px; color: var(--soft); font-size: 0.85rem; }
-      footer a { color: inherit; }
     </style>
   </head>
   <body>
-    <main>
-      <p class="day"><b>●</b> Day 35 of 40 for 40</p>
-      <h1>Day 35</h1>
-      <p>We're building this one live, right now. Nothing to click yet, but give it until 5pm UK time.</p>
-      <p class="problem">The problem: "Amplifying a VC podcast network", from Arnaud, General Partner at OVNI Capital.</p>
-      <nav>
-        <a href="https://www.twitch.tv/40for40">Watch the build</a>
-        <a href="https://github.com/build40for40/day35">Read the code</a>
-        <a href="https://build40for40.com">All 40 days</a>
-      </nav>
-      <footer>Open source under the <a href="https://github.com/build40for40/day35/blob/main/LICENSE">MIT licence</a>. Help yourself.</footer>
-    </main>
+    <div class="w">
+      <header>
+        <a class="mark cap" href="/day35/" aria-label="Plays, home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#F1EEE7" stroke-opacity=".25" stroke-width="3"/><path d="M16 5a11 11 0 0 1 11 11" fill="none" stroke="#C9A55C" stroke-width="3" stroke-linecap="round"/></svg>
+          Plays
+        </a>
+        <a class="btn small" href="/day35/plays/">Today's plays</a>
+      </header>
+
+      <div class="hero">
+        <div>
+          <p class="label cap">A morning producer for people who post</p>
+          <h1>Wake up, tap twice, high five. Your best work, sweated.</h1>
+          <p class="lede">You've made great episodes and posts that nobody saw twice. Every morning at 6, Claude picks the one worth pushing today, says why in one line, and writes every message: the post, the founders, the LP group. You tap send. Nothing goes out without you.</p>
+          <div class="ctas">
+            <a class="btn primary" href="/day35/start/">Set up your space</a>
+            <a class="btn" href="/day35/plays/">See today's plays</a>
+          </div>
+        </div>
+        <div class="sample" aria-label="An example play">
+          <div class="where cap"><span>★ Best play today</span><span>1 of 3</span></div>
+          <div class="cover"><span class="cap">Carousel · 4 slides</span><b>Europe is building the hard stuff.</b></div>
+          <p class="made">Made from 3 of your posts</p>
+          <h2>Year in review time. Turn your three seed rounds into one carousel.</h2>
+          <div class="go cap">Post on LinkedIn ↗</div>
+        </div>
+      </div>
+
+      <section aria-labelledby="how">
+        <p class="label cap">How it works</p>
+        <h2 class="title" id="how">Ten minutes to set up. Two minutes a morning.</h2>
+        <ol class="steps">
+          <li><h3>Tell it about you</h3><p>Sign in and answer a few questions out loud or by typing: what you make, who your people are, what you never want to post.</p></li>
+          <li><h3>Hand it to Claude</h3><p>Add the connector below and say <q>Set up my day35 space</q>. Claude pulls in your content and your people while you watch.</p></li>
+          <li><h3>Get your morning plays</h3><p>A notification at 6. Picture, one line, the drafts. Tap to copy and open the app, tap again when it's sent. Tell it what to do differently and it remembers.</p></li>
+        </ol>
+      </section>
+
+      <section id="install" aria-labelledby="install-title">
+        <p class="label cap">Install</p>
+        <h2 class="title" id="install-title">Add it to Claude</h2>
+        <div class="install">
+          <div class="panel">
+            <h3>Claude (web, desktop or phone)</h3>
+            <ol>
+              <li>Settings, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
+              <li>Name it <b>Plays</b> and paste this address:
+                <div class="copy"><code>https://day35.build40for40.com/mcp</code><button type="button" data-copy="https://day35.build40for40.com/mcp">Copy</button></div>
+              </li>
+              <li>Click <b>Connect</b> and sign in with the same account as your space.</li>
+              <li>In a new chat say <q>Set up my day35 space</q>.</li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h3>The 6am notification</h3>
+            <ol>
+              <li>In Claude, make a <b>scheduled task</b> for 6:00 every day, Europe/London.</li>
+              <li>Give it this prompt, with the Plays connector on:
+                <div class="copy"><code>Run my morning plays.</code><button type="button" data-copy="Run my morning plays.">Copy</button></div>
+              </li>
+              <li>Its notification is your morning. Tap it, or open <a href="/day35/plays/">today's plays</a>.</li>
+              <li>Using Claude Code? <code>claude mcp add --transport http day35 https://day35.build40for40.com/mcp</code></li>
+            </ol>
+          </div>
+        </div>
+        <p class="note">Nothing is ever sent for you. Every button copies the message and opens the app, and you press send.</p>
+      </section>
+    </div>
+
+    <footer>
+      <div class="w">
+        <p><b>Day 35 of 40 for 40.</b> Built live on Friday 18 December 2026 for Arnaud, General Partner at OVNI Capital, whose problem was "Amplifying a VC podcast network".</p>
+        <p>Open source under the <a href="https://github.com/build40for40/day35/blob/main/LICENSE">MIT licence</a>. Help yourself.</p>
+        <nav class="cap">
+          <a href="https://www.twitch.tv/40for40">Watch the build</a>
+          <a href="https://github.com/build40for40/day35">Read the code</a>
+          <a href="https://build40for40.com">All 40 days</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.addEventListener("click", () => {
+          navigator.clipboard?.writeText(button.dataset.copy).then(() => {
+            button.textContent = "Copied";
+            setTimeout(() => { button.textContent = "Copy"; }, 1500);
+          }).catch(() => {});
+        });
+      });
+    </script>
   </body>
 </html>
