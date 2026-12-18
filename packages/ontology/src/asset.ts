@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONTRACT_VERSION, REVIEW_THRESHOLD, kind, language, platform, segment, show, taggedBy, timeliness } from "./enums.ts";
+import { CONTRACT_VERSION, REVIEW_THRESHOLD, kind, language, platform, segment, slug, taggedBy, timeliness } from "./enums.ts";
 
 const count = z.number().int().min(0);
 const rate = z.number().min(0).max(1);
@@ -21,6 +21,16 @@ const metrics = {
 };
 const METRIC_KEYS = Object.keys(metrics) as (keyof typeof metrics)[];
 
+const moment = z
+  .strictObject({
+    start_ms: count,
+    end_ms: count,
+    summary: text,
+    topics: z.array(z.strictObject({ topic: text, confidence: z.number().min(0).max(1) })).max(2),
+    clip_worthy: z.boolean(),
+  })
+  .refine((m) => m.end_ms > m.start_ms, { message: "end_ms must be after start_ms", path: ["end_ms"] });
+
 const snapshot = z.strictObject(metrics).partial().extend({ captured_at: z.iso.datetime() });
 
 const AUDIO_VIDEO_KINDS = ["episode", "short", "highlight_video"];
@@ -39,7 +49,7 @@ function build(rank: { rank_percentile: z.ZodType<number | null>; top_decile: z.
       id: text,
       title: text,
       kind,
-      show: show.nullable(),
+      show: slug.nullable(),
       episode_number: z.number().int().min(1).nullable(),
       language,
       platform,
@@ -47,6 +57,7 @@ function build(rank: { rank_percentile: z.ZodType<number | null>; top_decile: z.
       published_at: z.iso.datetime(),
       parent_id: text.nullable(),
       text: z.string().nullable(),
+      moments: z.array(moment),
 
       guest: text.nullable(),
       people_mentioned: z.array(text),
@@ -89,6 +100,17 @@ function build(rank: { rank_percentile: z.ZodType<number | null>; top_decile: z.
       for (const keyword of asset.keywords) {
         if (keyword !== keyword.toLowerCase()) issue("keywords", `"${keyword}" must be lowercase`);
       }
+
+      if (asset.moments.length > 0 && !AUDIO_VIDEO_KINDS.includes(asset.kind)) {
+        issue("moments", "only episode, short and highlight_video assets can have moments");
+      }
+      asset.moments.forEach((m, index) => {
+        if (index > 0 && m.start_ms < asset.moments[index - 1]!.end_ms) {
+          issue("moments", `moment ${index + 1} starts before the previous one ends, so moments must be in order and not overlap`);
+        }
+        const repeated = duplicates(m.topics.map((t) => t.topic));
+        if (repeated.length > 0) issue("moments", `moment ${index + 1} has duplicate topics: ${repeated.join(", ")}`);
+      });
 
       const hasMetric = METRIC_KEYS.some((key) => asset[key] !== null);
       if (hasMetric && asset.metrics_updated_at === null) issue("metrics_updated_at", "is required when any metric is set");

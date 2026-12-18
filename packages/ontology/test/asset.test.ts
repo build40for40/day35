@@ -104,4 +104,34 @@ describe("asset records", () => {
       expect(validateRecord(asset({ metric_snapshots: [{ views: 500 }] })).ok).toBe(false);
     });
   });
+
+  describe("moments", () => {
+    const m = (start_ms: number, end_ms: number, topic = "fundraising", confidence = 0.8) => ({
+      start_ms,
+      end_ms,
+      summary: "A fake moment.",
+      topics: [{ topic, confidence }],
+      clip_worthy: false,
+    });
+
+    it("accepts ordered moments on an episode", () => {
+      expect(validateRecord(asset({ moments: [m(0, 60000), m(60000, 150000)] })).ok).toBe(true);
+    });
+
+    it("rejects moments that overlap or run backwards", () => {
+      expect(validateRecord(asset({ moments: [m(0, 60000), m(30000, 90000)] })).ok).toBe(false);
+      expect(validateRecord(asset({ moments: [m(60000, 60000)] })).ok).toBe(false);
+    });
+
+    it("allows at most two topics a moment, from distinct values", () => {
+      const three = { ...m(0, 1000), topics: ["a", "b", "c"].map((topic) => ({ topic, confidence: 0.9 })) };
+      expect(validateRecord(asset({ moments: [three] })).ok).toBe(false);
+      const twice = { ...m(0, 1000), topics: [{ topic: "a", confidence: 0.9 }, { topic: "a", confidence: 0.9 }] };
+      expect(validateRecord(asset({ moments: [twice] })).ok).toBe(false);
+    });
+
+    it("only allows moments on audio and video kinds", () => {
+      expect(validateRecord(asset({ kind: "post", moments: [m(0, 1000)] })).ok).toBe(false);
+    });
+  });
 });
