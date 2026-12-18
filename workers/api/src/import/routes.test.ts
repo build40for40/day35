@@ -5,6 +5,7 @@ import { seedTenant, type SeededTenant } from "../test/seed.ts";
 import type { IngestMessage } from "./messages.ts";
 import type { ImportReport } from "./records.ts";
 import { handleImport } from "./routes.ts";
+import type { Vocabulary } from "./vocabulary.ts";
 
 const NO_METRICS = {
   views: null,
@@ -22,7 +23,7 @@ const NO_METRICS = {
 };
 
 const asset = (overrides: Record<string, unknown> = {}) => ({
-  contract_version: "0.3",
+  contract_version: "0.4",
   record_type: "asset",
   id: "fake:ep1",
   title: "A Fake Episode",
@@ -39,7 +40,10 @@ const asset = (overrides: Record<string, unknown> = {}) => ({
   guest: "Pat Example",
   people_mentioned: ["Sam Sample"],
   companies_mentioned: ["Fakeco"],
-  topics: ["fundraising"],
+  topics: [{ topic: "fundraising", confidence: 1 }],
+  topic_list_version: 1,
+  sub_kind: null,
+  sub_platform: null,
   topic_suggestions: [],
   keywords: ["seed round"],
   timeliness: "evergreen",
@@ -48,6 +52,7 @@ const asset = (overrides: Record<string, unknown> = {}) => ({
   tagged_by: "human",
   tag_confidence: 1,
   needs_review: false,
+  tag_history: [],
   ...NO_METRICS,
   rank_percentile: null,
   top_decile: null,
@@ -56,11 +61,12 @@ const asset = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const member = (overrides: Record<string, unknown> = {}) => ({
-  contract_version: "0.3",
+  contract_version: "0.4",
   record_type: "audience_member",
   id: "crm:1",
   name: "Alex Placeholder",
   linkedin_url: null,
+  sub_segment: null,
   role: "Partner",
   organisation: "Fake Capital",
   city: null,
@@ -126,7 +132,7 @@ describe("POST /import", () => {
     expect(stored).toMatchObject({ title: "A Fake Episode", show: "test_show", views: 50, needs_review: 0, keywords: '["seed round"]' });
     expect(await db.all("SELECT ordinal, summary FROM asset_moments WHERE tenant_id = ?1")).toEqual([{ ordinal: 0, summary: "The pretend raise" }]);
     expect(await db.all("SELECT moment_id, topic_id FROM moment_topics WHERE tenant_id = ?1")).toEqual([{ moment_id: "fake:ep1#0", topic_id: "fundraising" }]);
-    expect(await db.all("SELECT topic_id FROM asset_topics WHERE tenant_id = ?1")).toEqual([{ topic_id: "fundraising" }]);
+    expect(await db.all("SELECT topic_id, confidence FROM asset_topics WHERE tenant_id = ?1")).toEqual([{ topic_id: "fundraising", confidence: 1 }]);
     expect(await db.all("SELECT name, type, role FROM asset_mentions WHERE tenant_id = ?1 ORDER BY name")).toEqual([
       { name: "Fakeco", type: "company", role: "mentioned" },
       { name: "Pat Example", type: "person", role: "guest" },
@@ -152,7 +158,7 @@ describe("POST /import", () => {
       jsonl(
         asset(),
         asset({ id: "fake:ep2", show: "not_our_show" }),
-        asset({ id: "fake:ep3", topics: ["astrology"] }),
+        asset({ id: "fake:ep3", topics: [{ topic: "astrology", confidence: 1 }] }),
         member({ relationship_to_tenant: ["rival"] }),
       ),
     );
@@ -256,10 +262,11 @@ describe("the tenant vocabulary", () => {
     const put = await call("PUT", "/vocabulary/shows", JSON.stringify(shows));
     expect(await put.json()).toEqual({ shows: 2 });
 
-    const vocabulary = (await (await call("GET", "/vocabulary")).json()) as { shows: unknown[]; topics: { id: string }[]; relationships: unknown[] };
+    const vocabulary = (await (await call("GET", "/vocabulary")).json()) as Vocabulary;
     expect(vocabulary.shows).toEqual([shows[1], shows[0]]);
     expect(vocabulary.topics.map((t) => t.id)).toEqual(["deeptech", "fundraising"]);
     expect(vocabulary.relationships).toHaveLength(3);
+    expect(vocabulary.topic_list_version).toBe(1);
 
     expect(await importLines(jsonl(asset({ show: "le_test" })))).toMatchObject({ rejected: 1 });
     expect(await importLines(jsonl(asset({ show: "new_show" })))).toMatchObject({ ok: true });
@@ -267,13 +274,49 @@ describe("the tenant vocabulary", () => {
 
   it("replaces topics and relationships in the seed file shape", async () => {
     const { call } = await setup();
-    const topics = [{ id: "made_up", label_en: "Made up", label_fr: "Inventé", belongs: "Things we invented.", not_belongs: null }];
+    const topic = (id: string, parent_id: string | null) => ({ id, parent_id, label_en: id, label_fr: id, belongs: `Things about ${id}.`, not_belongs: null });
+    const topics = [topic("fundraising", null), topic("seed_rounds", "fundraising")];
     expect((await call("PUT", "/vocabulary/topics", JSON.stringify(topics))).status).toBe(200);
     expect((await call("PUT", "/vocabulary/relationships", JSON.stringify([{ id: "none", label: "None" }]))).status).toBe(200);
 
-    const vocabulary = (await (await call("GET", "/vocabulary")).json()) as { topics: unknown[]; relationships: unknown[] };
+    const vocabulary = (await (await call("GET", "/vocabulary")).json()) as Vocabulary;
     expect(vocabulary.topics).toEqual(topics);
     expect(vocabulary.relationships).toEqual([{ id: "none", label: "None" }]);
+  });
+
+  it("raises the topic list version when topics are added, and lists assets tagged against an older one", async () => {
+    const { call, importLines } = await setup();
+    const topics = [
+      { id: "fundraising", parent_id: null, label_en: "Fundraising", label_fr: "Levée de fonds", belongs: "Raising money.", not_belongs: null },
+      { id: "seed_rounds", parent_id: "fundraising", label_en: "Seed rounds", label_fr: "Amorçage", belongs: "First priced rounds.", not_belongs: null },
+    ];
+    await call("PUT", "/vocabulary/topics", JSON.stringify(topics));
+    await call("PUT", "/vocabulary/topics", JSON.stringify(topics));
+    expect(((await (await call("GET", "/vocabulary")).json()) as Vocabulary).topic_list_version).toBe(2);
+
+    expect(await importLines(jsonl(asset()))).toMatchObject({ ok: true, needsRetag: ["fake:ep1"] });
+    expect(await importLines(jsonl(asset({ id: "fake:ep2", topic_list_version: 2 })))).toMatchObject({ ok: true, needsRetag: [] });
+    expect(await importLines(jsonl(asset({ id: "fake:ep3", topic_list_version: 3 })))).toMatchObject({ ok: false, rejected: 1 });
+  });
+
+  it("stores sub-values and checks records against them", async () => {
+    const { db, call, importLines } = await setup();
+    const subKinds = [{ id: "trailer", parent: "short", label: "Trailer" }];
+    expect(await (await call("PUT", "/vocabulary/sub-kinds", JSON.stringify(subKinds))).json()).toEqual({ "sub-kinds": 1 });
+    await call("PUT", "/vocabulary/sub-segments", JSON.stringify([{ id: "family_office", parent: "lp", label: "Family office" }]));
+    expect(((await (await call("GET", "/vocabulary")).json()) as Vocabulary).sub_kinds).toEqual(subKinds);
+
+    const report = await importLines(
+      jsonl(
+        asset({ id: "fake:t1", kind: "short", sub_kind: "trailer", moments: [] }),
+        asset({ id: "fake:t2", sub_kind: "trailer" }),
+        member({ sub_segment: "family_office" }),
+      ),
+    );
+    expect(report).toMatchObject({ accepted: { asset: 1, audience_member: 1 }, rejected: 1 });
+    expect(report.errors[0]).toMatchObject({ line: 2, issues: [{ path: "sub_kind" }] });
+    expect(await db.first("SELECT sub_kind FROM assets WHERE tenant_id = ?1")).toEqual({ sub_kind: "trailer" });
+    expect(await db.first("SELECT sub_segment FROM audience_members WHERE tenant_id = ?1")).toEqual({ sub_segment: "family_office" });
   });
 
   it("refuses a list with duplicate ids or the wrong shape", async () => {
@@ -285,5 +328,7 @@ describe("the tenant vocabulary", () => {
     expect((await call("PUT", "/vocabulary/relationships", JSON.stringify(twice))).status).toBe(400);
     expect((await call("PUT", "/vocabulary/shows", JSON.stringify([{ id: "Bad Id", label: "x", language: "en" }]))).status).toBe(400);
     expect((await call("PUT", "/vocabulary/shows", "not json")).status).toBe(400);
+    expect((await call("PUT", "/vocabulary/sub-kinds", JSON.stringify([{ id: "trailer", parent: "podcast", label: "Trailer" }]))).status).toBe(400);
+    expect((await call("PUT", "/vocabulary/toString", "[]")).status).toBe(404);
   });
 });

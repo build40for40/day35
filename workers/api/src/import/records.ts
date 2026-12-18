@@ -8,7 +8,7 @@ import {
 } from "@day35/ontology";
 import { now, toJson, type SqlValue, type TenantDb } from "../db/index.ts";
 import { enqueue, type IngestMessage } from "./messages.ts";
-import { readVocabularyIds } from "./vocabulary.ts";
+import { validationOptions } from "./vocabulary.ts";
 
 export const MAX_RECORDS = 500;
 const RECORDS_PER_BATCH = 25;
@@ -23,6 +23,7 @@ export interface ImportReport {
   rejected: number;
   errors: { line: number; issues: Issue[] }[];
   needsReview: string[];
+  needsRetag: string[];
   enqueued: number;
 }
 
@@ -57,6 +58,9 @@ const ASSET_COLUMNS = [
   "tagged_by",
   "tag_confidence",
   "needs_review",
+  "topic_list_version",
+  "sub_kind",
+  "sub_platform",
   ...METRICS,
   "metrics_updated_at",
   "keywords",
@@ -74,6 +78,7 @@ const AUDIENCE_COMMON = [
   "name",
   "linkedin_url",
   "segment",
+  "sub_segment",
   "status",
   "role",
   "organisation",
@@ -145,7 +150,9 @@ function assetStatements(db: TenantDb, asset: ExtractedAsset, hashes: { record: 
     db.prepare(UPSERT_ASSET, ...row(ASSET_COLUMNS, values)),
 
     db.prepare("DELETE FROM asset_topics WHERE tenant_id = ?1 AND asset_id = ?2", asset.id),
-    ...asset.topics.map((topic) => db.prepare("INSERT INTO asset_topics (tenant_id, asset_id, topic_id) VALUES (?1, ?2, ?3)", asset.id, topic)),
+    ...asset.topics.map((t) =>
+      db.prepare("INSERT INTO asset_topics (tenant_id, asset_id, topic_id, confidence) VALUES (?1, ?2, ?3, ?4)", asset.id, t.topic, t.confidence),
+    ),
 
     db.prepare("DELETE FROM asset_moments WHERE tenant_id = ?1 AND asset_id = ?2", asset.id),
     ...asset.moments.flatMap((m, ordinal) => [
@@ -243,7 +250,7 @@ export async function importJsonl(db: TenantDb, queue: Queue, source: string): P
     return (p as { record_type?: unknown })?.record_type === "asset" && typeof parent === "string" ? [parent] : [];
   });
   const knownAssetIds = new Set((await storedHashes(db, "assets", parentIds)).keys());
-  const checked = validateJsonl(source, { ...(await readVocabularyIds(db)), knownAssetIds });
+  const checked = validateJsonl(source, { ...(await validationOptions(db)), knownAssetIds });
 
   const errors = [...checked.invalid, ...checked.crossRecord].sort((a, b) => a.line - b.line);
   const rejectedLines = new Set(errors.map((e) => e.line));
@@ -256,6 +263,7 @@ export async function importJsonl(db: TenantDb, queue: Queue, source: string): P
 
   const assets = records.filter((r): r is ExtractedAsset => r.record_type === "asset");
   const members = records.filter((r): r is AudienceMember => r.record_type === "audience_member");
+  const assetIds = new Set(assets.map((a) => a.id));
   const [storedAssets, storedMembers] = await Promise.all([
     storedHashes(db, "assets", assets.map((a) => a.id)),
     storedHashes(db, "audience_members", members.map((m) => m.id)),
@@ -269,6 +277,7 @@ export async function importJsonl(db: TenantDb, queue: Queue, source: string): P
     rejected: errors.length,
     errors,
     needsReview: assets.filter((a) => a.needs_review).map((a) => a.id),
+    needsRetag: checked.needsRetag.filter((id) => assetIds.has(id)),
     enqueued: 0,
   };
 
