@@ -13,19 +13,24 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the landing page. Plain HTML in `public/day35/`, served as static assets by a Cloudflare Worker named `day35`. The folder is named after the URL path so the files match it.
+- `workers/api`: the API, a Cloudflare Worker named `day35-api` at `build40for40.com/day35/api/*`. For now it answers `GET /day35/api/health` and 404s everything else. Tests sit beside the source (`src/index.test.ts`) and run in workerd through `@cloudflare/vitest-plugin`.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Commands
 
-- `pnpm dev`: the landing page at http://localhost:8787/day35/.
-- `pnpm run deploy`: deploy the landing page as the `40for40` wrangler profile. CI does this on every push to `main`.
-- Run wrangler as `pnpm --filter landing wrangler <args>`, never `npx wrangler`.
+- `pnpm dev`: the landing page at http://localhost:8787/day35/ and the API at http://localhost:8788/day35/api/health.
+- `pnpm typecheck` and `pnpm test`: across every package.
+- `pnpm --filter api types`: regenerate `worker-configuration.d.ts` after changing `workers/api/wrangler.jsonc`.
+- `pnpm run deploy`: deploy the API, then the landing page, as the `40for40` wrangler profile. CI does this on every push to `main`.
+- Run wrangler as `pnpm --filter <package> wrangler <args>`, never `npx wrangler`.
 
 ## CI and CD
 
-`.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret.
+`.github/workflows/ci.yml` runs on every PR and every push to `main`. The `check` job typechecks, tests and dry-runs both Workers, then comments a preview link for the landing page. Only the page gets a preview, so API calls from a preview link hit the live API. Pushes to `main` deploy the API first and the landing page second, so the page never calls a route that isn't live. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret, and no Worker secrets travel through CI yet.
+
+`main` has the "main: require CI" ruleset, which requires `check`, so every change reaches `main` through a PR with `gh pr merge --auto --squash`.
 
 ## The problem
 
@@ -33,8 +38,27 @@ A VC fund's podcast network makes strong content with great guests, but distribu
 
 ## What we're building
 
-TBC. The team is leaning towards amplification: a central brain that tags and structures content, with agents on top to publish and amplify it.
+An amplification system for people who publish content and have a network that can boost it. The first piece is a content store (the "brain"), with agents for publishing and amplification on top later.
+
+- **Multi-tenant:** the system is published openly, and everyone who signs up gets their own space, so it needs auth from the start.
+- **Each tenant shapes the ontology:** whoever signs up informs the structure of what gets stored, so it can't be one fixed schema for everyone.
+- **A bridge in:** each tenant adds content from their own system through some kind of bridge. It will probably look much the same for everyone.
+- **Content to distribute:** a tenant's list of content that still needs distributing, or that's already out with links to it.
+- **Amplifiers:** a tenant's list of people who can help amplify what they post.
 
 ## Decided
 
-Don't record architecture, design or tech choices here until the team has made them.
+- One API Worker (`workers/api`) in front of the store, beside the landing page.
+
+Not decided yet, so don't build ahead of them: the database and its structure, the ontology (Samira owns both), the API's routes, the auth provider (the shared WorkOS AuthKit app is the default for 40 for 40), and the form factor.
+
+## From the brief and plan
+
+From the "day 35 - plan and brief" page on Superthread.
+
+- **The real bottleneck is distribution and amplification**, "70% of the game". Arnaud would fix the long tail first: assets aren't sweated enough. Resweating the top 10% is worth more than the other 90% (a new YouTube title once brought another 100,000 views).
+- **Workflow is the other mess:** files across Drive, WhatsApp and Frame, contractors who don't update Notion, an episode missing from YouTube or Spotify for 15 episodes. Nobody but the host manages the full loop, and publishing is the painful part, not editing.
+- **Audience:** four podcasts (Omni, Fault Line, a mainstream show and a fourth), a 10,000 person newsletter, about 200 LPs, a 50 person group and the wider ecosystem. Only podcast views are tracked, and the LP WhatsApp group is one to many.
+- **The brain:** takes any input (a dropped file, a WhatsApp forward) and categorises and labels it. The current CMS only holds published assets, so a raw-file stage or a separate database with a two-way bridge came up. Published CMS content would inform the ontology.
+- **Ideas on top:** Rerun (watch the news and prompt reposts of old clips or tell the right LPs), a relationship tracker (last contact with each LP or partner), preset plays (a news hook, an LP not contacted lately), semantic search over the brain, repurposed formats (shorts, carousels, PDF summaries, email digests), a dashboard of missing streaks with draft guest emails, payment gating (contractors get paid once the asset is live everywhere) and invoicing per podcast.
+- **Next steps from the session:** focus on amplification, build the content store with metadata and then agents on top, decide CMS bridge versus a separate database, add content preferences to the CRM, and understand the CMS structure and the contact data available.
