@@ -49,8 +49,9 @@ An amplification system for people who publish content and have a network that c
 ## Decided
 
 - One API Worker (`workers/api`) in front of the store, beside the landing page.
+- Auth is WorkOS AuthKit on the shared app, with one WorkOS organization per tenant.
 
-Not decided yet, so don't build ahead of them: the database and its structure, the ontology (Samira owns both), the API's routes, the auth provider (the shared WorkOS AuthKit app is the default for 40 for 40), and the form factor.
+`docs/architecture.md` is the current proposal for storage (D1, agreed in principle), search (Vectorize, D1 FTS5 and Workers AI), the processing queue and the API's routes and agent tools. Not decided yet, so don't build ahead of them: the database structure and the ontology (Samira owns both, see `docs/ontology.md`), and the form factor.
 
 ## From the brief and plan
 
