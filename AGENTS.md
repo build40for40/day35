@@ -54,7 +54,11 @@ An amplification system for people who publish content and have a network that c
 - Auth is WorkOS AuthKit on the shared app, with one WorkOS organization per tenant.
 - The form factor: Claude is the brain and the notification (a scheduled task running `skills/morning-plays`), and the API plus the Play page hold no LLM. The host is the only user, and nothing is ever sent for them.
 
-`docs/architecture.md` is the current proposal for storage (D1, agreed in principle), search (Vectorize, D1 FTS5 and Workers AI), the import bridge, the tables, chunking, the processing queue and the API's routes and agent tools. Not decided yet, so don't build ahead of them: the database structure and the ontology (Samira owns both, see `docs/ontology.md`). The plays layer in `docs/plays.md` is Lawrence's, and Ben owns auth and the MCP server.
+- Search embeds and reranks with Voyage AI (`voyage-4`, `rerank-3`) over Vectorize and D1 FTS5. TypeSafe makes the judgments (chunk topics, which platform copies are one work), and Claude Haiku 5.5 summarises chunks no moment covers. These models only index content in the ingest pipeline; nothing the host reads comes from an LLM in the API.
+- The contract is structure only: no tenant's data lives in `packages/ontology` or `docs/ontology.md`. Starter values are a tenant seed in `seeds/<tenant>/`.
+- The store is built in phases by parallel agent sessions, per the build plan in `docs/architecture.md`. Every session starts from the latest `main` and checks open PRs before touching anything.
+
+`docs/architecture.md` is the current proposal for storage (D1, agreed in principle), search, the import bridge, the tables, chunking, the processing queue and the API's routes and agent tools. Not decided yet, so don't build ahead of them: the database structure and the ontology (Samira owns both, see `docs/ontology.md`). The plays layer in `docs/plays.md` is Lawrence's, and Ben owns auth and the MCP server.
 
 ## From the brief and plan
 

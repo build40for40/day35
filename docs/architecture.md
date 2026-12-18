@@ -11,8 +11,11 @@
 | Getting content in | Contract records (JSON Lines) posted to `POST /import`, from a one-time export or a sync bridge. Assets keep their remote URLs. | Proposal |
 | Files | Hosting and transcribing files ourselves | Nice to have |
 | Processing | A Cloudflare Queue between import and chunking, embedding and indexing | Proposal |
-| Search | Workers AI `bge-m3` embeddings, Vectorize and D1 FTS5, fused in our own code | Proposal |
-| Agents | Typed tools generated from `packages/ontology`, never raw SQL | Proposal |
+| Search | Voyage `voyage-4` embeddings and `rerank-3`, Vectorize and D1 FTS5, fused in our own code | Decided |
+| Judgments | TypeSafe (Jev) tags chunk topics and decides which platform copies are one work. Code makes the decision from its answers. | Decided |
+| Summaries | Claude Haiku 5.5 writes a one or two sentence summary for chunks that no moment covers | Decided |
+| Contract | Structure only. No tenant's data lives in `packages/ontology` or `docs/ontology.md`: starter values are a tenant seed in `seeds/<tenant>/`. | Decided |
+| Agents | Typed tools generated from `packages/ontology`, never raw SQL, served over MCP beside the plays tools | Proposal |
 | Social accounts | Unipile, after the MVP | Later |
 
 ## Storage: D1 or Durable Objects
@@ -70,7 +73,7 @@ flowchart LR
   B --> I
   I --> D1[(D1)]
   I --> Q[(ingest queue)]
-  Q --> W[group into works, resolve mentions] --> C[chunk] --> E[embed with bge-m3]
+  Q --> W[group into works with TypeSafe, resolve mentions] --> C[chunk, summarise, tag topics] --> E[embed with voyage-4]
   C --> D1
   E --> V[(Vectorize, namespace per tenant)]
   D1 --> F[FTS5]
@@ -95,29 +98,31 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 | Table | Columns |
 | --- | --- |
-| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. OVNI's 25 starter topics live in `packages/ontology/src/topics.ts` and seed the first tenant. |
-| `shows` | `id` (slug), `tenant_id`, `label`, `language`. The values `asset.show` may take. OVNI's starter ids are `fault_lines`, `ovnis`, `other`. |
-| `relationships` | `id` (slug), `tenant_id`, `label`. The values `relationship_to_ovni` may take. A tenant's own list replaces OVNI's, and the validator takes both lists. |
+| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. The first tenant's starter topics are a seed in `seeds/ovni/topics.json`, not part of the contract. |
+| `shows` | `id` (slug), `tenant_id`, `label`, `language`. The values `asset.show` may take. Seeded from `seeds/<tenant>/shows.json`. |
+| `relationships` | `id` (slug), `tenant_id`, `label`. The values `relationship_to_tenant` may take. Seeded from `seeds/<tenant>/relationships.json`, and the validator takes the tenant's list. |
 
 ### Content
 
 | Table | Columns |
 | --- | --- |
 | `works` | `id`, `tenant_id`, `kind`, `show`, `episode_number`, `title`, `language`, `text_hash`, `parent_work_id`. One piece of content across every platform it's on. Computed by the store. |
+| `work_matches` | `tenant_id`, `asset_id`, `candidate_asset_id`, `same_content`, `same_guest`, `clip_of` (TypeSafe probabilities), `decision` (`linked`, `review`, `separate`), `decided_by` (`code` or `human`), `created_at`. Every pair the matcher looked at, so a person can settle the `review` ones. |
 | `assets` | The contract's Asset record, one row per item per platform. Primary key (`tenant_id`, `id`). Adds `work_id`. Columns for everything we filter or sort on: `kind`, `show`, `episode_number`, `language`, `platform`, `url`, `title`, `published_at`, `parent_id`, `guest`, `timeliness`, `tagged_by`, `tag_confidence`, `needs_review`, the latest metrics, `metrics_updated_at`, `rank_percentile`, `top_decile`. JSON columns: `keywords`, `topic_suggestions`, `missing_derivatives`, `audience_segments`. The contract's `moments` are not a column: they load into `asset_moments`. Plus `text`, `contract_version` and `updated_at`. |
 | `asset_topics` | `tenant_id`, `asset_id`, `topic_id` |
 | `asset_moments` | `id`, `tenant_id`, `asset_id`, `ordinal`, `start_ms`, `end_ms`, `summary`, `clip_worthy`. The contract's moments: timed stretches of an episode, in order, with no overlap. |
 | `moment_topics` | `tenant_id`, `moment_id`, `topic_id`, `confidence`. At most two per moment. |
 | `asset_mentions` | `tenant_id`, `asset_id`, `name`, `type` (`person` or `company`), `role` (`guest` or `mentioned`), `audience_member_id` (null until resolved) |
 | `metric_snapshots` | `tenant_id`, `asset_id`, `captured_at`, one nullable column per contract metric. Never overwritten. |
-| `chunks` | `id`, `tenant_id`, `work_id`, `ordinal`, `kind` (`header` or `passage`), `text`, `start_ms`, `end_ms`, `speakers` (JSON), `moment_id` (nullable), `embedded_at`. A passage chunk gets the `moment_id` of the moment its time range falls in and inherits that moment's topics, so the keyword side of search can filter by topic through `moment_topics`. The vector side has no topic filter yet, because Vectorize metadata would need an array index. Chunks from a text with no timestamps have no moment. |
-| `chunks_fts` | FTS5 over `chunks.text`, tokenizer `unicode61 remove_diacritics 2` so "réseau" matches "reseau" |
+| `chunks` | `id`, `tenant_id`, `work_id`, `ordinal`, `kind` (`header` or `passage`), `text`, `char_start`, `char_end`, `position` (0 to 1 through the text), `timing` (`exact` or `none`), `start_ms`, `end_ms` (null when `timing` is `none`), `speakers` (JSON), `moment_id` (nullable), `summary`, `summary_source` (`moment` or `generated`), `embedded_at`. A passage chunk gets the `moment_id` of the moment its time range falls in and inherits that moment's summary and topics. A chunk no moment covers, which includes every chunk of a text without timestamps, gets a generated summary and TypeSafe topics. |
+| `chunk_topics` | `tenant_id`, `chunk_id`, `topic_id`, `score`, `source` (`moment` or `typesafe`). Every chunk's topics in one place, so search filters by topic whether or not the text had timestamps. |
+| `chunks_fts` | FTS5 over `chunks.text` and `chunks.summary`, tokenizer `unicode61 remove_diacritics 2` so "réseau" matches "reseau" |
 
 ### Audience
 
 | Table | Columns |
 | --- | --- |
-| `audience_members` | The contract's Audience member record. Primary key (`tenant_id`, `id`). Columns for the common fields: `name`, `linkedin_url`, `segment`, `status`, `role`, `organisation`, `city`, `country`, `preferred_channel`, `last_contacted_at`, `can_amplify`, `consent`. JSON: `languages`, `relationship_to_ovni`, `owned_channels`, and `segment_fields` for the per-segment keys. Plus `card_text`, `card_embedded_at`, `contract_version`, `updated_at`. |
+| `audience_members` | The contract's Audience member record. Primary key (`tenant_id`, `id`). Columns for the common fields: `name`, `linkedin_url`, `segment`, `status`, `role`, `organisation`, `city`, `country`, `preferred_channel`, `last_contacted_at`, `can_amplify`, `consent`. JSON: `languages`, `relationship_to_tenant`, `owned_channels`, and `segment_fields` for the per-segment keys. Plus `card_text`, `card_embedded_at`, `contract_version`, `updated_at`. |
 | `audience_topics` | `tenant_id`, `audience_member_id`, `topic_id`, `source` (`declared` from the record, or `inferred` from engagement), `weight` |
 | `audience_fts` | FTS5 over role, organisation and the text in `segment_fields` |
 
@@ -130,7 +135,7 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 ### Vectorize
 
-One index, `day35`, 1024 dimensions with cosine similarity to match `bge-m3`, one namespace per tenant. Vector ids are `c:<chunk id>` and `m:<audience member id>`. Metadata indexes, created before the first insert: `type`, `show`, `kind`, `language`, `timeliness`, `published_at`.
+One index, `day35`, 1024 dimensions (the `voyage-4` default) with cosine similarity, one namespace per tenant. Vector ids are `c:<chunk id>` and `m:<audience member id>`. Metadata indexes, created before the first insert: `type`, `show`, `kind`, `language`, `timeliness`, `published_at`, and `topic`, the chunk's highest scoring topic, so the vector side can filter by topic too.
 
 ## Chunking
 
@@ -142,30 +147,65 @@ A chunk is the unit search returns, so it should be one self-contained moment: s
    - **Plain long text** (a transcript without timestamps, a newsletter, PDF text): split on headings and blank lines, then pack paragraphs up to about 1,500 characters.
    - **Short text** (a post, a carousel caption): one passage, or the header alone if it already holds it all.
    - Each passage repeats the previous passage's last sentence, so a thought cut at a boundary survives in one of them.
-3. **Embed with context.** Embed `"{show} · {title} · {guest}\n{passage}"`, so a passage like "and that's why we passed" is still findable by who and what. Store and full-text index the passage alone.
-4. **Why about 1,500 characters:** small enough that a hit points at a moment, big enough to hold a whole thought, and about 400 tokens in English or French, under the 512 token input of any reranker we add. `bge-m3` takes far longer input, so the limit is about precision, not the model.
+3. **Embed with context.** Embed `"{show} · {title} · {guest}\n{summary}\n{passage}"` with `input_type: "document"`, so a passage like "and that's why we passed" is still findable by who and what. Store and full-text index the passage and its summary.
+4. **Why about 1,500 characters:** small enough that a hit points at a moment, big enough to hold a whole thought, and about 400 tokens in English or French. `voyage-4` takes far longer input, so the limit is about precision, not the model.
 5. **Re-chunk when a work's `text_hash` changes,** deleting its old vectors by id first. Rerunning is always safe.
-6. **Later: chapters.** An LLM pass marks where the topic changes in a transcript. Chapters become clip candidates with their own summary chunk, and passages pack within a chapter.
 
-Timestamps only exist if the CMS transcript has them. The contract's `text` is a plain string, so clip finding by time depends on what the CMS holds (see Open).
+### Timestamps we can't count on
 
-## Search on Cloudflare
+We don't know whether CMS transcripts carry timestamps, so the chunker never needs them.
+- **Every chunk records where it sits in the text:** `char_start`, `char_end` and `position`, from 0 to 1.
+- **`timing` is `exact`** only when the chunker read real timestamps from the text, and then `start_ms` and `end_ms` are set. Otherwise it's `none`, and both are null.
+- **Agents say where a moment is** either way: "at 12:30" with exact timing, "about a third of the way in" without, always with the asset's link.
+- **Later:** transcribing the audio ourselves fills in exact timings for works that lack them.
 
-Cloudflare has the pieces. What it doesn't do is fuse D1 keyword results with Vectorize results for us, and that part is about 30 lines of our own code.
+### Summaries and topics on every chunk
 
-| Piece | Cloudflare product | Notes |
+Search has to filter and read by topic and summary whether or not the text had timestamps.
+- **A chunk inside a contract moment** takes the moment's `summary` and topics (`summary_source` and `source` are `moment`). The extraction agent already did this work, so we don't redo it.
+- **Any other chunk** gets both from us:
+  - **Summary:** Claude Haiku 5.5 writes one or two plain sentences per chunk, in the chunk's language. It does every chunk of a work in one call.
+  - **Topics:** one TypeSafe Noul per tenant topic ("Is `passage` mainly about {label}?"), with the topic's `belongs` and `not_belongs` lines as its criteria. All of a chunk's topic questions go in one request. Code keeps up to two topics scoring 0.7 or more.
+- **Both are searchable:** the summary is in `chunks_fts` and in the embedded text, and the topics are in `chunk_topics` and the `topic` metadata on the vector.
+
+## Matching platform copies into works
+
+The YouTube, Spotify and LinkedIn copies of one episode arrive as separate assets. TypeSafe makes the judgments, and code makes the decision.
+
+1. **Candidates, in code:** for each new asset, other assets of the tenant with the same `kind` family (audio and video, or text), published within 14 days of it or sharing its `show` and `episode_number`. Nothing else goes to TypeSafe.
+2. **Judgments, one TypeSafe request per pair,** with both records' title, platform, published date, guest and the first 1,000 characters of text as state. Three Nouls:
+   - `same_content`: are these the same episode or piece of content, published in two places?
+   - `same_guest`: do they feature the same guest?
+   - `clip_of`: is one a short cut taken from the other?
+3. **Decision, in code:**
+
+| `same_content` | `clip_of` | Decision |
 | --- | --- | --- |
-| Embeddings | Workers AI `@cf/baai/bge-m3` | Multilingual, 1024 dimensions. Fault Lines is English and OVNIs is French, so an English-only model is out. |
-| Vector index | Vectorize | See Tables. Dimensions are fixed at creation, so changing model means re-embedding. |
+| 0.7 or more | below 0.7 | `linked`: same work |
+| any | 0.7 or more | `separate`, and the shorter one's work gets `parent_work_id` |
+| 0.3 to 0.7 | below 0.7 | `review`: separate for now, listed for a person to settle |
+| below 0.3 | below 0.7 | `separate` |
+
+`same_guest` breaks ties in the review band. A low `same_guest` with a high `same_content` also goes to `review`, because two copies of one episode can't have different guests. Every pair and its scores land in `work_matches`.
+
+## Search
+
+The index and keyword search run on Cloudflare. Embeddings and reranking come from Voyage AI, the provider Anthropic recommends, because content comes in English and French. Fusing the two result lists is about 30 lines of our own code.
+
+| Piece | Product | Notes |
+| --- | --- | --- |
+| Embeddings | Voyage `voyage-4` through the Atlas Embedding API (`https://ai.mongodb.com/v1/embeddings`) | Multilingual, 1024 dimensions by default. `input_type` is `document` at ingest and `query` at search. Kept behind one `embed(texts, inputType)` function, so the provider can change. |
+| Vector index | Cloudflare Vectorize | See Tables. Dimensions are fixed at creation, so changing model means re-embedding. |
 | Keyword index | D1 FTS5 | BM25 ranking through `bm25()`. Catches proper nouns that embeddings miss. |
-| Reranker | Workers AI `@cf/baai/bge-reranker-base` exists | Not used at first: it's trained mainly on English and Chinese, and half our content is French. If fused results are weak, rerank the top 20 with a small Claude model instead. |
+| Reranker | Voyage `rerank-3` | One call reranks the top 20 passages against the query. Its French quality is checked before we rely on it. |
 
 ### Content search
 
-1. Embed the query with `bge-m3`.
+1. Embed the query with `voyage-4`, `input_type: "query"`.
 2. In parallel: Vectorize `query` in the tenant's namespace with the metadata filter, top 50, and FTS5 `MATCH` in D1 with the same filters as SQL, top 50.
 3. Fuse with reciprocal rank fusion: each chunk scores the sum of `1 / (60 + rank)` over the lists it appears in.
-4. Load the chunks, their works and the works' assets (every platform URL) from D1, and return them with scores and timestamps.
+4. Rerank the top 20 with `rerank-3`, passing each chunk's summary and passage.
+5. Load the chunks, their works and the works' assets (every platform URL) from D1, and return them with scores, summaries, topics and where they sit (time or position).
 
 ### Finding amplifiers
 
@@ -256,27 +296,62 @@ There's no `describe_schema` tool. The schema is fixed and versioned in `package
 | `update_tags` | `PATCH /assets/:id` | Writes tags with provenance and confidence, flagged for review below the threshold |
 | `log_contact` | `PATCH /audience/:id` | Records that someone was contacted |
 
+The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+
 ### 7. Later: the feedback loop
 
 A Cron Trigger polls Unipile for each asset's URL, writes `metric_snapshots` and `engagements`, and raises `inferred` weights in `audience_topics`. That loop is what makes amplifier ranking get better on its own. Unipile reaches LinkedIn through the user's session rather than LinkedIn's official API, so connecting an account carries some risk of LinkedIn restricting it.
 
-## Build order
+## Build plan
 
-1. Auth, tenant and API keys, and the D1 migrations.
-2. `POST /import` with the validator, works, header chunks and FTS5.
-3. Passage chunks, embeddings, `POST /search/content` and the content tools.
-4. Audience import, cards and `POST /search/audience`.
-5. Ranks and `list_gaps`.
-6. Nice to have: file uploads and transcription, chapters, Unipile.
+The store is built by parallel agent sessions, each in its own worktree with its own PR, in phases. A phase starts once everything in the one before it has merged. Ben coordinates.
 
-## Bindings
+### Rules for every session
 
-What `workers/api/wrangler.jsonc` will need: `DB` (D1 `day35`), `VECTORS` (Vectorize `day35`), `AI` (Workers AI) and `INGEST` (a Queue, produced and consumed by the API Worker). `FILES` (R2 `day35-assets`) only when file hosting arrives.
+- **Start from the latest `main`.** Fetch, branch from `origin/main`, then read `AGENTS.md`, this file, [ontology.md](ontology.md) and [plays.md](plays.md) as they are now. Samira and Lawrence are pushing in parallel, so the repo may have moved since this plan was written.
+- **Check for overlapping work first.** List open PRs and recent commits (`gh pr list`, `git log origin/main -15`). If someone already built or is building part of the unit, build on it, or stop and report rather than redo it.
+- **Stay in your files.** Each unit owns the paths listed below. Anything else is read only, except wiring your routes into `workers/api/src/index.ts`. `src/plays/` and `skills/` are Lawrence's, and `packages/ontology/` and `docs/ontology.md` are Samira's, except where a unit's brief says otherwise.
+- **Merge `origin/main` again before opening the PR,** and again if it conflicts later. Never rebase a pushed branch.
+- **Ship it:** a PR with auto-merge (`gh pr merge --auto --squash`), then watch CI until it's green and merged. Report what landed, what didn't and anything another unit needs to know.
+- **Public repo:** fake fixtures only, no real names, no secrets, no OVNI data in the contract.
+
+### Phase 1
+
+| Unit | Owns | Done when |
+| --- | --- | --- |
+| **Neutral contract** | `packages/ontology/`, `docs/ontology.md`, new `seeds/ovni/` | No tenant's data is left in the contract. OVNI's topics, shows and relationships live in `seeds/ovni/*.json`, and the validator and CLI take a tenant's lists, with no built-in starter. `relationship_to_ovni` is `relationship_to_tenant`, `ovni_portfolio` is `in_portfolio`, `past_ovni_coverage` is `past_coverage`, and `partner_type` is `team_partner` or `other_partner`. Examples in the doc are generic. Contract 0.3, JSON Schema regenerated, tests pass. |
+| **Foundation** | `workers/api/migrations/`, `workers/api/src/db/`, `workers/api/wrangler.jsonc`, `worker-configuration.d.ts`, test helpers | The D1 `day35` database exists, and the first migration creates every table in this file except the plays tables, which Lawrence adds. The Vectorize index `day35` (1024, cosine) has its metadata indexes, and the `day35-ingest` queue exists. Bindings are in wrangler, a tenant-scoped data module is ready, migrations apply in tests and on deploy, and the plays routes still work. |
+
+### Phase 2
+
+| Unit | Owns | Done when |
+| --- | --- | --- |
+| **Auth and keys** | `workers/api/src/auth/`, `workers/api/src/keys/` | AuthKit login, callback (creating the organization on first sign-up), logout and `/me` work. API keys are created, hashed and revoked. One `requireTenant(request, env)` resolves a session or key to a tenant, ready for the plays routes to replace `tenantFor` and `PLAYS_TOKEN`. |
+| **Import** | `workers/api/src/import/` | `POST /import` validates JSON Lines with `@day35/ontology` against the tenant's seeded lists. It upserts assets, moments, mentions and audience members, enqueues messages, and answers with the checker's report. The delete routes work. |
+| **Chunker** | `packages/chunker/` | A pure library: header chunk plus passages, shape detection, character positions always, timings only when present, one-sentence overlap. Tested on fake English and French texts with and without timestamps. |
+| **Enrichment** | `packages/enrich/` | All TypeSafe questions live in one module (chunk topics, work matching), alongside the Haiku 5.5 chunk summaries, Voyage `embed` and `rerank`, and the work matching decision table in code. Tested against recorded responses. A live probe on fake English and French text runs only with Ben's OK. |
+| **Search** | `workers/api/src/search/` | `POST /search/content` (FTS5 and Vectorize, RRF, `rerank-3`) and `POST /search/audience` (amplifier scoring) work against seeded test data, with the embedder and reranker injected. |
+
+### Phase 3
+
+| Unit | Owns | Done when |
+| --- | --- | --- |
+| **Pipeline** | `workers/api/src/pipeline/` | The queue consumer groups assets into works, resolves mentions, chunks, summarises, tags, embeds and indexes. The daily Cron recomputes ranks. Rerunning a work is safe. |
+| **Store and tools** | `workers/api/src/store/`, `workers/api/src/mcp/` | The store routes and every agent tool above work, plus the plays tools, served over MCP and scoped by API key. |
+
+### Phase 4
+
+Ben loads a fake JSONL fixture into the deployed API and checks import, works, search and amplifiers end to end.
+
+## Bindings and secrets
+
+What `workers/api/wrangler.jsonc` will need: `DB` (D1 `day35`), `VECTORS` (Vectorize `day35`) and `INGEST` (the `day35-ingest` queue, produced and consumed by the API Worker). `FILES` (R2 `day35-assets`) only when file hosting arrives.
+
+Worker secrets: `VOYAGE_API_KEY` (a repo secret), `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY` and `WORKOS_API_KEY` (org secrets), `WORKOS_CLIENT_ID` and `WORKOS_COOKIE_PASSWORD`. As everywhere in 40 for 40, a deploy passes a secret only when it's set, and a route that needs a missing one answers 503.
 
 ## Open
 
-- **Resolved in contract 0.2:** audience members now carry `name` and `linkedin_url` (the match keys for guests), topics are records with English and French names, assets carry `moments` with topics, and `show` and `relationship_to_ovni` are tenant data rather than fixed enums. The tables above follow it.
-- **Still OVNI shaped:** the audience `segment` list and `partner_type` (`ovni_partner`) are fixed in the contract. A second tenant will want to shape those too.
-- **Do CMS transcripts carry timestamps?** If not, finding a clip by time needs our own transcription.
-- **How do we group platform copies into works?** First guess: same `show`, `episode_number` and `kind`, falling back to the same text, falling back to one work per asset. A `work_id` in the contract would be cleaner.
+- **Resolved in contract 0.2:** audience members now carry `name` and `linkedin_url` (the match keys for guests), topics are records with English and French names, assets carry `moments` with topics, and `show` and relationships are tenant data rather than fixed enums. The tables above follow it.
+- **Still shaped by one tenant:** the audience `segment` list. A second tenant will want to shape it too.
+- **Do CMS transcripts carry timestamps?** The design works either way (see Chunking). With them, moments and clips get exact times.
 - **Do agents run inside the API Worker per request, or as Agents SDK DOs per tenant with alarms?**
