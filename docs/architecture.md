@@ -309,7 +309,7 @@ There's no `describe_schema` tool. The schema is fixed and versioned in `package
 | `update_tags` | `PATCH /assets/:id` | Writes tags with provenance and confidence, flagged for review below the threshold |
 | `log_contact` | `PATCH /audience/:id` | Records that someone was contacted |
 
-The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process with the caller's own `Authorization` header, falling back to `PLAYS_TOKEN` for saving, so they keep working once the plays routes read the tenant from the key. Until then the plays are the demo tenant's, whoever calls. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process with the caller's own `Authorization` header, falling back to `PLAYS_TOKEN` for saving, so they keep working once the plays routes read the tenant from the key. Until then every caller shares one set of plays. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
 
 The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions and the server's instructions.
 

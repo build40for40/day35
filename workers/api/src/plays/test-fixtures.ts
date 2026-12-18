@@ -1,11 +1,8 @@
 import type { Occasion, NewRun } from "./schema.ts";
-import { MemoryPlayStore } from "./store.ts";
-import { addDays, londonDate } from "./time.ts";
+import { addDays } from "./time.ts";
 
-// Obviously fake demo data, so the Play page has something to show before the real store exists.
-// Every person, number and link here is made up. Dates move with today, so the demo always looks timely.
-
-export const DEMO_TENANT = "demo";
+// Obviously fake plays and occasions for the tests.
+// Every person, number and link here is made up. Dates move with today.
 
 const bench = {
   id: "demo:linkedin:bench",
@@ -168,49 +165,11 @@ export function demoRun(today: string): NewRun {
   };
 }
 
-export function demoYesterday(today: string): NewRun {
-  return {
-    run_date: addDays(today, -1),
-    plays: [
-      {
-        rung: "fresh",
-        headline: "Quiet day. OVNIs #31 isn't on LinkedIn yet",
-        why_now: "Nothing timely today. Your newest episode came out on Tuesday and hasn't been posted anywhere but YouTube.",
-        trigger: { kind: "gap", label: "Not on LinkedIn or Spotify yet", url: null, date: null },
-        asset: {
-          id: "demo:youtube:ovnis-31",
-          title: "OVNIs #31 : construire en Europe sans lever 100 M€",
-          kind: "episode",
-          platform: "youtube",
-          url: "https://example.com/demo/ovnis-31",
-          published_at: addDays(today, -3) + "T07:00:00Z",
-          image_url: null,
-          clip: null,
-          evidence: null,
-        },
-        actions: [
-          {
-            reach: "public",
-            channel: "linkedin",
-            audience_label: "Your LinkedIn",
-            audience_member_id: null,
-            segment: null,
-            audience_size: null,
-            why: null,
-            draft: "Nouvel épisode d'OVNIs : peut-on construire une boîte européenne sans lever 100 M€ ? Spoiler, oui.",
-            follows: null,
-          },
-        ],
-      },
-    ],
-  };
-}
-
-export function demoOccasions(today: string): Occasion[] {
+export function demoOccasions(tenantId: string, today: string): Occasion[] {
   return [
     {
       id: "demo:occasion:demo-day",
-      tenant_id: DEMO_TENANT,
+      tenant_id: tenantId,
       name: "Demo Day",
       next_date: addDays(today, 6),
       lead_days: 10,
@@ -221,7 +180,7 @@ export function demoOccasions(today: string): Occasion[] {
     },
     {
       id: "demo:occasion:slush",
-      tenant_id: DEMO_TENANT,
+      tenant_id: tenantId,
       name: "Slush",
       next_date: addDays(today, 14),
       lead_days: 21,
@@ -232,7 +191,7 @@ export function demoOccasions(today: string): Occasion[] {
     },
     {
       id: "demo:occasion:fund-birthday",
-      tenant_id: DEMO_TENANT,
+      tenant_id: tenantId,
       name: "Fund I birthday",
       next_date: addDays(today, 90),
       lead_days: 7,
@@ -242,14 +201,4 @@ export function demoOccasions(today: string): Occasion[] {
       notes: null,
     },
   ];
-}
-
-/** A store seeded with demo data for today, plus a done play from yesterday so the page has history. */
-export async function demoStore(now = new Date()): Promise<MemoryPlayStore> {
-  const today = londonDate(now);
-  const store = new MemoryPlayStore({ occasions: demoOccasions(today) });
-  const [yesterday] = await store.saveRun(DEMO_TENANT, demoYesterday(today), now);
-  await store.updateAction(DEMO_TENANT, yesterday!.id, yesterday!.actions[0]!.id, { status: "done", outcome: null }, now);
-  await store.saveRun(DEMO_TENANT, demoRun(today), now);
-  return store;
 }
