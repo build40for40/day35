@@ -248,8 +248,10 @@ Everything is under `/day35/api`, and every request resolves to one tenant from 
 | `GET /auth/login` | Redirects to AuthKit |
 | `GET /auth/callback` | Exchanges the code, creates the organization on first sign-up, sets the session cookie and lands on the setup page, `/day35/start/` |
 | `POST /auth/logout` | Clears the session |
-| `GET /me` | The user (null for an API key), their tenant, and `setup`: counts of the tenant's shows, active topics, relationships, assets, audience members and live API keys, which the setup page ticks its steps off from |
+| `GET /me` | The user (null for an API key), their tenant, and `setup`: counts of the tenant's onboarding answers, shows, active topics, relationships, assets, audience members and live API keys, which the setup page ticks its steps off from |
 | `POST /keys`, `DELETE /keys/:id` | Tenant-scoped API keys for bridges and agents |
+| `GET /onboarding` | The setup questions with the tenant's answers, the `setup` counts, their shows, topics and relationships, and `next`, the steps left |
+| `PUT /onboarding/answers/:question` | Saves one answer in the creator's own words, or clears it when blank. Answers live in `onboarding_answers` |
 
 ### 2. Bridge in
 
@@ -310,6 +312,8 @@ There's no `describe_schema` tool. The schema is fixed and versioned in `package
 | `log_contact` | `PATCH /audience/:id` | Records that someone was contacted |
 
 The same MCP server also serves the plays tools from [plays.md](plays.md) (`list_occasions`, `list_plays`, `save_plays`, `skip_play`) as thin wrappers over Lawrence's routes, so the morning-plays skill connects to one server. They call `handlePlays` in process with the caller's own `Authorization` header, falling back to `PLAYS_TOKEN` for saving, so they keep working once the plays routes read the tenant from the key. Until then every caller shares one set of plays. `search_content`, `list_gaps`, `find_amplifiers` and `log_contact` are the store tools that skill calls.
+
+Onboarding has its own tools, in `workers/api/src/mcp/onboarding.ts`, so a creator can be set up by talking to Claude instead of filling in forms. `get_onboarding` returns the setup questions, the answers so far and the `next` steps. `save_answer` keeps a reply in the creator's words. `set_vocabulary` replaces whichever of the shows, topics and relationships lists it's given, with ids slugged from labels and `none` always kept. `add_content` and `add_amplifiers` take a few fields per item (a title, a URL and a date, or a name and how the creator knows them), draft full contract records from them and run them through the same import as `POST /import`. The `onboard` prompt walks an agent through all of it, and the setup page hands over to it.
 
 The tenant's active topic ids are written into `search_content`'s `topic` filter as an enum, and listed in the other tools' descriptions and the server's instructions.
 

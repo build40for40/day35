@@ -4,6 +4,7 @@ import { readCookie, SESSION_COOKIE } from "./auth/session.ts";
 import type { IngestMessage } from "./import/messages.ts";
 import { handleImport } from "./import/routes.ts";
 import { handleMcp } from "./mcp/index.ts";
+import { handleOnboarding } from "./onboarding/index.ts";
 import { consumeBatch, runDaily, servicesFromEnv, type PipelineEnv } from "./pipeline/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 import { handleSearch, vectorizeIndex, type SearchServices } from "./search/index.ts";
@@ -32,7 +33,7 @@ function withCors(request: Request, response: Response): Response {
 }
 
 // Everything here needs a tenant, from an API key or the session cookie.
-const TENANT_ROUTES = /^\/(mcp|import|vocabulary|search|assets|works|audience|topics|work-matches|gaps|related)(\/|$)/;
+const TENANT_ROUTES = /^\/(mcp|onboarding|import|vocabulary|search|assets|works|audience|topics|work-matches|gaps|related)(\/|$)/;
 
 const searchServices = (env: ApiEnv): SearchServices | null =>
   env.VOYAGE_API_KEY ? { ...createVoyage({ apiKey: env.VOYAGE_API_KEY }), vectors: vectorizeIndex(env.VECTORS) } : null;
@@ -53,7 +54,10 @@ async function tenantRoute(request: Request, route: string, env: ApiEnv): Promis
     if (!services) return json({ error: "Search isn't switched on yet" }, 503);
     return handleSearch(request, route, env, tenantId, services);
   }
-  return (await handleImport(request, route, env, tenantId)) ?? (await handleStore(request, route, env, tenantId));
+  return (
+    (await handleOnboarding(request, route, env, tenantId)) ??
+    (await handleImport(request, route, env, tenantId)) ?? (await handleStore(request, route, env, tenantId))
+  );
 }
 
 async function route(request: Request, env: ApiEnv): Promise<Response> {

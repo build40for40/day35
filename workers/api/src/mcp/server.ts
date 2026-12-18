@@ -18,10 +18,11 @@ import {
   tagUpdate,
   updateTags,
 } from "../store/index.ts";
+import { registerOnboarding } from "./onboarding.ts";
 import { callPlays, PlaysError } from "./plays.ts";
 
 export interface McpContext {
-  env: PlaysEnv;
+  env: PlaysEnv & Pick<Env, "INGEST">;
   tenantId: string;
   /** The MCP request itself, so the plays tools can forward its credentials. */
   request: Request;
@@ -71,6 +72,7 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
       instructions: [
         "The content brain of one creator: their published content (works, each on several platforms), the people who can amplify it, and the daily plays.",
         "Everything is scoped to the creator whose API key you connected with. Nothing here sends a message to anyone.",
+        "If their space is new or they ask to set it up, call get_onboarding and follow its `next` steps.",
         `Their topics: ${topicList}.`,
       ].join(" "),
     },
@@ -252,6 +254,8 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
     ({ play_id, reason, note }) =>
       run(() => callPlays(ctx.env, ctx.request, "PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null })),
   );
+
+  registerOnboarding(server, db, ctx.env.INGEST, run);
 
   return server;
 }
