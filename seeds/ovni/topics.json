@@ -1,6 +1,7 @@
 [
   {
     "id": "photonics",
+    "parent_id": null,
     "label_en": "Photonics and optical computing",
     "label_fr": "Photonique et calcul optique",
     "belongs": "Light-based chips, lasers and optical data links.",
@@ -8,6 +9,7 @@
   },
   {
     "id": "semiconductors_compute",
+    "parent_id": null,
     "label_en": "Semiconductors, AI chips and compute",
     "label_fr": "Semi-conducteurs, puces IA et calcul",
     "belongs": "Chip design and manufacturing, AI hardware, data centres and compute infrastructure.",
@@ -15,6 +17,7 @@
   },
   {
     "id": "quantum",
+    "parent_id": null,
     "label_en": "Quantum",
     "label_fr": "Quantique",
     "belongs": "Quantum computing, sensing and communication.",
@@ -22,6 +25,7 @@
   },
   {
     "id": "robotics",
+    "parent_id": null,
     "label_en": "Robotics and physical AI",
     "label_fr": "Robotique et IA physique",
     "belongs": "Robots, autonomy and AI that acts in the physical world.",
@@ -29,6 +33,7 @@
   },
   {
     "id": "ai_software",
+    "parent_id": null,
     "label_en": "AI software and agents",
     "label_fr": "Logiciels d'IA et agents",
     "belongs": "Models, copilots and agents.",
@@ -36,6 +41,7 @@
   },
   {
     "id": "space_defence",
+    "parent_id": null,
     "label_en": "Space and defence",
     "label_fr": "Spatial et défense",
     "belongs": "Space, including exploration and space resources, drones, defence and dual-use technology.",
@@ -43,6 +49,7 @@
   },
   {
     "id": "cybersecurity",
+    "parent_id": null,
     "label_en": "Cybersecurity",
     "label_fr": "Cybersécurité",
     "belongs": "Protecting systems, credentials and data.",
@@ -50,6 +57,7 @@
   },
   {
     "id": "energy_climate",
+    "parent_id": null,
     "label_en": "Energy and climate tech",
     "label_fr": "Énergie et technologies climatiques",
     "belongs": "Batteries, industrial heat, carbon and climate investing.",
@@ -57,6 +65,7 @@
   },
   {
     "id": "synbio_materials",
+    "parent_id": null,
     "label_en": "Synthetic biology and materials",
     "label_fr": "Biologie de synthèse et matériaux",
     "belongs": "Engineering biology and new materials.",
@@ -64,6 +73,7 @@
   },
   {
     "id": "medtech_health",
+    "parent_id": null,
     "label_en": "Medtech and health",
     "label_fr": "Medtech et santé",
     "belongs": "Imaging, diagnostics, care and longevity.",
@@ -71,6 +81,7 @@
   },
   {
     "id": "fundraising",
+    "parent_id": null,
     "label_en": "Fundraising and seed investing",
     "label_fr": "Levée de fonds et amorçage",
     "belongs": "How funding rounds work, aimed at founders: term sheets, raising, choosing investors.",
@@ -78,6 +89,7 @@
   },
   {
     "id": "funds_lps",
+    "parent_id": null,
     "label_en": "VC firms, funds and LPs",
     "label_fr": "Fonds de VC et LPs",
     "belongs": "How VC funds are built, run and backed: fund strategy, LPs, SPVs and syndicates, emerging managers, private capital beyond VC, portfolio construction. Aimed at investors.",
@@ -85,13 +97,23 @@
   },
   {
     "id": "vc_craft",
+    "parent_id": null,
     "label_en": "VC craft and investor skills",
     "label_fr": "Le métier d'investisseur",
     "belongs": "How investors do the job: sourcing deals, listening to founders, judging founders and risk, the investor-founder relationship.",
     "not_belongs": "How a fund is structured, which is funds_lps, and how a founder raises, which is fundraising."
   },
   {
+    "id": "banking_valuation",
+    "parent_id": null,
+    "label_en": "Banking and valuation",
+    "label_fr": "Banque et valorisation",
+    "belongs": "Investment banking and M&A practice, IPOs, and how companies are valued, including companies with no profits.",
+    "not_belongs": "Selling a company from the founder's side, which is exits, and how a founder raises, which is fundraising."
+  },
+  {
     "id": "first_time_founders",
+    "parent_id": null,
     "label_en": "First-time founders",
     "label_fr": "Premiers pas d'entrepreneur",
     "belongs": "Starting out, early mistakes and first hires.",
@@ -99,6 +121,7 @@
   },
   {
     "id": "exits",
+    "parent_id": null,
     "label_en": "Exits and acquisitions",
     "label_fr": "Sorties et acquisitions",
     "belongs": "Selling a company and what comes after.",
@@ -106,6 +129,7 @@
   },
   {
     "id": "scaling_us",
+    "parent_id": null,
     "label_en": "Scaling to the US",
     "label_fr": "Conquérir les États-Unis",
     "belongs": "Expanding from Europe to America.",
@@ -113,6 +137,7 @@
   },
   {
     "id": "hiring_talent",
+    "parent_id": null,
     "label_en": "Hiring and talent",
     "label_fr": "Recrutement et talents",
     "belongs": "Building teams and hiring well.",
@@ -120,6 +145,7 @@
   },
   {
     "id": "product_gtm",
+    "parent_id": null,
     "label_en": "Product and going to market",
     "label_fr": "Produit et mise sur le marché",
     "belongs": "Building what people want and selling it.",
@@ -127,6 +153,7 @@
   },
   {
     "id": "resilience_mindset",
+    "parent_id": null,
     "label_en": "Resilience and founder mindset",
     "label_fr": "Résilience et état d'esprit",
     "belongs": "Setbacks, late starts and the human side of building. About hard times.",
@@ -134,6 +161,7 @@
   },
   {
     "id": "cap_table_diversity",
+    "parent_id": null,
     "label_en": "Diversity on cap tables",
     "label_fr": "Diversité au capital",
     "belongs": "Who gets funded and who owns what.",
@@ -141,6 +169,7 @@
   },
   {
     "id": "lab_to_startup",
+    "parent_id": null,
     "label_en": "From research lab to startup",
     "label_fr": "Du laboratoire à la startup",
     "belongs": "Spinouts and PhDs turning science into companies.",
@@ -148,6 +177,7 @@
   },
   {
     "id": "europe_policy",
+    "parent_id": null,
     "label_en": "Europe, sovereignty and policy",
     "label_fr": "Europe, souveraineté et politiques publiques",
     "belongs": "European tech independence, regulation and public funding.",
@@ -155,6 +185,7 @@
   },
   {
     "id": "leadership_life",
+    "parent_id": null,
     "label_en": "Leadership and life stories",
     "label_fr": "Leadership et parcours de vie",
     "belongs": "The person's own life story or major career decisions, only when they are the main subject of the passage.",
@@ -162,6 +193,7 @@
   },
   {
     "id": "sport_performance",
+    "parent_id": null,
     "label_en": "Sport and performance",
     "label_fr": "Sport et performance",
     "belongs": "Athletes, discipline and high performance.",
@@ -169,6 +201,7 @@
   },
   {
     "id": "arts_culture",
+    "parent_id": null,
     "label_en": "Arts and culture",
     "label_fr": "Arts et culture",
     "belongs": "Artists, creative work and media.",
