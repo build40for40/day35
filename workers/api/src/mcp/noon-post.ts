@@ -7,7 +7,7 @@ import { NOON_POST } from "./playbook.ts";
 // Claude on the web and in scheduled tasks has no local skills, so the server hands over the playbook itself.
 
 export const NOON_POST_INSTRUCTION =
-  'When the creator says "Noon Post" (or "run my Noon Post"), call get_noon_post first and follow the playbook it returns exactly, to the end.';
+  'When the creator says "Noon Post" (or "run my Noon Post"), call get_noon_post first and follow the playbook it returns exactly, to the end. It starts with setup when their space is new.';
 
 export const noonPostOperations = (): Record<string, Operation> => ({
   getNoonPost: op({

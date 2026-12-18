@@ -19,4 +19,10 @@ describe("the Noon Post playbook", () => {
     expect(NOON_POST).toMatch(/^---\nname: noon-post\n/);
     expect(NOON_POST).toContain("Run my Noon Post");
   });
+
+  it("checks setup before anything else, so a new space gets onboarded first", () => {
+    const setup = NOON_POST.indexOf("Call `get_onboarding` before anything else");
+    expect(setup).toBeGreaterThan(-1);
+    expect(setup).toBeLessThan(NOON_POST.indexOf("**Notes first.**"));
+  });
 });
