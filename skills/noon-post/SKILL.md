@@ -40,6 +40,7 @@ The content and audience tools come from the store's MCP server (see `docs/archi
 
 | Purpose | Tool |
 | --- | --- |
+| Is their space set up, and what's left | `get_onboarding` |
 | Dates coming up | `list_occasions` (`GET /occasions?within_days=21`) |
 | What was suggested before, for the cooldown | `list_plays` with `asset_id` (`GET /plays?asset_id=`) |
 | Content that fits a hook | `search_content` |
@@ -55,6 +56,16 @@ The content and audience tools come from the store's MCP server (see `docs/archi
 You also have web search for today's news.
 
 ## The run
+
+### First, is their space set up?
+
+Call `get_onboarding` before anything else. Setup is done only when its `next` says "Setup's done".
+
+- **Not done, and they're in the chat with you:** say "Your space isn't set up yet, so let's do that first. About ten minutes." Then follow `next` step by step: ask the unanswered questions one at a time and save each with `day35.saveAnswer`, show them the drafted shows, topics and relationships and save with `day35.setVocabulary` only once they're happy, add their content with `day35.addContent` from the links they gave, and the people they named with `day35.addAmplifiers`. Call `get_onboarding` again when you think you're done. Then carry straight on with the run below.
+- **Not done, and nobody's there (a scheduled task):** don't onboard and don't save plays. Finish with exactly this notification: "Your Noon Post needs setting up first" on one line, "Say "Set up my day35 space" to Claude, or open the setup page" on the next, and `https://build40for40.com/day35/start/` on the last.
+- **Just set up:** new content takes a few minutes to be processed before search finds it. If the steps below find nothing to work with, save no plays and say: "You're set up. Give it ten minutes and say "Run my Noon Post" again, or wait for tomorrow's at 6." Never save a `caught_up` play for an empty space: caught up means everything's out, not that nothing's in.
+
+### Then the plays
 
 0. **Notes first.** `list_notes` and read every one. They're the host's own corrections ("ask founders only once it's posted", "no French to the LPs") and they beat anything below. A note that contradicts this playbook wins.
 1. **Occasions.** List occasions in the next 21 days. An occasion is due when it's within its `lead_days`. Its `asset_ids` are what worked last time, and its `audience_member_ids` are who was there with them (Slush last year: the photo with Sophie).
