@@ -48,8 +48,11 @@ export interface SourceContext {
 }
 
 export interface RobotsGate {
-  /** True when the user agent may fetch this URL. A robots.txt that can't be read counts as allowed, one that forbids it does not. */
-  allowed(url: URL): Promise<boolean>;
+  /**
+   * Whether we may fetch this URL. A robots.txt that says 404 means anything goes, one that forbids the path says
+   * "disallowed", and one we couldn't read at all (a server error, a timeout) says "unreachable" and we leave the page alone this run.
+   */
+  check(url: URL): Promise<"allowed" | "disallowed" | "unreachable">;
 }
 
 export interface MetricSource {
