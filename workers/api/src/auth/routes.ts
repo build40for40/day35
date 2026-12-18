@@ -1,11 +1,13 @@
 import { ensureTenant, forTenant, getTenant, type TenantRow } from "../db/index.ts";
 import { handleKeys } from "../keys/routes.ts";
 import { clearedSessionCookie, identify, readCookie, SESSION_COOKIE, sessionCookie, signInOff } from "./session.ts";
+import { setupStatus } from "./setup.ts";
 import { workosFor, type AuthEnv, type AuthUser, type Workos } from "./workos.ts";
 
 const STATE_COOKIE = "day35_auth_state";
 const STATE_PATH = "/day35/api/auth";
-const AFTER_SIGN_IN = "/day35/plays/";
+const AFTER_SIGN_IN = "/day35/start/";
+const AFTER_SIGN_OUT = "/day35/plays/";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
@@ -49,7 +51,7 @@ async function callback(request: Request, env: AuthEnv, workos: Workos): Promise
 }
 
 async function logout(request: Request, workos: Workos): Promise<Response> {
-  const home = new URL(AFTER_SIGN_IN, request.url).toString();
+  const home = new URL(AFTER_SIGN_OUT, request.url).toString();
   const sealed = readCookie(request, SESSION_COOKIE);
   const workosLogout = sealed ? await workos.logoutUrl(sealed, home) : null;
   return redirect(workosLogout ?? home, [clearedSessionCookie()], 303);
@@ -75,9 +77,9 @@ export async function handleAuth(request: Request, route: string, env: AuthEnv, 
   if (route === "/me" && method === "GET") {
     const caller = await identify(request, env, workos, { keys: true });
     if (caller instanceof Response) return caller;
-    const tenant = await getTenant(env.DB, caller.tenantId);
+    const [tenant, setup] = await Promise.all([getTenant(env.DB, caller.tenantId), setupStatus(forTenant(env.DB, caller.tenantId))]);
     const user = caller.via === "session" ? { id: caller.user.id, email: caller.user.email, first_name: caller.user.firstName, last_name: caller.user.lastName } : null;
-    return json({ user, tenant: { id: caller.tenantId, name: tenant?.name ?? null } });
+    return json({ user, tenant: { id: caller.tenantId, name: tenant?.name ?? null }, setup });
   }
 
   if (route === "/keys" || route.startsWith("/keys/")) {
