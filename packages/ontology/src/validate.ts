@@ -7,7 +7,7 @@ export type Issue = { path: string; message: string };
 export type ContractRecord = ExtractedAsset | AudienceMember;
 
 export type Options = {
-  /** The approved topic ids. When given, every asset topic must be one of them. Left out until the list exists. */
+  /** The tenant's topic ids. When given, every asset and moment topic must be one of them. */
   topicIds?: ReadonlySet<string>;
   /** The tenant's show ids. When given, an asset's show must be one of them. */
   showIds?: ReadonlySet<string>;
@@ -95,9 +95,9 @@ export function validateJsonl(source: string, options: Options = {}): Report {
     }
 
     if (record.record_type === "audience_member" && options.relationshipIds) {
-      for (const relationship of record.relationship_to_ovni) {
+      for (const relationship of record.relationship_to_tenant) {
         if (!options.relationshipIds.has(relationship)) {
-          issues.push({ path: "relationship_to_ovni", message: `"${relationship}" is not one of this tenant's relationships` });
+          issues.push({ path: "relationship_to_tenant", message: `"${relationship}" is not one of this tenant's relationships` });
         }
       }
     }

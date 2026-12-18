@@ -1,0 +1,22 @@
+[
+  {
+    "id": "portfolio_founder",
+    "label": "Portfolio founder"
+  },
+  {
+    "id": "lp",
+    "label": "LP"
+  },
+  {
+    "id": "co_investor",
+    "label": "Co-investor"
+  },
+  {
+    "id": "team",
+    "label": "Team"
+  },
+  {
+    "id": "none",
+    "label": "No relationship"
+  }
+]

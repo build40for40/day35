@@ -45,7 +45,7 @@ describe("validateJsonl", () => {
     expect(validateJsonl(jsonl(asset(), { ...short, parent_id: "yt:fake-episode-1" })).ok).toBe(true);
   });
 
-  it("checks topics against the approved list once there is one", () => {
+  it("checks topics against the tenant's list when given one", () => {
     const report = validateJsonl(jsonl(asset({ topics: ["not_approved"] })), { topicIds: new Set(["example_topic"]) });
     expect(report.ok).toBe(false);
     expect(validateJsonl(jsonl(asset()), { topicIds: new Set(["example_topic"]) }).ok).toBe(true);
@@ -74,9 +74,9 @@ describe("JSON Schema files", () => {
 
   it("checks moment topics, shows and relationships against the tenant's lists", () => {
     const moment = { start_ms: 0, end_ms: 1000, summary: "A fake moment.", topics: [{ topic: "nope", confidence: 0.9 }], clip_worthy: false };
-    const report = validateJsonl(jsonl(asset({ moments: [moment], show: "other_show" }), lp({ relationship_to_ovni: ["stranger"] })), {
+    const report = validateJsonl(jsonl(asset({ moments: [moment], show: "other_show" }), lp({ relationship_to_tenant: ["stranger"] })), {
       topicIds: new Set(["example_topic"]),
-      showIds: new Set(["fault_lines"]),
+      showIds: new Set(["example_show"]),
       relationshipIds: new Set(["lp"]),
     });
     const text = formatReport(report);

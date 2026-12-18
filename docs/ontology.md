@@ -1,6 +1,6 @@
 # Content store ontology: the extraction contract
 
-> **First draft, contract version 0.2.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
+> **First draft, contract version 0.3.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
 
 This file is the contract between the content store and whoever (or whatever) extracts data from the CMS into it. An extractor that follows it produces records the store accepts. Where this file says **MUST**, a record that breaks the rule is rejected. **SHOULD** means do it unless you have a reason, and say why.
 
@@ -11,7 +11,7 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 - The store holds **published assets only**. Drafts, raw files and anything not live on a platform MUST NOT be extracted.
 - One asset record is **one published item on one platform**. The same episode on YouTube and on Spotify is two records.
 - There are two record types: **Asset** (with its analytics) and **Audience member**. Assets come from the CMS. Audience members come from the CRM or other lists, and this contract covers their shape too.
-- The shows are **Fault Lines** (English, weekly) and **OVNIs** (French, weekly). The plan mentions two more shows that aren't confirmed yet.
+- The contract is **structure only**. Each tenant (a fund, a network, anyone who publishes) brings its own shows, relationships and topics as data. See [Tenant lists](#tenant-lists).
 
 ## Conventions
 
@@ -33,7 +33,7 @@ If you are an AI agent doing the extraction, read [Instructions for the extracti
 | `id` | string | yes | Stable and unique. Use the CMS id. If the CMS has none, use `<platform>:<platform item id>`. Re-extracting the same item MUST give the same `id`. |
 | `title` | string | yes | As published on the platform. |
 | `kind` | enum | yes | `episode`, `short`, `highlight_video`, `carousel`, `pdf`, `email_digest`, `post`, `other` |
-| `show` | slug | no | The id of one of the tenant's shows. OVNI's are `fault_lines`, `ovnis`, `other`. `null` if the asset belongs to no show. The tenant's list is data, so another tenant has its own. |
+| `show` | slug | no | The id of one of the tenant's shows, from its [show list](#tenant-lists), for example `example_show`. `null` if the asset belongs to no show. |
 | `episode_number` | integer | no | The show's own episode number. For a derivative, copy the source episode's number. `null` otherwise. |
 | `language` | enum | yes | `en`, `fr`, `other` |
 | `platform` | enum | yes | `youtube`, `spotify`, `apple_podcasts`, `linkedin`, `newsletter`, `website`, `instagram`, `tiktok`, `x`, `other` |
@@ -132,9 +132,9 @@ Every person has a `segment` and, for some segments, a `status`.
 | `city` | string | no | |
 | `country` | string | no | ISO 3166-1 alpha-2. |
 | `languages` | string[] | yes | ISO 639-1 codes. |
-| `topics` | string[] | yes | Topics they care about, from the same controlled list as assets. |
+| `topics` | string[] | yes | Topics they care about, from the same tenant topic list as assets. |
 | `preferred_channel` | enum | no | `email`, `whatsapp`, `pdf`, `linkedin`, `other` |
-| `relationship_to_ovni` | slug[] | yes | Ids from the tenant's relationship list. OVNI's are `portfolio_founder`, `lp`, `co_investor`, `team`, `none`. `none` cannot be combined with another. |
+| `relationship_to_tenant` | slug[] | yes | How they relate to the tenant: ids from the tenant's [relationship list](#tenant-lists), for example `lp` or `co_investor`. `none` means no relationship and cannot be combined with another. |
 | `last_contacted_at` | datetime | no | |
 | `can_amplify` | boolean | yes | `true` if they run a podcast, newsletter or channel others follow. |
 | `owned_channels` | object[] | yes | Each is `{ "type": "podcast" or "newsletter" or "youtube" or "social", "name": string, "audience_size": integer or null }`. |
@@ -148,7 +148,7 @@ All of these MUST be present when the segment applies and MAY be `null`.
 
 | Key | Type | Rule |
 | --- | --- | --- |
-| `partner_type` | enum | `ovni_partner` (the team, who also host the shows) or `other_partner` (external VCs and co-investors). Required. |
+| `partner_type` | enum | `team_partner` (a partner on the tenant's own team, who may also host its shows) or `other_partner` (external VCs and co-investors). Required. |
 | `stage_focus` | enum[] | `pre_seed`, `seed`, `series_a`, `later` |
 | `ticket_min`, `ticket_max` | integer | In euros. |
 | `geography_focus` | string[] | Country codes or regions. |
@@ -163,7 +163,7 @@ All of these MUST be present when the segment applies and MAY be `null`.
 | `lp_type` | enum | `angel`, `operator_investor`, `impact_investor`, `exited_founder`, `institution`, `other` |
 | `sectors` | string[] | Sectors they invest in. |
 | `other_fund_commitments` | string[] | Other funds they are an LP in. |
-| `overlapping_investments` | string[] | Direct investments that overlap with OVNI companies. |
+| `overlapping_investments` | string[] | Direct investments that overlap with the tenant's portfolio. |
 | `board_roles` | string[] | Board and ecosystem roles. |
 
 **`founder`**
@@ -176,7 +176,7 @@ All of these MUST be present when the segment applies and MAY be `null`.
 | `raising` | boolean | |
 | `technical_background` | enum[] | `phd`, `researcher`, `engineer`, `other` |
 | `prior_exits` | integer | |
-| `ovni_portfolio` | boolean | |
+| `in_portfolio` | boolean | `true` if their company is in the tenant's portfolio. |
 | `us_expansion_planned` | boolean | |
 
 **`journalist_pr`**
@@ -186,7 +186,7 @@ All of these MUST be present when the segment applies and MAY be `null`.
 | `outlet` | string | Outlet or agency. |
 | `beat` | string[] | Topics they cover. |
 | `outlet_reach` | integer | |
-| `past_ovni_coverage` | url[] | |
+| `past_coverage` | url[] | Links to their past coverage of the tenant. |
 | `press_preferences` | string[] | For example embargo or release format. |
 
 **`talent`**
@@ -235,15 +235,27 @@ The fields for `journalist_pr`, `talent`, `phd`, `industry_head` and `enthusiast
 - `name` and `linkedin_url` are the only personal identifiers allowed, because without them a guest can't be matched to a member. They are public professional details and not contact data.
 - Real audience data never goes in this repository, which is public. Only the shape does.
 
-## Topics
+## Tenant lists
 
-A topic is a record: `{ id, label_en, label_fr, belongs, not_belongs }`. The `belongs` and `not_belongs` lines are what the agent reads to decide, so they matter more than the name. The list is **tenant data**. OVNI's starter list has 25 topics in three groups and lives in code, in [`packages/ontology/src/topics.ts`](../packages/ontology/src/topics.ts), so the document does not repeat it.
+Three lists belong to each tenant, not to the contract. The contract fixes their shape and every id is a lowercase slug. The values are the tenant's data: they come from a seed when the tenant is set up, and the tenant can change them later.
 
-- Frontier tech: `photonics`, `semiconductors_compute`, `quantum`, `robotics`, `ai_software`, `space_defence`, `cybersecurity`, `energy_climate`, `synbio_materials`, `medtech_health`
-- Building and funding companies: `fundraising`, `funds_lps`, `vc_craft`, `first_time_founders`, `exits`, `scaling_us`, `hiring_talent`, `product_gtm`, `resilience_mindset`, `cap_table_diversity`
-- The bigger picture: `lab_to_startup`, `europe_policy`, `leadership_life`, `sport_performance`, `arts_culture`
+| List | Record | Used by |
+| --- | --- | --- |
+| Topics | `{ "id", "label_en", "label_fr", "belongs", "not_belongs" }` | `topics` on assets, moments and audience members |
+| Shows | `{ "id", "label", "language" }`, with `language` from the asset `language` list | `show` on assets |
+| Relationships | `{ "id", "label" }` | `relationship_to_tenant` on audience members |
 
-Three topics are easy to over-apply, so read their `not_belongs` line before using them: `funds_lps` (only when how the fund works is the subject), `vc_craft` (the practice of investing) and `leadership_life` (only when the person's own story is the subject). The French names are a first draft and need a French speaker's check.
+Ids MUST be unique within a list. A relationship list SHOULD include `none`, the one id the contract gives a meaning: no relationship.
+
+A seed is a folder `seeds/<tenant>/` with one JSON file per list, `topics.json`, `shows.json` and `relationships.json`, each an array of records in the shapes above. [`seeds/ovni/`](../seeds/ovni) is an example. For instance:
+
+```json
+[{ "id": "example_show", "label": "Example Show", "language": "en" }]
+```
+
+### Topics
+
+A topic is a record rather than a label. The `belongs` and `not_belongs` lines are what the agent reads to decide, so they matter more than the name. `not_belongs` is `null` when there is nothing to warn about. Some topics are easy to over-apply (a broad theme that fits almost any interview), and their `not_belongs` line says when not to use them, so read it before tagging.
 
 ## Instructions for the extraction agent
 
@@ -256,14 +268,14 @@ You extract records from the CMS (and the CRM, for audience members) into the st
 5. **Never fabricate.** If a value isn't in the source, use `null` (or `[]` for arrays, `unknown` where an enum offers it). A missing value is correct. A guessed one is a defect. Never estimate analytics.
 6. **Use exact values.** Enums are matched exactly as listed. Normalise dates, languages, countries and rates as in Conventions. If a source value maps to no enum value, use `other` where it exists, otherwise `null`, and note it in the report.
 7. **Tags.**
-   - Pick `topics` only from the controlled list. If the list doesn't exist yet or nothing fits, leave `topics` as `[]` and put your proposals in `topic_suggestions`.
+   - Pick `topics` only from the tenant's topic list. If the list doesn't exist yet or nothing fits, leave `topics` as `[]` and put your proposals in `topic_suggestions`.
    - Set `tagged_by` to `agent` and `tag_confidence` honestly between 0 and 1. Set `needs_review` to `true` below `0.7`.
    - Take names of people and companies from the text, don't infer them.
-8. **Language.** Set `language` from the content itself, not the show. Fault Lines is English and OVNIs is French, but check. Don't translate titles or text.
+8. **Language.** Set `language` from the content itself, not the show. A show's `language` in the tenant's list is a hint, but check. Don't translate titles or text.
 9. **Stable ids.** Extracting the same item twice MUST give the same `id`, so the store can update rather than duplicate.
 10. **Computed fields.** Don't fill `rank_percentile` or `top_decile`. The store computes them.
 11. **Personal data.** Follow "Personal data" above. If a source field holds an email, phone or address, leave it out.
-12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.2", "record_type": "asset", ...}`.
+12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.3", "record_type": "asset", ...}`.
 13. **Report.** After every run, report: records written per type, records skipped with a reason for each, CMS fields you could not map to any key, enum values you had to map to `other`, and records with `needs_review` set. Do not hide problems to make the run look clean.
 14. **When in doubt, stop and ask.** If the CMS structure contradicts this contract (for example no way to tell published from draft), report it and don't guess.
 
@@ -274,10 +286,11 @@ This document is enforced by code in [`packages/ontology`](../packages/ontology)
 Check an extraction before loading it:
 
 ```bash
-pnpm --filter @day35/ontology validate path/to/records.jsonl
+pnpm --filter @day35/ontology validate path/to/records.jsonl \
+  --topics seeds/<tenant>/topics.json --shows seeds/<tenant>/shows.json --relationships seeds/<tenant>/relationships.json
 ```
 
-It exits 1 if any record breaks the contract, names the failing line and field, and lists the assets that need a human review. The extraction agent MUST run it on its output and include the result in its report.
+Each list flag takes one of the tenant's list files and checks the records against it. It exits 1 if any record breaks the contract, names the failing line and field, and lists the assets that need a human review. The extraction agent MUST run it on its output and include the result in its report.
 
 ## CMS mapping
 
@@ -286,8 +299,7 @@ Not written yet. It needs a sample of the CMS schema. The first extraction run s
 ## Open questions
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
-2. Who signs off the topic list, and how a tenant adds a topic. Starter list v1 was revised after tagging 10 Fault Lines transcripts (added `vc_craft`).
+2. Who signs off a tenant's topic list, and how a tenant adds a topic.
 3. Is there a CRM to hold audience data, or do we start our own?
 4. Which platforms can we pull analytics from first, and how often?
-5. The plan mentions two more shows that aren't on the public page. Where are they?
-6. Is `0.7` the right review threshold for agent tags?
+5. Is `0.7` the right review threshold for agent tags?

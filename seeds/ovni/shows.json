@@ -1,0 +1,17 @@
+[
+  {
+    "id": "fault_lines",
+    "label": "Fault Lines",
+    "language": "en"
+  },
+  {
+    "id": "ovnis",
+    "label": "OVNIs",
+    "language": "fr"
+  },
+  {
+    "id": "other",
+    "label": "Other",
+    "language": "other"
+  }
+]
