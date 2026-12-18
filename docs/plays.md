@@ -33,7 +33,7 @@ flowchart LR
   Skill -->|search_content, list_gaps, find_amplifiers| Store[(Store MCP, Ben)]
   Skill -->|list_occasions, list_plays| Plays[Plays routes]
   Skill -->|web search| News[Today's news]
-  Skill -->|save_plays| Plays
+  Skill -->|execute: day35.savePlays| Plays
   Skill --> Push[Notification on the phone]
   Push --> Page[Play page /day35/plays/]
   Page -->|tick off, skip with a reason| Plays
@@ -61,7 +61,7 @@ The request shapes are Zod schemas in `workers/api/src/plays/schema.ts`, and the
 
 ### Tools for the MCP server
 
-Thin wrappers over the routes above, for Ben to add beside the store's tools: `list_occasions`, `list_plays`, `save_plays` and `skip_play`. Their input schemas can come straight from the Zod schemas.
+Thin wrappers over the routes above, beside the store's: the read tools `list_occasions` and `list_plays`, and `day35.savePlays` and `day35.skipPlay`, which a script runs through the `execute` tool. Their input schemas come straight from the Zod schemas.
 
 ## Tables
 
@@ -73,7 +73,7 @@ In D1, from `workers/api/migrations/0006_plays.sql`, behind the `PlayStore` inte
 | `play_actions` | `id`, `tenant_id`, `play_id`, `ordinal`, `reach`, `channel`, `audience_label`, `audience_member_id`, `segment`, `audience_size`, `why`, `draft`, `follows` (an action id), `status`, `outcome`, `updated_at` |
 | `occasions` | Recurring dates worth sweating content for (Demo Day, Slush, the fund's birthday). Not the contract's `moments`, which are tagged stretches of an episode. `id`, `tenant_id`, `name`, `next_date`, `lead_days`, `topics` (JSON), `asset_ids` (JSON), `audience_member_ids` (JSON), `notes` |
 
-When an action is marked sent to a person, that should also write the store's `last_contacted_at` (Ben's `log_contact`), so the relationship tracker fills itself in.
+When an action is marked sent to a person, that should also write the store's `last_contacted_at` (Ben's `day35.logContact`), so the relationship tracker fills itself in.
 
 ## Not real yet
 

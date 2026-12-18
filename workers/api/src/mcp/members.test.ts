@@ -30,39 +30,50 @@ async function space() {
     if (result.isError) throw new Error(result.content[0]!.text);
     return JSON.parse(result.content[0]!.text) as T;
   };
+  const script = (userId: string | undefined, code: string) => call(userId, "execute", { code });
+  const run = async <T>(code: string) => {
+    const result = await script(owner.id, code);
+    if (result.isError) throw new Error(result.content[0]!.text);
+    return JSON.parse(result.content[0]!.text) as T;
+  };
 
-  return { tenantId, workos, owner, member, membership, call, ok };
+  return { tenantId, workos, owner, member, membership, call, ok, script, run };
 }
 
-describe("member tools over MCP", () => {
+describe("members over MCP", () => {
   it("let the owner make, list and revoke a one-time invite", async () => {
-    const { ok } = await space();
-    const invite = await ok<{ id: string; url: string }>("create_invite", { label: "Sam" });
+    const { ok, run } = await space();
+    const invite = await run<{ id: string; url: string }>(`async () => day35.createInvite({ label: "Sam" })`);
     expect(invite.url).toMatch(/^https:\/\/build40for40\.com\/day35\/join\/\?invite=[A-Za-z0-9_-]{43}$/);
 
     expect(await ok("list_invites")).toEqual({ invites: [{ id: invite.id, label: "Sam", created_at: expect.any(String), expires_at: expect.any(String) }] });
-    await ok("revoke_invite", { invite_id: invite.id });
+    await run(`async () => day35.revokeInvite({ invite_id: ${JSON.stringify(invite.id)} })`);
     expect(await previewInvite(env.DB, new URL(invite.url).searchParams.get("invite")!)).toBeNull();
   });
 
   it("let the owner list and remove members, but never themselves", async () => {
-    const { tenantId, workos, owner, membership, ok, call } = await space();
+    const { tenantId, workos, owner, membership, ok, script, run } = await space();
     const { members } = await ok<{ members: { id: string; role: string; you: boolean }[] }>("list_members");
     expect(members.map((m) => [m.role, m.you])).toEqual([["owner", true], ["member", false]]);
 
     const ownerId = members.find((m) => m.you)!.id;
-    expect((await call(owner.id, "remove_member", { member_id: ownerId })).content[0]!.text).toMatch(/owner can't be removed/);
-    await ok("remove_member", { member_id: membership.id });
+    expect((await script(owner.id, `async () => day35.removeMember({ member_id: ${JSON.stringify(ownerId)} })`)).content[0]!.text).toMatch(/owner can't be removed/);
+    await run(`async () => day35.removeMember({ member_id: ${JSON.stringify(membership.id)} })`);
     expect((await workos.listMembers(tenantId)).map((m) => m.id)).toEqual([ownerId]);
   });
 
   it("refuse members and API keys", async () => {
-    const { member, call } = await space();
-    for (const name of ["list_members", "list_invites", "create_invite"]) {
+    const { member, call, script } = await space();
+    for (const name of ["list_members", "list_invites"]) {
       const asMember = await call(member.id, name);
       expect(asMember.isError).toBe(true);
       expect(asMember.content[0]!.text).toMatch(/Only the owner/);
       expect((await call(undefined, name)).content[0]!.text).toMatch(/API key can't/);
     }
+    const create = `async () => day35.createInvite({ label: "Sam" })`;
+    const asMember = await script(member.id, create);
+    expect(asMember.isError).toBe(true);
+    expect(asMember.content[0]!.text).toMatch(/day35.createInvite: Only the owner/);
+    expect((await script(undefined, create)).content[0]!.text).toMatch(/API key can't/);
   });
 });

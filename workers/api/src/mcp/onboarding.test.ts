@@ -37,17 +37,22 @@ describe("onboarding over MCP", () => {
     const space = await newSpace();
     expect((await tool<Onboarding>(space, "get_onboarding")).next).toHaveLength(4);
 
-    await tool(space, "save_answer", { question_id: "shows", answer: "Fault Line, in English, weekly." });
-    await tool(space, "set_vocabulary", {
-      shows: [{ label: "Fault Line", language: "en" }],
-      topics: [{ label: "Deep tech", belongs: "Science-based startups." }],
-      relationships: [{ label: "Guest" }],
+    const added = await tool<number[]>(space, "execute", {
+      code: `async () => {
+        await day35.saveAnswer({ question_id: "shows", answer: "Fault Line, in English, weekly." });
+        await day35.setVocabulary({
+          shows: [{ label: "Fault Line", language: "en" }],
+          topics: [{ label: "Deep tech", belongs: "Science-based startups." }],
+          relationships: [{ label: "Guest" }],
+        });
+        const content = await day35.addContent({
+          items: [{ title: "Episode 1", url: "https://open.spotify.com/episode/1", published_at: "2026-05-01", show: "fault_line" }],
+        });
+        const people = await day35.addAmplifiers({ items: [{ name: "Sam Sample", relationships: ["guest"] }] });
+        return [content.added, people.added];
+      }`,
     });
-    const content = await tool<{ added: number }>(space, "add_content", {
-      items: [{ title: "Episode 1", url: "https://open.spotify.com/episode/1", published_at: "2026-05-01", show: "fault_line" }],
-    });
-    expect(content.added).toBe(1);
-    await tool(space, "add_amplifiers", { items: [{ name: "Sam Sample", relationships: ["guest"] }] });
+    expect(added).toEqual([1, 1]);
 
     const after = await tool<Onboarding>(space, "get_onboarding");
     expect(after.questions.find((q) => q.id === "shows")!.answer).toBe("Fault Line, in English, weekly.");
@@ -58,8 +63,8 @@ describe("onboarding over MCP", () => {
   it("answers a broken list with a tool error the agent can fix", async () => {
     const space = await newSpace();
     const result = await mcp<{ isError?: boolean; content: { text: string }[] }>(space, "tools/call", {
-      name: "set_vocabulary",
-      arguments: { topics: [{ label: "Sub", belongs: "x", parent_id: "nowhere" }] },
+      name: "execute",
+      arguments: { code: `async () => day35.setVocabulary({ topics: [{ label: "Sub", belongs: "x", parent_id: "nowhere" }] })` },
     });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/nowhere/);
