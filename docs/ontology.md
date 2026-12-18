@@ -1,47 +1,56 @@
-# Content store ontology and metadata
+# Content store: what we store with each asset
 
-> **First draft.** Written on Day 35 from the plan and brief discussion, before we've seen the real CMS schema or any real assets. Everything here can change. Treat it as something to react to, not a decision.
+> **First draft.** Written on Day 35 before we've seen the real CMS schema or any real assets. Everything here can change.
 
-## Idea
+Every asset in the store is already published. Each row is one published item on one platform.
 
-One `Asset` table with a `kind`, a `stage` and a `parent_id`, rather than a table per format. That covers two things from the plan:
+## Basics
 
-- the raw precursor stage before anything is published (`stage`)
-- "resweating" old content, where every derivative points back to its source (`parent_id`)
+- Title
+- Kind (episode, short, highlight video, carousel, PDF, email digest, post)
+- Show (Fault Lines, OVNIs)
+- Episode number
+- Language (EN or FR)
+- Platform (YouTube, Spotify, LinkedIn, newsletter and so on)
+- URL
+- Published date
+- Source episode it came from, if it is a derivative
+- Transcript or text, where there is one
 
-## Entities
+## People and companies
 
-| Entity | What it is | Key fields |
-| --- | --- | --- |
-| **Asset** | Any file or text: raw recording, transcript, episode, short, carousel, PDF, email digest, post | `kind`, `stage` (raw, edited, scheduled, published), `parent_id`, `source` (Drive, WhatsApp, Frame, upload), `file_ref`, `created_at` |
-| **Show** | One of the four podcasts | name, audience, cadence |
-| **Episode** | A source recording and what is cut from it | `show_id`, guest, recorded and published dates, transcript asset |
-| **Person** | Guest, LP, partner, contractor | role, org, `preferred_channel` (WhatsApp, PDF, email), `last_contacted_at` |
-| **Org** | Company or fund | sector, stage |
-| **Topic** | Controlled-vocabulary tag, hierarchical | `parent_topic_id`, aliases |
-| **Publication** | One asset going out on one platform | `asset_id`, platform, url, `published_at`, status |
-| **Metric** | Views, clicks and so on per publication, over time | `publication_id`, date, value |
+- Guest
+- Other people mentioned
+- Companies mentioned
 
-`Publication` is what powers the "episode missing from YouTube or Spotify" check: every asset that should be out somewhere has a row, and a missing or failed row is visible.
+## Tags
 
-## Tagging per asset
+- Topics (1 to 3, from a fixed list)
+- Keywords
+- Evergreen or timely
+- Which derivatives would suit it but don't exist yet (short, carousel, email, summary)
+- Audience it suits (show, LP segment)
+- Who or what tagged it, and how confident (a human checks the low-confidence ones)
 
-What the metadata agent fills in for each asset:
+## Analytics
 
-- **Topics:** 1 to 3 from the controlled list, plus free-text keywords that feed back into the list as suggestions.
-- **Mentions:** people and orgs, linked to `Person` and `Org` rather than stored as strings.
-- **Evergreen or timely:** drives the "Rerun" news-hook plays.
-- **Format fit:** which derivatives make sense (short, carousel, email, PDF summary).
-- **Audience fit:** which show and which LP segment it suits.
-- **Provenance:** who or what tagged it, and a confidence score. A human confirms anything under a threshold.
+Latest numbers, with the date they were refreshed. Any can be empty if the platform doesn't give it.
 
-## Open decisions
+- Views, plays or reads
+- Likes, comments, shares, saves
+- Link clicks
+- Watch or listen time and average completion
+- New followers or subscribers
+- Email open rate and click rate
+- Rank within its show and kind (0 to 100)
+- Top 10% flag, so we know what to resweat
 
-1. **CMS bridge or separate store?** Current lean: a separate store with a sync to the CMS, because the CMS only holds published assets today.
-2. **Controlled vocabulary or free tags?** Current lean: start with about 30 curated topics and let the agent propose additions, because free tags drift fast.
-3. **Where does `Person` live?** The plan mentions a CRM holding LP preferences. Is there one to integrate with, or do we start our own table?
+The history of these numbers is kept separately, one reading per date.
 
-## Still needed
+## Open questions
 
-- A sample of the CMS schema.
-- 5 to 10 real assets (a Notion export is enough) to test the tags against actual content.
+1. Separate store with a CMS sync, or a bridge into the CMS?
+2. One fixed topic list with French aliases, or two lists?
+3. Is there a CRM to hold LP contact preferences, or do we start our own?
+4. Which platforms can we pull analytics from first, and how often?
+5. The plan mentions two more shows that aren't on the public page. Where are they?
