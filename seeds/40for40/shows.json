@@ -1,0 +1,27 @@
+[
+  {
+    "id": "live_build",
+    "label": "The daily live build",
+    "language": "en"
+  },
+  {
+    "id": "daily_short",
+    "label": "Daily short",
+    "language": "en"
+  },
+  {
+    "id": "letter",
+    "label": "Letter to friends",
+    "language": "en"
+  },
+  {
+    "id": "day_notes",
+    "label": "Day notes and docs",
+    "language": "en"
+  },
+  {
+    "id": "other",
+    "label": "Other",
+    "language": "other"
+  }
+]

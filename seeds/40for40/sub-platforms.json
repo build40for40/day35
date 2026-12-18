@@ -1,0 +1,17 @@
+[
+  {
+    "id": "twitch",
+    "parent": "other",
+    "label": "Twitch"
+  },
+  {
+    "id": "github",
+    "parent": "other",
+    "label": "GitHub"
+  },
+  {
+    "id": "substack",
+    "parent": "newsletter",
+    "label": "Substack"
+  }
+]

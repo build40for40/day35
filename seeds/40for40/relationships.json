@@ -1,0 +1,34 @@
+[
+  {
+    "id": "host",
+    "label": "Host or builder on the team"
+  },
+  {
+    "id": "guest",
+    "label": "Special guest"
+  },
+  {
+    "id": "problem_owner",
+    "label": "Problem owner"
+  },
+  {
+    "id": "unlocker",
+    "label": "Unlocker"
+  },
+  {
+    "id": "sponsor",
+    "label": "Sponsor or supporter"
+  },
+  {
+    "id": "viewer",
+    "label": "Viewer or fellow builder"
+  },
+  {
+    "id": "press",
+    "label": "Press"
+  },
+  {
+    "id": "none",
+    "label": "No relationship"
+  }
+]
