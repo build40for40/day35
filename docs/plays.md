@@ -41,7 +41,7 @@ flowchart LR
 
 - **The brain is Claude.** The playbook is a skill, [`skills/morning-plays/SKILL.md`](../skills/morning-plays/SKILL.md), run by a Claude scheduled task. The task's notification is the morning message, so we don't build push, WhatsApp or email, and the host can reply in the same conversation to steer it. Our users already live in Claude and ChatGPT, so this fits them.
 - **The API holds no LLM.** It stores plays, lists occasions and records what the host did.
-- **The Play page** at `/day35/plays/` is where the notification's link lands: the day's plays, each with Copy, Open WhatsApp, email or LinkedIn with the draft filled in, Mark sent, They replied, and Skip with a reason. `?date=` picks a day and `?id=` highlights one play.
+- **The Play page** at `/day35/plays/` is where the notification's link lands, built for a few taps, not reading. It opens on the top play: a card with the asset's picture and the headline, then its moves, each a draft shaped like its app (WhatsApp, LinkedIn, email, newsletter, call) with one button that copies it, opens the app and marks it sent, with Undo. A follow-up appears once the move it follows is sent. When a play's moves are all sent the next play comes up, and when everything's out you get the high five. The other plays wait as small "up next" cards, the reasoning hides behind "why?", and Bench skips a play, with an optional reason. `?date=` picks a day and `?id=` opens on one play.
 
 ## Routes
 
