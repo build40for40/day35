@@ -55,10 +55,11 @@ describe("MCP server", () => {
 
   it("lists the read tools and one execute tool, with the tenant's topics in the search filter", async () => {
     const tenant = await seedStore();
-    const { tools } = await mcp<{ tools: (Tool & { annotations?: { readOnlyHint?: boolean } })[] }>(tenant, "tools/list");
+    const { tools } = await mcp<{ tools: (Tool & { annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } })[] }>(tenant, "tools/list");
     expect(tools.map((t) => t.name).sort()).toEqual([...READ_TOOLS, "execute"].sort());
     for (const t of tools) expect(t.annotations?.readOnlyHint, t.name).toBe(t.name !== "execute");
     const execute = tools.find((t) => t.name === "execute")!;
+    expect(execute.annotations?.destructiveHint).toBe(false);
     for (const name of ["updateTags", "logContact", "savePlays", "skipPlay", "addNote", "forgetNote", "saveAnswer", "setVocabulary", "addContent", "addAmplifiers", "removeMember", "createInvite", "revokeInvite"]) {
       expect(execute.description).toContain(`${name}: (input`);
     }

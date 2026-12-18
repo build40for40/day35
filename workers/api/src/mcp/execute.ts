@@ -12,7 +12,7 @@ export const executeInput = z.object({
   code: z.string().trim().min(1).max(20_000).describe("An async arrow function in plain JavaScript that calls day35.* and returns only what you need for your reply."),
 });
 
-export const EXECUTE_ANNOTATIONS = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
+export const EXECUTE_ANNOTATIONS = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 
 /** The `day35.*` declarations, generated from each operation's schema and description. */
 export function apiTypes(ops: Record<string, Operation>): string {
