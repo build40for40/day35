@@ -1,3 +1,4 @@
+import { handleAuth, withSession } from "./auth/index.ts";
 import { handlePlays, type PlaysEnv } from "./plays/routes.ts";
 
 const API = "/day35/api";
@@ -27,6 +28,8 @@ async function route(request: Request, env: PlaysEnv): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (request.method === "GET" && route === "/health") return json({ ok: true });
   if (route) {
+    const auth = await handleAuth(request, route, env);
+    if (auth) return auth;
     const plays = await handlePlays(request, route, env);
     if (plays) return plays;
   }
@@ -36,7 +39,7 @@ async function route(request: Request, env: PlaysEnv): Promise<Response> {
 
 export default {
   async fetch(request, env): Promise<Response> {
-    return withCors(request, await route(request, env));
+    return withCors(request, withSession(request, await route(request, env)));
   },
 
   // The ingest consumer lands with the pipeline. Until then, messages are retried hourly instead of acked.
