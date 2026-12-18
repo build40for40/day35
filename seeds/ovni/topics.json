@@ -152,6 +152,14 @@
     "not_belongs": null
   },
   {
+    "id": "brand_content",
+    "parent_id": null,
+    "label_en": "Personal brand and content",
+    "label_fr": "Marque personnelle et contenu",
+    "belongs": "How investors, founders and funds build an audience and a brand: LinkedIn, podcasts, newsletters and thought leadership.",
+    "not_belongs": "How a fund raises money, which is funds_lps, or a founder's story told as biography, which is leadership_life."
+  },
+  {
     "id": "resilience_mindset",
     "parent_id": null,
     "label_en": "Resilience and founder mindset",
@@ -182,6 +190,14 @@
     "label_fr": "Europe, souveraineté et politiques publiques",
     "belongs": "European tech independence, regulation and public funding.",
     "not_belongs": null
+  },
+  {
+    "id": "emerging_markets",
+    "parent_id": null,
+    "label_en": "Investing outside the main hubs",
+    "label_fr": "Investir hors des grands pôles",
+    "belongs": "Investing in or building companies outside the US, the UK and western Europe, such as Africa, Asia and Latin America, or in regional ecosystems away from a country's main capital, and what is different there: currency, local capital, infrastructure.",
+    "not_belongs": "Comparing Europe and the US as such, which is europe_policy."
   },
   {
     "id": "leadership_life",
