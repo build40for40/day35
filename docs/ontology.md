@@ -29,8 +29,54 @@ Every asset in the store is already published. Each row is one published item on
 - Keywords
 - Evergreen or timely
 - Which derivatives would suit it but don't exist yet (short, carousel, email, summary)
-- Audience it suits (show, LP segment)
+- Audience segments it suits (Partner, LP, Founder, see below)
 - Who or what tagged it, and how confident (a human checks the low-confidence ones)
+
+## Audience
+
+The content is meant to reach three kinds of people: **Partners** (VC investors and co-investors), **LPs** and **Founders**. We store the same basics for each, plus a few fields per segment. Topics and language are shared with the assets, so "which assets suit this person" is a match on those.
+
+Based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). The profiles themselves, with names and contact details, are not stored in this public repo.
+
+**For anyone in the audience**
+
+- Segment (Partner, LP or Founder)
+- Role and organisation
+- City and country
+- Languages (the samples mix French, English, German, Spanish and Italian, so language matching matters)
+- Topics they care about (same list as the assets)
+- Preferred channel (email, WhatsApp, PDF, LinkedIn)
+- How they relate to OVNI (portfolio founder, LP since when, co-investor, team)
+- Last contacted
+- Can they amplify? Do they run a podcast, newsletter or YouTube channel, and how big is it
+- Consent and opt-outs
+
+**Partners**
+
+- Stage focus (pre-seed, seed)
+- Typical ticket size
+- Geography focus (for example Europe, or Europe to US)
+- Sectors they back (deep tech, AI, semiconductors, quantum, health, energy, cyber)
+- Interested in co-investing
+- Media and speaking activity
+
+**LPs**
+
+- Type (angel, operator turned investor, impact investor, exited founder)
+- Sectors they invest in (SaaS, AI, deep tech, impact)
+- Other funds they are an LP in
+- Direct investments that overlap with OVNI companies
+- Board roles and ecosystem roles
+
+**Founders**
+
+- Company and what it builds
+- Sector (the samples are photonics, robotics and medical ultrasound)
+- Stage and whether they are raising
+- Technical background (PhD, researcher, engineer)
+- Prior exits
+- Is it an OVNI portfolio company
+- Plans to expand to the US
 
 ## Analytics
 
@@ -51,6 +97,6 @@ The history of these numbers is kept separately, one reading per date.
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
 2. One fixed topic list with French aliases, or two lists?
-3. Is there a CRM to hold LP contact preferences, or do we start our own?
+3. Is there a CRM to hold audience preferences, or do we start our own? The partner profiles are OVNI's own team, so is "Partner" meant to be other VCs like them, or the team as amplifiers?
 4. Which platforms can we pull analytics from first, and how often?
 5. The plan mentions two more shows that aren't on the public page. Where are they?
