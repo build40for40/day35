@@ -272,7 +272,9 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
       title: "Save plays",
       description:
         "Save the morning run: 1 to 3 plays, best first, each with why now, the asset (and clip) and drafted actions along the reach dial. " +
-        "Rerunning a day replaces the plays nobody has touched. Returns the saved plays and the `notification` to finish with.",
+        "A remix (a carousel made from three posts) sets `cover` and `made_from`. A follow-up asking people to engage with a post follows it and puts `{link}` in its draft. " +
+        "Rerunning a day replaces the plays nobody has touched. Returns the saved plays, the `notification` to finish with, and `checks`: " +
+        "fix every check at level `fix` and save again before you finish.",
       inputSchema: newRun,
     },
     (run_) => run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "POST", "/plays", run_)),
@@ -290,6 +292,45 @@ export async function buildServer(ctx: McpContext): Promise<McpServer> {
     },
     ({ play_id, reason, note }) =>
       run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "PATCH", `/plays/${encodeURIComponent(play_id)}`, { status: "skipped", reason, note: note ?? null })),
+  );
+
+  server.registerTool(
+    "list_notes",
+    {
+      _meta: SIGNED_IN,
+      title: "List notes",
+      description:
+        "What the creator has told the brain about their plays (\"never ask founders to reshare before it's posted\", \"no French to the LPs\"), newest first. " +
+        "Read these before picking anything each morning: they beat the playbook's defaults.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    () => run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "GET", "/plays/notes")),
+  );
+
+  server.registerTool(
+    "add_note",
+    {
+      _meta: SIGNED_IN,
+      title: "Add note",
+      description:
+        "Remember something the creator said about their plays, so every later morning follows it. One lesson per note, in their words, " +
+        "tidied only for filler. Add it when they correct a play, not for one-off chat. Returns the note.",
+      inputSchema: z.object({ body: z.string().min(1).max(500), play_id: id.optional().describe("The play it was about, if any") }),
+    },
+    ({ body, play_id }) => run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "POST", "/plays/notes", { body, play_id: play_id ?? null })),
+  );
+
+  server.registerTool(
+    "forget_note",
+    {
+      _meta: SIGNED_IN,
+      title: "Forget note",
+      description: "Forget a note the creator no longer wants followed, or one a newer note replaces.",
+      inputSchema: z.object({ note_id: id }),
+      annotations: { destructiveHint: true },
+    },
+    ({ note_id }) => run(() => callPlays(ctx.env, ctx.request, ctx.tenantId, "DELETE", `/plays/notes/${encodeURIComponent(note_id)}`), `No note ${note_id}`),
   );
 
   registerOnboarding(server, db, ctx.env.INGEST, run);

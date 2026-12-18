@@ -86,3 +86,13 @@ When an action is marked sent to a person, that should also write the store's `l
 - Where do occasions come from for a new tenant: typed in, read from their calendar, or suggested from past posts that clustered around a date?
 - Who was at an event with the host: photo tags, calendar invites, or the host saying so?
 - Should "They replied" feed `audience_topics` weights, like engagement does in the architecture's feedback loop?
+
+## Feedback
+
+The host's corrections stick in three places (see `skills/morning-plays/evals/README.md`):
+
+- **Notes** (`play_notes`, `GET/POST /plays/notes`, `DELETE /plays/notes/:id`, MCP `list_notes`, `add_note`, `forget_note`): what this host told the brain, read first every morning. The Play page saves one from "Why?" and from the finish screen.
+- **Checks** (`workers/api/src/plays/checks.ts`): every `POST /plays` returns `checks`, lessons the run breaks. The playbook fixes every `fix` and saves again.
+- **Evals** (`skills/morning-plays/evals/`): one case per lesson, with the run the host rejected, which the API's tests still expect the checks to catch.
+
+A remix sets `cover` (what they'll post) and `made_from` (the originals), and a public action lists who to tag in `mentions`. A follow-up asking people to engage `follows` the public post and puts `{link}` in its draft. The page unlocks it once the post is sent, asks for the link once and fills it in, saved on the post's action as `link`.

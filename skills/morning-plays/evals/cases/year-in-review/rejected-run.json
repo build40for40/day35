@@ -1,0 +1,17 @@
+{
+  "run_date": "2026-12-18",
+  "plays": [
+    {
+      "rung": "timely",
+      "headline": "Year in review season. Post your three 2026 bets as one carousel.",
+      "why_now": "Everyone's posting their year in review until New Year. Northwind, Brightkite and Quayside were each announced once, and together they're one story: Europe building the hard stuff.",
+      "trigger": { "kind": "occasion", "label": "Year in review season", "date": "2026-12-31" },
+      "asset": { "id": "li:northwind", "title": "We co-led Northwind's €3.5M seed (plus Brightkite and Quayside)", "kind": "post", "platform": "linkedin", "url": "https://example.com/li/northwind" },
+      "actions": [
+        { "reach": "public", "channel": "linkedin", "audience_label": "Your LinkedIn", "draft": "Three bets we made in 2026, and the one idea behind all of them." },
+        { "reach": "group", "channel": "whatsapp", "audience_label": "The founders", "draft": "Doing a little 2026 look back on LinkedIn tomorrow and you're in it. Would mean a lot if you dropped a comment or a reshare when it's up." },
+        { "reach": "group", "channel": "whatsapp", "audience_label": "LP group", "draft": "Bonnes fêtes à tous. Petit récap de nos paris 2026 sur LinkedIn. Un like ou un commentaire nous aide beaucoup !" }
+      ]
+    }
+  ]
+}

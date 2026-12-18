@@ -2,7 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { keyedTenant } from "../test/store-fixtures.ts";
 import { D1PlayStore } from "./d1-store.ts";
-import { demoRun } from "./test-fixtures.ts";
+import { demoRun, remixRun } from "./test-fixtures.ts";
 import { newRun, type NewRun, type Play } from "./schema.ts";
 
 const NOW = new Date("2026-12-18T06:00:00Z");
@@ -126,5 +126,57 @@ describe("the plays routes for a real tenant", () => {
 
   it("refuses a bad key instead of falling back to the shared store", async () => {
     expect((await call("not-a-key", "/plays")).status).toBe(401);
+  });
+});
+
+describe("the D1 plays store, learning from the host", () => {
+  it("keeps a remix's cover, sources and mentions, and finds it by any source", async () => {
+    const { tenantId } = await keyedTenant();
+    const [play] = await store().saveRun(tenantId, newRun.parse(remixRun(TODAY)), NOW);
+    const got = await store().getPlay(tenantId, play!.id);
+    expect(got!.cover).toMatchObject({ format: "carousel", slides: ["Northwind: chips", "Brightkite: drones", "Quayside: ports"] });
+    expect(got!.made_from.map((a) => a.id)).toEqual(["seed-a", "seed-b", "seed-c"]);
+    expect(got!.actions[0]!.mentions).toEqual(["Northwind", "Brightkite", "Quayside"]);
+    expect((await store().listPlays(tenantId, { assetId: "seed-c" })).map((p) => p.id)).toEqual([play!.id]);
+  });
+
+  it("saves the post's link and keeps it when a later update leaves it out", async () => {
+    const { tenantId } = await keyedTenant();
+    const [play] = await store().saveRun(tenantId, newRun.parse(remixRun(TODAY)), NOW);
+    const post = play!.actions[0]!.id;
+    const link = "https://www.linkedin.com/feed/update/urn:li:activity:1";
+    await store().updateAction(tenantId, play!.id, post, { status: "done", outcome: null, link }, NOW);
+    const kept = await store().updateAction(tenantId, play!.id, post, { status: "done", outcome: null }, NOW);
+    expect(kept!.actions[0]).toMatchObject({ status: "done", link });
+  });
+
+  it("remembers notes per tenant, newest first, and forgets them", async () => {
+    const { tenantId } = await keyedTenant();
+    const other = await keyedTenant();
+    await store().addNote(tenantId, { body: "No French to the LPs", play_id: null }, new Date("2026-12-17T07:00:00Z"));
+    const newer = await store().addNote(tenantId, { body: "Ask founders only once it's posted", play_id: "p1" }, NOW);
+    expect((await store().listNotes(tenantId)).map((n) => n.body)).toEqual(["Ask founders only once it's posted", "No French to the LPs"]);
+    expect(await store().listNotes(other.tenantId)).toEqual([]);
+    expect(await store().deleteNote(other.tenantId, newer.id)).toBe(false);
+    expect(await store().deleteNote(tenantId, newer.id)).toBe(true);
+    expect(await store().listNotes(tenantId)).toHaveLength(1);
+  });
+
+  it("serves notes and save checks over the API", async () => {
+    const { key } = await keyedTenant();
+    const headers = { Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+    const base = "https://build40for40.com/day35/api/plays";
+    const bad = remixRun(TODAY);
+    bad.plays[0]!.headline = "Post your three 2026 bets as one carousel";
+    const saved = await exports.default.fetch(base, { method: "POST", headers, body: JSON.stringify(bad) });
+    expect(saved.status).toBe(201);
+    expect(((await saved.json()) as { checks: { rule: string }[] }).checks.map((c) => c.rule)).toEqual(["count_not_names"]);
+
+    const added = await exports.default.fetch(`${base}/notes`, { method: "POST", headers, body: JSON.stringify({ body: "Name the companies" }) });
+    expect(added.status).toBe(201);
+    const { id } = (await added.json()) as { id: string };
+    const listed = (await (await exports.default.fetch(`${base}/notes`, { headers })).json()) as { notes: { body: string }[] };
+    expect(listed.notes.map((n) => n.body)).toEqual(["Name the companies"]);
+    expect((await exports.default.fetch(`${base}/notes/${id}`, { method: "DELETE", headers })).status).toBe(200);
   });
 });

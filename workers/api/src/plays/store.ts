@@ -1,4 +1,4 @@
-import type { ActionUpdate, Occasion, NewRun, Play, PlayAction, PlayUpdate } from "./schema.ts";
+import type { ActionUpdate, NewNote, NewRun, Note, Occasion, Play, PlayAction, PlayUpdate } from "./schema.ts";
 import { daysBetween, londonDate } from "./time.ts";
 
 /**
@@ -15,13 +15,23 @@ export interface PlayStore {
   updateAction(tenantId: string, playId: string, actionId: string, update: ActionUpdate, now?: Date): Promise<Play | null>;
   /** Occasions whose next date falls within the next `withinDays` days of `from`. */
   listOccasions(tenantId: string, filter: { from: string; withinDays: number }): Promise<Occasion[]>;
+  /** What the host told the brain, newest first. */
+  listNotes(tenantId: string): Promise<Note[]>;
+  addNote(tenantId: string, note: NewNote, now?: Date): Promise<Note>;
+  /** Forgets a note. False when there was no such note. */
+  deleteNote(tenantId: string, id: string): Promise<boolean>;
 }
+
+/** Whether a play used this asset, as the one it sweats or as one a remix is made from. */
+export const usesAsset = (play: Pick<Play, "asset" | "made_from">, assetId: string) =>
+  play.asset?.id === assetId || play.made_from.some((a) => a.id === assetId);
 
 const untouched = (play: Play) => play.status === "open" && play.actions.every((a) => a.status === "open");
 
 export class MemoryPlayStore implements PlayStore {
   private plays = new Map<string, Play>();
   private occasions = new Map<string, Occasion>();
+  private notes = new Map<string, Note>();
 
   constructor(seed?: { plays?: Play[]; occasions?: Occasion[] }) {
     for (const play of seed?.plays ?? []) this.plays.set(play.id, play);
@@ -32,7 +42,7 @@ export class MemoryPlayStore implements PlayStore {
     return [...this.plays.values()]
       .filter((p) => p.tenant_id === tenantId)
       .filter((p) => !filter.runDate || p.run_date === filter.runDate)
-      .filter((p) => !filter.assetId || p.asset?.id === filter.assetId)
+      .filter((p) => !filter.assetId || usesAsset(p, filter.assetId))
       .sort((a, b) => b.run_date.localeCompare(a.run_date) || a.rank - b.rank)
       .map((p) => structuredClone(p));
   }
@@ -58,6 +68,7 @@ export class MemoryPlayStore implements PlayStore {
         follows: action.follows === null ? null : ids[action.follows]!,
         status: "open",
         outcome: null,
+        link: null,
         updated_at: stamp,
       }));
       return {
@@ -94,6 +105,7 @@ export class MemoryPlayStore implements PlayStore {
     if (!play || !action) return null;
     action.status = update.status;
     action.outcome = update.status === "done" ? update.outcome : null;
+    if (update.link !== undefined) action.link = update.link;
     action.updated_at = play.updated_at = now.toISOString();
     // A play is done once something on it was sent, and open again if every send is undone.
     if (play.status !== "skipped") play.status = play.actions.some((a) => a.status === "done") ? "done" : "open";
@@ -109,5 +121,23 @@ export class MemoryPlayStore implements PlayStore {
       })
       .sort((a, b) => a.next_date.localeCompare(b.next_date))
       .map((m) => structuredClone(m));
+  }
+
+  async listNotes(tenantId: string) {
+    return [...this.notes.values()]
+      .filter((n) => n.tenant_id === tenantId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((n) => structuredClone(n));
+  }
+
+  async addNote(tenantId: string, input: NewNote, now = new Date()) {
+    const note: Note = { ...input, id: crypto.randomUUID(), tenant_id: tenantId, created_at: now.toISOString() };
+    this.notes.set(note.id, note);
+    return structuredClone(note);
+  }
+
+  async deleteNote(tenantId: string, id: string) {
+    if (this.notes.get(id)?.tenant_id !== tenantId) return false;
+    return this.notes.delete(id);
   }
 }

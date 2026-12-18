@@ -35,7 +35,7 @@ async function toolError(tenant: StoreTenant, name: string, args: Record<string,
 }
 
 const STORE_TOOLS = ["search_content", "find_amplifiers", "get_asset", "get_analytics", "get_audience_member", "related", "list_gaps", "update_tags", "log_contact"];
-const PLAYS_TOOLS = ["list_occasions", "list_plays", "save_plays", "skip_play"];
+const PLAYS_TOOLS = ["add_note", "forget_note", "list_notes", "list_occasions", "list_plays", "save_plays", "skip_play"];
 const ONBOARDING_TOOLS = ["get_onboarding", "save_answer", "set_vocabulary", "add_content", "add_amplifiers"];
 const MEMBER_TOOLS = ["list_members", "remove_member", "list_invites", "create_invite", "revoke_invite"];
 
@@ -128,6 +128,10 @@ describe("MCP server", () => {
     const skipped = await tool(tenant, "skip_play", { play_id: playId, reason: "wrong_tone", note: "Too chirpy" });
     expect(skipped).toMatchObject({ id: playId, status: "skipped", skip_reason: "wrong_tone", skip_note: "Too chirpy" });
     expect(await toolError(tenant, "skip_play", { play_id: "nope", reason: "other" })).toMatch(/Not found/);
+    const note = await tool<{ id: string }>(tenant, "add_note", { body: "Ask founders only once it's posted", play_id: playId });
+    expect((await tool<{ notes: { body: string }[] }>(tenant, "list_notes", {})).notes.map((n) => n.body)).toEqual(["Ask founders only once it's posted"]);
+    await tool(tenant, "forget_note", { note_id: note.id });
+    expect((await tool<{ notes: unknown[] }>(tenant, "list_notes", {})).notes).toEqual([]);
   });
 
   it("keeps each tenant to its own store", async () => {

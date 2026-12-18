@@ -1,5 +1,5 @@
 import { forTenant, fromJson, toJson, type TenantDb } from "../db/index.ts";
-import type { ActionUpdate, NewRun, Occasion, Play, PlayAction, PlayUpdate } from "./schema.ts";
+import type { ActionUpdate, NewNote, NewRun, Note, Occasion, Play, PlayAction, PlayUpdate } from "./schema.ts";
 import { addDays, londonDate } from "./time.ts";
 import type { PlayStore } from "./store.ts";
 
@@ -16,6 +16,8 @@ type PlayRow = {
   trigger_url: string | null;
   trigger_date: string | null;
   asset: string | null;
+  cover: string | null;
+  made_from: string;
   status: Play["status"];
   skip_reason: Play["skip_reason"];
   skip_note: string | null;
@@ -23,7 +25,7 @@ type PlayRow = {
   updated_at: string;
 };
 
-type ActionRow = Omit<PlayAction, "audience_size"> & { play_id: string; ordinal: number; audience_size: number | null };
+type ActionRow = Omit<PlayAction, "audience_size" | "mentions"> & { play_id: string; ordinal: number; audience_size: number | null; mentions: string };
 
 type OccasionRow = Omit<Occasion, "topics" | "asset_ids" | "audience_member_ids"> & {
   topics: string;
@@ -43,8 +45,10 @@ function toAction(row: ActionRow): PlayAction {
     why: row.why,
     draft: row.draft,
     follows: row.follows,
+    mentions: fromJson<string[]>(row.mentions),
     status: row.status,
     outcome: row.outcome,
+    link: row.link,
     updated_at: row.updated_at,
   };
 }
@@ -60,6 +64,8 @@ function toPlay(row: PlayRow, actions: PlayAction[]): Play {
     why_now: row.why_now,
     trigger: { kind: row.trigger_kind, label: row.trigger_label, url: row.trigger_url, date: row.trigger_date },
     asset: row.asset === null ? null : fromJson<Play["asset"]>(row.asset),
+    cover: row.cover === null ? null : fromJson<Play["cover"]>(row.cover),
+    made_from: fromJson<Play["made_from"]>(row.made_from),
     status: row.status,
     skip_reason: row.skip_reason,
     skip_note: row.skip_note,
@@ -98,7 +104,10 @@ export class D1PlayStore implements PlayStore {
     const where = ["tenant_id = ?1"];
     const params: string[] = [];
     if (filter.runDate) where.push(`run_date = ?${params.push(filter.runDate) + 1}`);
-    if (filter.assetId) where.push(`asset_id = ?${params.push(filter.assetId) + 1}`);
+    if (filter.assetId) {
+      const n = params.push(filter.assetId) + 1;
+      where.push(`(asset_id = ?${n} OR EXISTS (SELECT 1 FROM json_each(plays.made_from) m WHERE json_extract(m.value, '$.id') = ?${n}))`);
+    }
     const rows = await db.all<PlayRow>(`SELECT * FROM plays WHERE ${where.join(" AND ")} ORDER BY run_date DESC, rank LIMIT 200`, ...params);
     return this.withActions(db, rows);
   }
@@ -130,8 +139,8 @@ export class D1PlayStore implements PlayStore {
       statements.push(
         db.prepare(
           `INSERT INTO plays (tenant_id, id, run_date, rank, rung, headline, why_now, trigger_kind, trigger_label, trigger_url, trigger_date,
-             asset_id, asset, status, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'open', ?14, ?14)`,
+             asset_id, asset, cover, made_from, status, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 'open', ?16, ?16)`,
           playId,
           runDate,
           firstRank + i,
@@ -144,13 +153,15 @@ export class D1PlayStore implements PlayStore {
           input.trigger.date,
           input.asset?.id ?? null,
           input.asset ? toJson(input.asset) : null,
+          input.cover ? toJson(input.cover) : null,
+          toJson(input.made_from),
           stamp,
         ),
         ...input.actions.map((a, n) =>
           db.prepare(
             `INSERT INTO play_actions (tenant_id, id, play_id, ordinal, reach, channel, audience_label, audience_member_id, segment,
-               audience_size, why, draft, follows, status, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'open', ?14)`,
+               audience_size, why, draft, follows, mentions, status, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 'open', ?15)`,
             ids[n]!,
             playId,
             n,
@@ -163,6 +174,7 @@ export class D1PlayStore implements PlayStore {
             a.why,
             a.draft,
             a.follows === null ? null : ids[a.follows]!,
+            toJson(a.mentions),
             stamp,
           ),
         ),
@@ -190,13 +202,17 @@ export class D1PlayStore implements PlayStore {
   async updateAction(tenantId: string, playId: string, actionId: string, update: ActionUpdate, now = new Date()) {
     const db = this.db(tenantId);
     const stamp = now.toISOString();
+    // ?7 says whether to set the link: left out of the update, the saved link stays.
     const result = await db.run(
-      "UPDATE play_actions SET status = ?4, outcome = ?5, updated_at = ?6 WHERE tenant_id = ?1 AND play_id = ?2 AND id = ?3",
+      `UPDATE play_actions SET status = ?4, outcome = ?5, updated_at = ?6, link = CASE WHEN ?7 = 1 THEN ?8 ELSE link END
+       WHERE tenant_id = ?1 AND play_id = ?2 AND id = ?3`,
       playId,
       actionId,
       update.status,
       update.status === "done" ? update.outcome : null,
       stamp,
+      update.link === undefined ? 0 : 1,
+      update.link ?? null,
     );
     if (result.meta.changes === 0) return null;
     // A play is done once something on it was sent, and open again if every send is undone. A skip stays a skip.
@@ -224,5 +240,26 @@ export class D1PlayStore implements PlayStore {
       asset_ids: fromJson<string[]>(r.asset_ids),
       audience_member_ids: fromJson<string[]>(r.audience_member_ids),
     }));
+  }
+
+  async listNotes(tenantId: string) {
+    return this.db(tenantId).all<Note>("SELECT * FROM play_notes WHERE tenant_id = ?1 ORDER BY created_at DESC LIMIT 200");
+  }
+
+  async addNote(tenantId: string, input: NewNote, now = new Date()) {
+    const note: Note = { ...input, id: crypto.randomUUID(), tenant_id: tenantId, created_at: now.toISOString() };
+    await this.db(tenantId).run(
+      "INSERT INTO play_notes (tenant_id, id, body, play_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+      note.id,
+      note.body,
+      note.play_id,
+      note.created_at,
+    );
+    return note;
+  }
+
+  async deleteNote(tenantId: string, id: string) {
+    const result = await this.db(tenantId).run("DELETE FROM play_notes WHERE tenant_id = ?1 AND id = ?2", id);
+    return result.meta.changes > 0;
   }
 }

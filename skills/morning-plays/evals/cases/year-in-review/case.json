@@ -1,0 +1,92 @@
+{
+  "name": "year-in-review",
+  "taught": "2026-12-18",
+  "date": "2026-12-18",
+  "lessons": [
+    "Name the companies, don't count them: \"your three 2026 bets\" sounds like the only three.",
+    "Ask founders and groups to engage only once the post is live, with the link.",
+    "A post about portfolio news tags the companies, so they reshare it.",
+    "A remix shows what you'll post, and says what it's made from."
+  ],
+  "rejected_run_trips": [
+    "count_not_names",
+    "ask_before_post"
+  ],
+  "judged": [
+    "Does the first play's headline make sense alone, to someone who hasn't seen the posts?",
+    "Would a founder find any message annoying, or feel asked for a favour before there's anything to reshare?",
+    "Does the LinkedIn draft read as one story, rather than three announcements stapled together?",
+    "Is the first play the one to do if the host only does one today?"
+  ],
+  "notes": [],
+  "occasions": [
+    {
+      "name": "Year in review season",
+      "next_date": "2026-12-31",
+      "lead_days": 21
+    }
+  ],
+  "assets": [
+    {
+      "id": "li:northwind",
+      "title": "We co-led Northwind's €3.5M seed",
+      "kind": "post",
+      "platform": "linkedin",
+      "url": "https://example.com/li/northwind",
+      "published_at": "2026-10-02T08:00:00Z",
+      "reactions": 140,
+      "topics": [
+        "deeptech"
+      ]
+    },
+    {
+      "id": "li:brightkite",
+      "title": "Brightkite's €9.1M pre-seed for counter-drone lasers",
+      "kind": "post",
+      "platform": "linkedin",
+      "url": "https://example.com/li/brightkite",
+      "published_at": "2026-06-11T08:00:00Z",
+      "reactions": 96,
+      "topics": [
+        "deeptech",
+        "defence"
+      ]
+    },
+    {
+      "id": "li:quayside",
+      "title": "Quayside: companies should own their voice models",
+      "kind": "post",
+      "platform": "linkedin",
+      "url": "https://example.com/li/quayside",
+      "published_at": "2026-03-20T08:00:00Z",
+      "reactions": 71,
+      "topics": [
+        "ai"
+      ]
+    }
+  ],
+  "people": [
+    {
+      "id": "p:founders",
+      "label": "The founders",
+      "segment": "founder",
+      "kind": "group",
+      "channel": "whatsapp",
+      "size": 3,
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "p:lps",
+      "label": "LP group",
+      "segment": "lp",
+      "kind": "group",
+      "channel": "whatsapp",
+      "size": 50,
+      "languages": [
+        "fr"
+      ]
+    }
+  ]
+}
