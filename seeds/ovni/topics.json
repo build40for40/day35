@@ -208,6 +208,14 @@
     "not_belongs": null
   },
   {
+    "id": "hardware_product",
+    "parent_id": null,
+    "label_en": "Hardware product development",
+    "label_fr": "Développement de produits hardware",
+    "belongs": "Taking a physical product from prototype to market: design, suppliers, manufacturing, certification, after-sales and what makes hardware harder than software.",
+    "not_belongs": "The underlying technology itself, which belongs under its own topic such as robotics or semiconductors_compute, or the economics of raising money, which is fundraising."
+  },
+  {
     "id": "brand_content",
     "parent_id": null,
     "label_en": "Personal brand and content",
