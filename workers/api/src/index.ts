@@ -38,4 +38,9 @@ export default {
   async fetch(request, env): Promise<Response> {
     return withCors(request, await route(request, env));
   },
+
+  // The ingest consumer lands with the pipeline. Until then, messages are retried hourly instead of acked.
+  async queue(batch): Promise<void> {
+    batch.retryAll({ delaySeconds: 3600 });
+  },
 } satisfies ExportedHandler<PlaysEnv>;

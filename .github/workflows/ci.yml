@@ -42,12 +42,13 @@ jobs:
     steps:
       - uses: build40for40/actions/setup@v1
         id: setup
-      # The API goes first, so the page never calls a route that isn't deployed yet.
+      # The API goes first, after its D1 migrations, so the page never calls a route that isn't deployed yet.
       - uses: build40for40/actions/deploy-worker@v1
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: workers/api
           package-manager: ${{ steps.setup.outputs.package-manager }}
+          d1-database: day35
       - uses: build40for40/actions/deploy-worker@v1
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
