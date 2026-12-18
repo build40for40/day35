@@ -1,154 +1,254 @@
-# Content store: what we store with each asset
+# Content store ontology: the extraction contract
 
-> **First draft.** Written on Day 35 before we've seen the real CMS schema or any real assets. Everything here can change.
+> **First draft, contract version 0.1.** Written on Day 35 before we've seen the real CMS schema or any real assets. Field names, enums and rules can still change, and any change bumps the contract version.
 
-Every asset in the store is already published. Each row is one published item on one platform.
+This file is the contract between the content store and whoever (or whatever) extracts data from the CMS into it. An extractor that follows it produces records the store accepts. Where this file says **MUST**, a record that breaks the rule is rejected. **SHOULD** means do it unless you have a reason, and say why.
 
-## Basics
+If you are an AI agent doing the extraction, read [Instructions for the extraction agent](#instructions-for-the-extraction-agent) first, then the record definitions.
 
-- Title
-- Kind (episode, short, highlight video, carousel, PDF, email digest, post)
-- Show (Fault Lines, OVNIs)
-- Episode number
-- Language (EN or FR)
-- Platform (YouTube, Spotify, LinkedIn, newsletter and so on)
-- URL
-- Published date
-- Source episode it came from, if it is a derivative
-- Transcript or text, where there is one
+## Scope
 
-## People and companies
+- The store holds **published assets only**. Drafts, raw files and anything not live on a platform MUST NOT be extracted.
+- One asset record is **one published item on one platform**. The same episode on YouTube and on Spotify is two records.
+- There are two record types: **Asset** (with its analytics) and **Audience member**. Assets come from the CMS. Audience members come from the CRM or other lists, and this contract covers their shape too.
+- The shows are **Fault Lines** (English, weekly) and **OVNIs** (French, weekly). The plan mentions two more shows that aren't confirmed yet.
 
-- Guest
-- Other people mentioned
-- Companies mentioned
+## Conventions
 
-## Tags
+- **Keys** are `snake_case`. Enum values are lowercase `snake_case` strings, exactly as listed.
+- **Missing data is `null`**, never an empty string, `0` or a guess. Arrays that have nothing in them are `[]`.
+- **Dates and times** are ISO 8601 in UTC, for example `2026-12-17T07:00:00Z`. A date with no time is `YYYY-MM-DD`.
+- **Languages** are ISO 639-1 codes (`en`, `fr`, `de`, `es`, `it`). **Countries** are ISO 3166-1 alpha-2 (`FR`, `GB`, `US`).
+- **Rates and completion** are decimals from 0 to 1, not percentages.
+- **Counts** are integers of 0 or more.
+- **Types** below: `string`, `integer`, `number`, `boolean`, `datetime`, `date`, `url`, `enum`, and `[]` for an array.
+- **Required** means the key MUST be present and not `null`. Every other key MUST be present and MAY be `null`.
 
-- Topics (1 to 3, from a fixed list)
-- Keywords
-- Evergreen or timely
-- Which derivatives would suit it but don't exist yet (short, carousel, email, summary)
-- Audience segments it suits (Partner, LP, Founder, see below)
-- Who or what tagged it, and how confident (a human checks the low-confidence ones)
+## Record: Asset
 
-## Audience
+### Identity and basics
 
-The content is meant to reach ten kinds of audience. Each person has a **segment** and a **status** (current or potential), so "current LPs" and "potential LPs" are the same segment with a different status.
+| Key | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `id` | string | yes | Stable and unique. Use the CMS id. If the CMS has none, use `<platform>:<platform item id>`. Re-extracting the same item MUST give the same `id`. |
+| `title` | string | yes | As published on the platform. |
+| `kind` | enum | yes | `episode`, `short`, `highlight_video`, `carousel`, `pdf`, `email_digest`, `post`, `other` |
+| `show` | enum | no | `fault_lines`, `ovnis`, `other`. `null` if the asset belongs to no show. |
+| `episode_number` | integer | no | The show's own episode number. For a derivative, copy the source episode's number. `null` otherwise. |
+| `language` | enum | yes | `en`, `fr`, `other` |
+| `platform` | enum | yes | `youtube`, `spotify`, `apple_podcasts`, `linkedin`, `newsletter`, `website`, `instagram`, `tiktok`, `x`, `other` |
+| `url` | url | yes | The public link to this item on its platform. |
+| `published_at` | datetime | yes | When it went live. If the platform only gives a date, use `T00:00:00Z`. |
+| `parent_id` | string | no | The `id` of the asset this was made from (a short's source episode). `null` for a source asset. The parent MUST also be in the store. |
+| `text` | string | no | Transcript or body text, where one exists. |
 
-| Segment | Statuses |
+### People and companies
+
+| Key | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `guest` | string | no | Full name of the guest, as in the CMS. `null` if none. |
+| `people_mentioned` | string[] | yes | Full names, deduplicated, excluding the guest and the hosts. |
+| `companies_mentioned` | string[] | yes | Company or fund names, deduplicated. |
+
+### Tags
+
+| Key | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `topics` | string[] | yes | 1 to 3 values from the controlled topic list. The list is not defined yet. Until it is, leave `[]` and use `topic_suggestions`. |
+| `topic_suggestions` | string[] | yes | Topics that fit but aren't in the list, one short phrase each. |
+| `keywords` | string[] | yes | Free-text keywords, lowercase, up to 10. |
+| `timeliness` | enum | yes | `evergreen`, `timely`, `unknown` |
+| `missing_derivatives` | enum[] | yes | Kinds from the `kind` list that would suit this asset but don't exist yet. Only for source assets (`parent_id` is `null`). |
+| `audience_segments` | enum[] | yes | The segments it suits, from the `segment` list in the Audience section. |
+| `tagged_by` | enum | yes | `human` or `agent` |
+| `tag_confidence` | number | yes | 0 to 1. Use `1` for human tags. |
+| `needs_review` | boolean | yes | `true` when `tagged_by` is `agent` and `tag_confidence` is below `0.7`. |
+
+### Analytics
+
+The latest numbers for the asset. Any can be `null` if the platform doesn't give it. Copy numbers from the source and never estimate them.
+
+| Key | Type | Applies to | Rule |
+| --- | --- | --- | --- |
+| `views` | integer | all | Plays, impressions or reads. |
+| `likes` | integer | social, video | |
+| `comments` | integer | social, video | |
+| `shares` | integer | social, video | |
+| `saves` | integer | social | |
+| `link_clicks` | integer | posts, emails, carousels | |
+| `watch_time_sec` | integer | audio, video | Total seconds consumed. |
+| `avg_completion` | number | audio, video | 0 to 1. |
+| `new_followers` | integer | video, posts | Followers or subscribers gained that the platform attributes to this item. |
+| `email_open_rate` | number | email digests | 0 to 1. |
+| `email_click_rate` | number | email digests | 0 to 1. |
+| `rank_percentile` | number | all | 0 to 100, rank within the same `show` and `kind`. Computed by the store, not extracted. |
+| `top_decile` | boolean | all | `true` when `rank_percentile` is 90 or more. Computed by the store, not extracted. |
+| `metrics_updated_at` | datetime | all | When the source last refreshed these numbers. Required if any metric is not `null`. |
+
+**History.** Each refresh is also kept as one entry in `metric_snapshots`, an array of objects with `captured_at` (datetime) and any of the metric keys above. Do not overwrite old snapshots.
+
+## Record: Audience member
+
+Every person has a `segment` and, for some segments, a `status`.
+
+| Segment | `status` |
 | --- | --- |
-| **LP** | current, potential |
-| **Founder** | current, potential |
-| **Talent** (talent pool) | current, potential |
-| **Partner** | OVNI partner or other partner (see below) |
-| **Journalist or PR** | |
-| **PhD** | |
-| **Industry head** | |
-| **Tech and frontier enthusiast** (people from industry interested in tech and the new frontier) | |
+| `lp` | required: `current` or `potential` |
+| `founder` | required: `current` or `potential` |
+| `talent` | required: `current` or `potential` |
+| `partner` | not used. Use `partner_type` instead. |
+| `journalist_pr` | `null` |
+| `phd` | `null` |
+| `industry_head` | `null` |
+| `enthusiast` | `null` |
 
-Partners are either **OVNI partners** (the team, who also host the shows and can amplify) or **other partners** (external VCs and co-investors).
+`enthusiast` means people from industry who are interested in tech and the new frontier.
 
-We store the same basics for each, plus a few fields per segment. Topics and language are shared with the assets, so "which assets suit this person" is a match on those.
+### Fields for everyone
 
-The first fields below are based on 11 sample LinkedIn profiles (5 Partner, 2 LP, 4 Founder). We have no samples yet for the other segments. The profiles themselves, with names and contact details, are not stored in this public repo.
+| Key | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `id` | string | yes | Stable and unique. |
+| `segment` | enum | yes | `lp`, `founder`, `talent`, `partner`, `journalist_pr`, `phd`, `industry_head`, `enthusiast` |
+| `status` | enum | see above | `current`, `potential` |
+| `role` | string | no | |
+| `organisation` | string | no | |
+| `city` | string | no | |
+| `country` | string | no | ISO 3166-1 alpha-2. |
+| `languages` | string[] | yes | ISO 639-1 codes. |
+| `topics` | string[] | yes | Topics they care about, from the same controlled list as assets. |
+| `preferred_channel` | enum | no | `email`, `whatsapp`, `pdf`, `linkedin`, `other` |
+| `relationship_to_ovni` | enum[] | yes | Any of `portfolio_founder`, `lp`, `co_investor`, `team`, `none`. |
+| `last_contacted_at` | datetime | no | |
+| `can_amplify` | boolean | yes | `true` if they run a podcast, newsletter or channel others follow. |
+| `owned_channels` | object[] | yes | Each is `{ "type": "podcast" or "newsletter" or "youtube" or "social", "name": string, "audience_size": integer or null }`. |
+| `consent` | enum | yes | `opted_in`, `legitimate_interest`, `opted_out`, `unknown`. Anyone `opted_out` MUST NOT be contacted. |
 
-**For anyone in the audience**
+### Fields by segment
 
-- Segment and status (current or potential)
-- Role and organisation
-- City and country
-- Languages (the samples mix French, English, German, Spanish and Italian, so language matching matters)
-- Topics they care about (same list as the assets)
-- Preferred channel (email, WhatsApp, PDF, LinkedIn)
-- How they relate to OVNI (portfolio founder, LP since when, co-investor, team)
-- Last contacted
-- Can they amplify? Do they run a podcast, newsletter or YouTube channel, and how big is it
-- Consent and opt-outs
+All of these MUST be present when the segment applies and MAY be `null`.
 
-**Partners**
+**`partner`**
 
-- Partner type (OVNI partner or other partner)
-- Stage focus (pre-seed, seed)
-- Typical ticket size
-- Geography focus (for example Europe, or Europe to US)
-- Sectors they back (deep tech, AI, semiconductors, quantum, health, energy, cyber)
-- Interested in co-investing
-- Media and speaking activity
+| Key | Type | Rule |
+| --- | --- | --- |
+| `partner_type` | enum | `ovni_partner` (the team, who also host the shows) or `other_partner` (external VCs and co-investors). Required. |
+| `stage_focus` | enum[] | `pre_seed`, `seed`, `series_a`, `later` |
+| `ticket_min`, `ticket_max` | integer | In euros. |
+| `geography_focus` | string[] | Country codes or regions. |
+| `sectors` | string[] | Sectors they back. |
+| `open_to_co_invest` | boolean | |
+| `media_activity` | string[] | Podcasts, talks, newsletters. |
 
-**LPs**
+**`lp`**
 
-- Type (angel, operator turned investor, impact investor, exited founder)
-- Sectors they invest in (SaaS, AI, deep tech, impact)
-- Other funds they are an LP in
-- Direct investments that overlap with OVNI companies
-- Board roles and ecosystem roles
+| Key | Type | Rule |
+| --- | --- | --- |
+| `lp_type` | enum | `angel`, `operator_investor`, `impact_investor`, `exited_founder`, `institution`, `other` |
+| `sectors` | string[] | Sectors they invest in. |
+| `other_fund_commitments` | string[] | Other funds they are an LP in. |
+| `overlapping_investments` | string[] | Direct investments that overlap with OVNI companies. |
+| `board_roles` | string[] | Board and ecosystem roles. |
 
-**Founders**
+**`founder`**
 
-- Company and what it builds
-- Sector (the samples are photonics, robotics and medical ultrasound)
-- Stage and whether they are raising
-- Technical background (PhD, researcher, engineer)
-- Prior exits
-- Is it an OVNI portfolio company
-- Plans to expand to the US
+| Key | Type | Rule |
+| --- | --- | --- |
+| `company` | string | |
+| `company_sector` | string | |
+| `stage` | enum | `idea`, `pre_seed`, `seed`, `series_a`, `later` |
+| `raising` | boolean | |
+| `technical_background` | enum[] | `phd`, `researcher`, `engineer`, `other` |
+| `prior_exits` | integer | |
+| `ovni_portfolio` | boolean | |
+| `us_expansion_planned` | boolean | |
 
-**Journalists and PR**
+**`journalist_pr`**
 
-- Outlet or agency
-- Beat (the topics they cover)
-- Reach of the outlet
-- Past coverage of OVNI or its shows
-- Embargo and press-release preferences
+| Key | Type | Rule |
+| --- | --- | --- |
+| `outlet` | string | Outlet or agency. |
+| `beat` | string[] | Topics they cover. |
+| `outlet_reach` | integer | |
+| `past_ovni_coverage` | url[] | |
+| `press_preferences` | string[] | For example embargo or release format. |
 
-**Talent (current and potential)**
+**`talent`**
 
-- Role or skill area
-- Seniority
-- Where they work now, or whether they work at OVNI or a portfolio company
-- Open to roles (yes, no or unknown)
-- Source (for example a guest, a founder's team or an event)
+| Key | Type | Rule |
+| --- | --- | --- |
+| `skill_area` | string | |
+| `seniority` | enum | `junior`, `mid`, `senior`, `lead`, `executive` |
+| `current_employer` | string | |
+| `open_to_roles` | enum | `yes`, `no`, `unknown` |
+| `source` | string | How they entered the pool: a guest, a founder's team, an event. |
 
-**PhDs**
+**`phd`**
 
-- Field and research topic
-- University or lab
-- Year of study
-- Interest in startups or in spinning out
+| Key | Type | Rule |
+| --- | --- | --- |
+| `field` | string | |
+| `research_topic` | string | |
+| `institution` | string | |
+| `year_of_study` | integer | |
+| `startup_interest` | enum | `none`, `curious`, `spinout` |
 
-**Industry heads**
+**`industry_head`**
 
-- Company and sector
-- Seniority
-- Whether they could be a customer, partner or guest for a portfolio company
+| Key | Type | Rule |
+| --- | --- | --- |
+| `company` | string | |
+| `sector` | string | |
+| `seniority` | enum | `director`, `vp`, `c_level` |
+| `could_be` | enum[] | `customer`, `partner`, `guest` |
 
-**Tech and frontier enthusiasts**
+**`enthusiast`**
 
-- Industry they work in
-- Topics they follow
-- Where they found us (which asset or platform)
-- How engaged they are (subscriber, listener, event attendee)
+| Key | Type | Rule |
+| --- | --- | --- |
+| `industry` | string | |
+| `topics_followed` | string[] | |
+| `found_us_via` | string | The asset id or platform. |
+| `engagement` | enum[] | `subscriber`, `listener`, `event_attendee` |
 
-## Analytics
+The fields for `journalist_pr`, `talent`, `phd`, `industry_head` and `enthusiast` are a first guess with no sample data behind them.
 
-Latest numbers, with the date they were refreshed. Any can be empty if the platform doesn't give it.
+### Personal data
 
-- Views, plays or reads
-- Likes, comments, shares, saves
-- Link clicks
-- Watch or listen time and average completion
-- New followers or subscribers
-- Email open rate and click rate
-- Rank within its show and kind (0 to 100)
-- Top 10% flag, so we know what to resweat
+- Audience records are personal data. Store only the keys above. **Do not extract or store email addresses, phone numbers, home addresses or any key not listed here.**
+- Real audience data never goes in this repository, which is public. Only the shape does.
 
-The history of these numbers is kept separately, one reading per date.
+## Instructions for the extraction agent
+
+You extract records from the CMS (and the CRM, for audience members) into the store. Follow these rules exactly.
+
+1. **Read first.** Treat this file as the only source of truth for keys, types and enum values. If something isn't described here, don't invent a key for it.
+2. **Read only.** You MUST NOT change anything in the CMS or CRM.
+3. **Published only.** Skip anything not live on a platform. Count what you skip and why.
+4. **One record per item per platform.** If the CMS has one episode with several platform links, emit one Asset per link, each with its own `url` and `platform`, and link derivatives to the source with `parent_id`.
+5. **Never fabricate.** If a value isn't in the source, use `null` (or `[]` for arrays, `unknown` where an enum offers it). A missing value is correct. A guessed one is a defect. Never estimate analytics.
+6. **Use exact values.** Enums are matched exactly as listed. Normalise dates, languages, countries and rates as in Conventions. If a source value maps to no enum value, use `other` where it exists, otherwise `null`, and note it in the report.
+7. **Tags.**
+   - Pick `topics` only from the controlled list. If the list doesn't exist yet or nothing fits, leave `topics` as `[]` and put your proposals in `topic_suggestions`.
+   - Set `tagged_by` to `agent` and `tag_confidence` honestly between 0 and 1. Set `needs_review` to `true` below `0.7`.
+   - Take names of people and companies from the text, don't infer them.
+8. **Language.** Set `language` from the content itself, not the show. Fault Lines is English and OVNIs is French, but check. Don't translate titles or text.
+9. **Stable ids.** Extracting the same item twice MUST give the same `id`, so the store can update rather than duplicate.
+10. **Computed fields.** Don't fill `rank_percentile` or `top_decile`. The store computes them.
+11. **Personal data.** Follow "Personal data" above. If a source field holds an email, phone or address, leave it out.
+12. **Output.** Write JSON Lines, one record per line, with a `record_type` of `asset` or `audience_member` and the contract version, for example `{"contract_version": "0.1", "record_type": "asset", ...}`.
+13. **Report.** After every run, report: records written per type, records skipped with a reason for each, CMS fields you could not map to any key, enum values you had to map to `other`, and records with `needs_review` set. Do not hide problems to make the run look clean.
+14. **When in doubt, stop and ask.** If the CMS structure contradicts this contract (for example no way to tell published from draft), report it and don't guess.
+
+## CMS mapping
+
+Not written yet. It needs a sample of the CMS schema. The first extraction run should produce a table of each CMS field and the contract key it maps to, for review before anything is loaded.
 
 ## Open questions
 
 1. Separate store with a CMS sync, or a bridge into the CMS?
-2. One fixed topic list with French aliases, or two lists?
-3. Is there a CRM to hold audience preferences, or do we start our own?
+2. The controlled topic list: one list with French aliases, or two? Who owns it?
+3. Is there a CRM to hold audience data, or do we start our own?
 4. Which platforms can we pull analytics from first, and how often?
 5. The plan mentions two more shows that aren't on the public page. Where are they?
+6. Is `0.7` the right review threshold for agent tags?
