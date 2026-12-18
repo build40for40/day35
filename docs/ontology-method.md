@@ -199,6 +199,19 @@ A daily live build with guests, plus short videos, letters and notes. The conten
 - **Gap suggestions that recur, by our grouping:** team working habits and retros (days 2, 4, 13, 29), teaching or adopting AI in teams (6, 28), and metric or analytics design (9, 18). The 18 others came from one day each. The first meets the rule for a new topic (two separate assets) and the other two just do, so all three are proposals for a person to approve, not changes.
 - **Still not shown:** that a host agrees with the domain labels or the new sub-topics, and that tags are right. All of this is still agent output, uncalibrated.
 
+**Round 4, parent categories** (39 topics). Reading the results was hard because 20 segment topics sat flat beside two parents. They are now grouped into eight categories that read as a story, and the topic ids did not change, so the ten tagged days stay valid:
+
+- **Defining the product** (`product_definition`): choosing the idea, scoping the MVP, who it is for, architecture and roles. 36% of live time.
+- **Making it real** (`making_it_real`): data and APIs, shipping it live, form factors. 14%.
+- **Design and brand** (`design_brand`): visual design and UI, naming and positioning. 13%.
+- **Building with AI** (`building_with_ai`): how we build with AI, AI tools and models, agents, memory and voice. 11%.
+- **How it went** (`how_it_went`): failures and lessons, demo and results. 11%.
+- **The series itself** (`the_series_itself`): the series' own content, behind the series, running the live stream. 6%.
+- **The people** (`the_people`): the problem and who owns it, the guest's story, first time building. 5%.
+- **Startup and money** (`startup_and_money`): startup strategy and pitching, unlocks, sponsors and supporters. 4%.
+
+Percentages are shares of tagged live time across the ten tagged days, with lunch, silence and looping left out. The new parents are not used directly, so the checker lists them under "used fewer than 3 times", which is expected for a parent. Moving topics under a parent is a topic list change, so it bumps the version to 4, and the ten tagged days are marked "needs re-tagging" only because their records say version 3. They need no re-tag, since the ids they use are unchanged.
+
 ## Known limits
 
 These are the places where the spine is still shaped by the first tenant. None is a reason to wait, but each is a reason to expect a contract change when a real tenant hits it.
