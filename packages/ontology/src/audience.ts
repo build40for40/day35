@@ -30,6 +30,8 @@ const common = {
   id: text,
   name: text.nullable(),
   linkedin_url: z.url().nullable(),
+  /** Narrows `segment`. Null, or a value from the tenant's sub-segment list whose parent is this member's segment. */
+  sub_segment: slug.nullable(),
   role: text.nullable(),
   organisation: text.nullable(),
   city: text.nullable(),

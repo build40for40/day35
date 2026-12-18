@@ -91,16 +91,19 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 | Table | Columns |
 | --- | --- |
-| `tenants` | `id` (WorkOS organization id), `name`, `created_at` |
+| `tenants` | `id` (WorkOS organization id), `name`, `topic_list_version` (starts at 1, goes up when a split is approved or a topic is added), `created_at` |
 | `api_keys` | `id`, `tenant_id`, `name`, `key_hash`, `created_at`, `last_used_at`, `revoked_at` |
 
 ### Vocabulary
 
 | Table | Columns |
 | --- | --- |
-| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. The first tenant's starter topics are a seed in `seeds/ovni/topics.json`, not part of the contract. |
+| `topics` | `id` (the contract's slug, for example `fundraising`), `tenant_id`, `parent_id` (null for a top-level topic, otherwise a top-level topic's id, two levels at most), `label_en`, `label_fr`, `belongs`, `not_belongs` (nullable), `status` (`active` or `suggested`), `created_at`. This is the contract's topic record, so a tenant's list can be loaded as is. The `belongs` and `not_belongs` lines go into the extraction and tagging agents' prompts. Accepted `topic_suggestions` become rows here. The first tenant's starter topics are a seed in `seeds/ovni/topics.json`, not part of the contract. |
 | `shows` | `id` (slug), `tenant_id`, `label`, `language`. The values `asset.show` may take. Seeded from `seeds/<tenant>/shows.json`. |
 | `relationships` | `id` (slug), `tenant_id`, `label`. The values `relationship_to_tenant` may take. Seeded from `seeds/<tenant>/relationships.json`, and the validator takes the tenant's list. |
+| `sub_values` | `id` (slug), `tenant_id`, `list` (`kind`, `platform` or `segment`), `parent` (a value of that fixed list), `label`. The values `sub_kind`, `sub_platform` and `sub_segment` may take. Seeded from `seeds/<tenant>/sub-*.json`. |
+| `topic_proposals` | `id`, `tenant_id`, `parent_topic`, `children` (JSON, the full topic records and example asset ids), `reasons` (JSON), `item_count`, `asset_count`, `status` (`proposed`, `approved` or `rejected`), `proposed_at`, `decided_at`, `decided_by`. The contract's `topic_proposal` record. Approving one inserts its children into `topics` and raises `tenants.topic_list_version`. |
+| `tag_changes` | `tenant_id`, `asset_id`, `moment_id` (nullable), `at`, `by`, `removed` and `added` (JSON topic ids). Written when a person changes a tag. The contract's `tag_history` is loaded from here, and the overrides test for a too-broad topic counts it. |
 
 ### Content
 
@@ -108,8 +111,8 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 | --- | --- |
 | `works` | `id`, `tenant_id`, `kind`, `show`, `episode_number`, `title`, `language`, `text_hash`, `parent_work_id`. One piece of content across every platform it's on. Computed by the store. |
 | `work_matches` | `tenant_id`, `asset_id`, `candidate_asset_id`, `same_content`, `same_guest`, `clip_of` (TypeSafe probabilities), `decision` (`linked`, `review`, `separate`), `decided_by` (`code` or `human`), `created_at`. Every pair the matcher looked at, so a person can settle the `review` ones. |
-| `assets` | The contract's Asset record, one row per item per platform. Primary key (`tenant_id`, `id`). Adds `work_id`. Columns for everything we filter or sort on: `kind`, `show`, `episode_number`, `language`, `platform`, `url`, `title`, `published_at`, `parent_id`, `guest`, `timeliness`, `tagged_by`, `tag_confidence`, `needs_review`, the latest metrics, `metrics_updated_at`, `rank_percentile`, `top_decile`. JSON columns: `keywords`, `topic_suggestions`, `missing_derivatives`, `audience_segments`. The contract's `moments` are not a column: they load into `asset_moments`. Plus `text`, `contract_version` and `updated_at`. |
-| `asset_topics` | `tenant_id`, `asset_id`, `topic_id` |
+| `assets` | The contract's Asset record, one row per item per platform. Primary key (`tenant_id`, `id`). Adds `work_id`. Columns for everything we filter or sort on: `kind`, `show`, `episode_number`, `language`, `platform`, `url`, `title`, `published_at`, `parent_id`, `guest`, `timeliness`, `tagged_by`, `tag_confidence` (the lowest `asset_topics.confidence`), `needs_review`, `topic_list_version`, `sub_kind`, `sub_platform`, the latest metrics, `metrics_updated_at`, `rank_percentile`, `top_decile`. JSON columns: `keywords`, `topic_suggestions`, `missing_derivatives`, `audience_segments`. The contract's `moments` are not a column: they load into `asset_moments`. Plus `text`, `contract_version` and `updated_at`. |
+| `asset_topics` | `tenant_id`, `asset_id`, `topic_id`, `confidence`. At most three per asset. `assets.tag_confidence` is the lowest of them. |
 | `asset_moments` | `id`, `tenant_id`, `asset_id`, `ordinal`, `start_ms`, `end_ms`, `summary`, `clip_worthy`. The contract's moments: timed stretches of an episode, in order, with no overlap. |
 | `moment_topics` | `tenant_id`, `moment_id`, `topic_id`, `confidence`. At most two per moment. |
 | `asset_mentions` | `tenant_id`, `asset_id`, `name`, `type` (`person` or `company`), `role` (`guest` or `mentioned`), `audience_member_id` (null until resolved) |
@@ -122,7 +125,7 @@ All in D1, all with `tenant_id`, all behind the one data module. Array fields th
 
 | Table | Columns |
 | --- | --- |
-| `audience_members` | The contract's Audience member record. Primary key (`tenant_id`, `id`). Columns for the common fields: `name`, `linkedin_url`, `segment`, `status`, `role`, `organisation`, `city`, `country`, `preferred_channel`, `last_contacted_at`, `can_amplify`, `consent`. JSON: `languages`, `relationship_to_tenant`, `owned_channels`, and `segment_fields` for the per-segment keys. Plus `card_text`, `card_embedded_at`, `contract_version`, `updated_at`. |
+| `audience_members` | The contract's Audience member record. Primary key (`tenant_id`, `id`). Columns for the common fields: `name`, `linkedin_url`, `segment`, `sub_segment`, `status`, `role`, `organisation`, `city`, `country`, `preferred_channel`, `last_contacted_at`, `can_amplify`, `consent`. JSON: `languages`, `relationship_to_tenant`, `owned_channels`, and `segment_fields` for the per-segment keys. Plus `card_text`, `card_embedded_at`, `contract_version`, `updated_at`. |
 | `audience_topics` | `tenant_id`, `audience_member_id`, `topic_id`, `source` (`declared` from the record, or `inferred` from engagement), `weight` |
 | `audience_fts` | FTS5 over role, organisation and the text in `segment_fields` |
 

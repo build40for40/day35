@@ -38,7 +38,7 @@ describe("asset records", () => {
   });
 
   it("allows at most three topics", () => {
-    expect(messages(asset({ topics: ["a", "b", "c", "d"] })).join()).toContain("topics");
+    expect(messages(asset({ topics: ["a", "b", "c", "d"].map((topic) => ({ topic, confidence: 0.9 })) })).join()).toContain("topics");
   });
 
   it("rejects duplicate entries and uppercase keywords", () => {
@@ -48,8 +48,8 @@ describe("asset records", () => {
 
   describe("tagging", () => {
     it("flags a low confidence agent tag for review", () => {
-      expect(validateRecord(asset({ tag_confidence: 0.5, needs_review: true })).ok).toBe(true);
-      expect(messages(asset({ tag_confidence: 0.5, needs_review: false })).join()).toContain("needs_review");
+      expect(validateRecord(asset({ topics: [{ topic: "example_topic", confidence: 0.5 }], tag_confidence: 0.5, needs_review: true })).ok).toBe(true);
+      expect(messages(asset({ topics: [{ topic: "example_topic", confidence: 0.5 }], tag_confidence: 0.5, needs_review: false })).join()).toContain("needs_review");
     });
 
     it("does not flag a confident agent tag", () => {
@@ -57,8 +57,8 @@ describe("asset records", () => {
     });
 
     it("requires a human tag to have confidence 1", () => {
-      expect(validateRecord(asset({ tagged_by: "human", tag_confidence: 1 })).ok).toBe(true);
-      expect(messages(asset({ tagged_by: "human", tag_confidence: 0.8 })).join()).toContain("tag_confidence");
+      expect(validateRecord(asset({ tagged_by: "human", topics: [{ topic: "example_topic", confidence: 1 }], tag_confidence: 1 })).ok).toBe(true);
+      expect(messages(asset({ tagged_by: "human", topics: [{ topic: "example_topic", confidence: 0.8 }], tag_confidence: 0.8 })).join()).toContain("confidence 1");
     });
   });
 
