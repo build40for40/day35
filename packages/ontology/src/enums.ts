@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Every list here mirrors a table in docs/ontology.md. Change both together and bump CONTRACT_VERSION.
-export const CONTRACT_VERSION = "0.3";
+export const CONTRACT_VERSION = "0.4";
 
 export const kind = z.enum(["episode", "short", "highlight_video", "carousel", "pdf", "email_digest", "post", "other"]);
 // Shows, relationships and topics are a tenant's own lists (see tenant.ts). The contract only fixes their ids' shape.
@@ -42,3 +42,25 @@ export const engagement = z.enum(["subscriber", "listener", "event_attendee"]);
 
 /** An agent tag below this confidence needs a human review. The 0.7 is a first guess, to be calibrated on hand-tagged examples. */
 export const REVIEW_THRESHOLD = 0.7;
+
+/**
+ * The tests that say a tag is too broad. They are first guesses, to be calibrated on real extractions, like REVIEW_THRESHOLD.
+ * A tag that fails two of the four is flagged and an agent proposes a split. A person approves every split.
+ */
+export const BROADNESS = {
+  /** Reach: the tag is on more than this share of moments (or of assets with no moments)... */
+  maxMomentShare: 0.15,
+  /** ...or on more than this share of assets. */
+  maxAssetShare: 0.5,
+  /** Hesitation: more than this share of the tag's uses are below REVIEW_THRESHOLD. */
+  maxHesitantShare: 1 / 3,
+  /** Overrides: more than this share of the tag's uses were later removed by a person. */
+  maxOverrideShare: 1 / 4,
+  /** How many of the four tests (reach, mixed, hesitation, overrides) flag a tag. */
+  testsToFlag: 2,
+  /** A sub-tag needs this many items in this many assets, or it is too narrow to be worth having. */
+  minSubtagItems: 5,
+  minSubtagAssets: 2,
+  /** A tag used fewer times than this in a quarter is a candidate to merge back. */
+  minUsesToKeep: 3,
+} as const;
