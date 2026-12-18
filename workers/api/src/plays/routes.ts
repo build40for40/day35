@@ -2,39 +2,34 @@ import { z } from "zod";
 import { requireTenant, type AuthEnv } from "../auth/index.ts";
 import { readCookie, SESSION_COOKIE } from "../auth/session.ts";
 import { D1PlayStore } from "./d1-store.ts";
-import { DEMO_TENANT, demoStore } from "./fixtures.ts";
 import { actionUpdate, newRun, playUpdate, type Play } from "./schema.ts";
-import type { PlayStore } from "./store.ts";
+import { MemoryPlayStore, type PlayStore } from "./store.ts";
 import { londonDate } from "./time.ts";
 
 export type PlaysEnv = AuthEnv & {
-  /** Bearer token that saves to the demo tenant, for running the playbook by hand. Unset means only real tenants can save. */
+  /** Bearer token that saves to the shared in-memory tenant, for running the playbook by hand. Unset means only real tenants can save. */
   PLAYS_TOKEN?: string;
 };
 
-// The demo tenant runs on fake data: one in-memory store per isolate, reseeded when the London date changes.
-let cached: { date: string; store: Promise<PlayStore> } | null = null;
-function demo(): Promise<PlayStore> {
-  const today = londonDate();
-  if (cached?.date !== today) cached = { date: today, store: demoStore() };
-  return cached.store;
-}
+// Callers without a key share one in-memory store per isolate. It starts empty: no made-up plays on the live API.
+const shared = new MemoryPlayStore();
+const SHARED_TENANT = "demo";
 
 type Caller = { tenant: string; canSave: boolean; store: PlayStore };
 
 /**
  * Who's asking. An API key or a session cookie is a real tenant, with its plays in D1.
- * `PLAYS_TOKEN` saves to the demo, and anyone else reads and ticks the demo, so the public Play page still shows something.
+ * `PLAYS_TOKEN` saves to the shared in-memory tenant, and anyone else reads and ticks it.
  */
 async function callerFor(request: Request, env: PlaysEnv): Promise<Caller | Response> {
   const authorization = request.headers.get("Authorization");
-  if (env.PLAYS_TOKEN && authorization === `Bearer ${env.PLAYS_TOKEN}`) return { tenant: DEMO_TENANT, canSave: true, store: await demo() };
+  if (env.PLAYS_TOKEN && authorization === `Bearer ${env.PLAYS_TOKEN}`) return { tenant: SHARED_TENANT, canSave: true, store: shared };
   if (authorization || readCookie(request, SESSION_COOKIE)) {
     const auth = await requireTenant(request, env);
     if (auth instanceof Response) return auth;
     return { tenant: auth.tenantId, canSave: true, store: new D1PlayStore(env.DB) };
   }
-  return { tenant: DEMO_TENANT, canSave: false, store: await demo() };
+  return { tenant: SHARED_TENANT, canSave: false, store: shared };
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });

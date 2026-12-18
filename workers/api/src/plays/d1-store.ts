@@ -71,7 +71,7 @@ function toPlay(row: PlayRow, actions: PlayAction[]): Play {
 
 const untouched = (play: Play) => play.status === "open" && play.actions.every((a) => a.status === "open");
 
-/** The plays store on D1, for every real tenant. The demo tenant stays on `MemoryPlayStore` and its fixtures. */
+/** The plays store on D1, for every real tenant. Callers without a key share a `MemoryPlayStore`. */
 export class D1PlayStore implements PlayStore {
   constructor(private readonly d1: D1Database) {}
 

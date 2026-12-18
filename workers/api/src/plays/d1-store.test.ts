@@ -2,7 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { keyedTenant } from "../test/store-fixtures.ts";
 import { D1PlayStore } from "./d1-store.ts";
-import { demoRun } from "./fixtures.ts";
+import { demoRun } from "./test-fixtures.ts";
 import { newRun, type NewRun, type Play } from "./schema.ts";
 
 const NOW = new Date("2026-12-18T06:00:00Z");
@@ -104,7 +104,7 @@ describe("the plays routes for a real tenant", () => {
       headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
     });
 
-  it("saves to D1 with an API key, and the demo never sees it", async () => {
+  it("saves to D1 with an API key, and callers without one never see it", async () => {
     const tenant = await keyedTenant();
     const saved = await call(tenant.key, "/plays", { method: "POST", body: JSON.stringify(run("2026-01-02")) });
     expect(saved.status).toBe(201);
@@ -113,8 +113,8 @@ describe("the plays routes for a real tenant", () => {
 
     const mine = (await (await call(tenant.key, "/plays?date=2026-01-02")).json()) as { plays: Play[] };
     expect(mine.plays.map((p) => p.id)).toEqual(plays.map((p) => p.id));
-    const demo = (await (await call(null, "/plays?date=2026-01-02")).json()) as { plays: Play[] };
-    expect(demo.plays).toEqual([]);
+    const shared = (await (await call(null, "/plays?date=2026-01-02")).json()) as { plays: Play[] };
+    expect(shared.plays).toEqual([]);
 
     const ticked = await call(tenant.key, `/plays/${plays[0]!.id}/actions/${plays[0]!.actions[0]!.id}`, {
       method: "PATCH",
@@ -124,7 +124,7 @@ describe("the plays routes for a real tenant", () => {
     expect((await call(null, `/plays/${plays[0]!.id}`)).status).toBe(404);
   });
 
-  it("refuses a bad key instead of falling back to the demo", async () => {
+  it("refuses a bad key instead of falling back to the shared store", async () => {
     expect((await call("not-a-key", "/plays")).status).toBe(401);
   });
 });

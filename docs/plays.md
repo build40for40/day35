@@ -1,6 +1,6 @@
 # Plays: how the product shows up
 
-> **Day 35, first cut.** This is the layer on top of the store: what the host actually sees every morning. Real tenants' plays live in D1. Anyone without a key sees a demo on fake data. The store ([ontology.md](ontology.md)), the tables, auth and the MCP server ([architecture.md](architecture.md)) belong to Samira and Ben, and this layer plugs into them without changing them.
+> **Day 35, first cut.** This is the layer on top of the store: what the host actually sees every morning. It starts empty: plays appear once a morning run saves them, in D1 for each tenant. The store ([ontology.md](ontology.md)), the tables, auth and the MCP server ([architecture.md](architecture.md)) belong to Samira and Ben, and this layer plugs into them without changing them.
 
 ## The idea
 
@@ -45,14 +45,14 @@ flowchart LR
 
 ## Routes
 
-Under `/day35/api`. Everything is scoped to one tenant (`callerFor` in `workers/api/src/plays/routes.ts`). An API key or a session cookie is a real tenant, with its plays in D1. `Bearer <PLAYS_TOKEN>` is the `demo` tenant with saving on, for running the playbook by hand. Anyone else reads and ticks the `demo` tenant's fake plays, so the public Play page still shows something. A bad key is a 401, never the demo.
+Under `/day35/api`. Everything is scoped to one tenant (`callerFor` in `workers/api/src/plays/routes.ts`). An API key or a session cookie is a real tenant, with its plays in D1. `Bearer <PLAYS_TOKEN>` saves to one shared in-memory tenant, for running the playbook by hand, and anyone else reads and ticks that one. It starts empty. A bad key is a 401, never the shared tenant.
 
 | Route | Does |
 | --- | --- |
 | `GET /plays?date=YYYY-MM-DD` | The day's plays (default today in London), plus the `notification` to push: the top headline, how many more, and the page link |
 | `GET /plays?asset_id=` | Every play that used an asset, for the cooldown check |
 | `GET /plays/:id` | One play |
-| `POST /plays` | Saves a morning run of 1 to 3 plays. Rerunning a day replaces the plays nobody has touched. Needs an API key, a session, or `PLAYS_TOKEN` for the demo. |
+| `POST /plays` | Saves a morning run of 1 to 3 plays. Rerunning a day replaces the plays nobody has touched. Needs an API key, a session, or `PLAYS_TOKEN` for the shared in-memory tenant. |
 | `PATCH /plays/:id` | `{ "status": "done" }`, `{ "status": "open" }` or `{ "status": "skipped", "reason": "posted_recently" \| "wrong_tone" \| "not_relevant" \| "no_time" \| "other", "note"? }` |
 | `PATCH /plays/:id/actions/:actionId` | `{ "status": "done" \| "open" \| "skipped", "outcome"?: "replied" \| "no_reply" }`. A play turns done once any action on it is sent. |
 | `GET /occasions?within_days=30` | Occasions coming up |
@@ -65,7 +65,7 @@ Thin wrappers over the routes above, for Ben to add beside the store's tools: `l
 
 ## Tables
 
-In D1, from `workers/api/migrations/0006_plays.sql`, behind the `PlayStore` interface: `D1PlayStore` (`d1-store.ts`) for real tenants, `MemoryPlayStore` for the demo. Ids for assets and audience members are the contract's ids, without foreign keys, so plays survive a re-import.
+In D1, from `workers/api/migrations/0006_plays.sql`, behind the `PlayStore` interface: `D1PlayStore` (`d1-store.ts`) for real tenants, `MemoryPlayStore` for callers without a key. Ids for assets and audience members are the contract's ids, without foreign keys, so plays survive a re-import.
 
 | Table | Columns |
 | --- | --- |
@@ -75,11 +75,11 @@ In D1, from `workers/api/migrations/0006_plays.sql`, behind the `PlayStore` inte
 
 When an action is marked sent to a person, that should also write the store's `last_contacted_at` (Ben's `log_contact`), so the relationship tracker fills itself in.
 
-## What's fake today
+## Not real yet
 
-- **The data.** `workers/api/src/plays/fixtures.ts` seeds 3 plays for today and 1 for yesterday: the bench photo for Demo Day, a clip the news caught up with, and a Slush reconnect with a collab follow-up. Every name, number and link is made up, and dates move with today.
-- **The demo's persistence.** The demo tenant lives in the Worker's memory, so its ticks reset when the isolate restarts. Real tenants are in D1.
-- **Occasions** are seeded for the demo. A real tenant's `occasions` table starts empty, and there's no route to add one yet.
+- **No seeded data.** The store starts empty, and plays appear only when a morning run saves them. The made-up runs and occasions in `workers/api/src/plays/test-fixtures.ts` are for the tests only.
+- **Callers without a key.** They share one in-memory store, so those plays and ticks reset when the isolate restarts. A key or session gets the tenant's own plays in D1.
+- **Occasions.** A tenant's `occasions` table starts empty, and there's no route to add one yet.
 
 ## Open
 
