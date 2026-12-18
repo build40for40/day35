@@ -1,4 +1,4 @@
-import type { ActionUpdate, Moment, NewRun, Play, PlayAction, PlayUpdate } from "./schema.ts";
+import type { ActionUpdate, Occasion, NewRun, Play, PlayAction, PlayUpdate } from "./schema.ts";
 import { daysBetween, londonDate } from "./time.ts";
 
 /**
@@ -13,19 +13,19 @@ export interface PlayStore {
   saveRun(tenantId: string, run: NewRun, now?: Date): Promise<Play[]>;
   updatePlay(tenantId: string, id: string, update: PlayUpdate, now?: Date): Promise<Play | null>;
   updateAction(tenantId: string, playId: string, actionId: string, update: ActionUpdate, now?: Date): Promise<Play | null>;
-  /** Moments whose next date falls within the next `withinDays` days of `from`. */
-  listMoments(tenantId: string, filter: { from: string; withinDays: number }): Promise<Moment[]>;
+  /** Occasions whose next date falls within the next `withinDays` days of `from`. */
+  listOccasions(tenantId: string, filter: { from: string; withinDays: number }): Promise<Occasion[]>;
 }
 
 const untouched = (play: Play) => play.status === "open" && play.actions.every((a) => a.status === "open");
 
 export class MemoryPlayStore implements PlayStore {
   private plays = new Map<string, Play>();
-  private moments = new Map<string, Moment>();
+  private occasions = new Map<string, Occasion>();
 
-  constructor(seed?: { plays?: Play[]; moments?: Moment[] }) {
+  constructor(seed?: { plays?: Play[]; occasions?: Occasion[] }) {
     for (const play of seed?.plays ?? []) this.plays.set(play.id, play);
-    for (const moment of seed?.moments ?? []) this.moments.set(moment.id, moment);
+    for (const occasion of seed?.occasions ?? []) this.occasions.set(occasion.id, occasion);
   }
 
   async listPlays(tenantId: string, filter: { runDate?: string; assetId?: string }) {
@@ -100,8 +100,8 @@ export class MemoryPlayStore implements PlayStore {
     return structuredClone(play);
   }
 
-  async listMoments(tenantId: string, filter: { from: string; withinDays: number }) {
-    return [...this.moments.values()]
+  async listOccasions(tenantId: string, filter: { from: string; withinDays: number }) {
+    return [...this.occasions.values()]
       .filter((m) => m.tenant_id === tenantId)
       .filter((m) => {
         const days = daysBetween(filter.from, m.next_date);

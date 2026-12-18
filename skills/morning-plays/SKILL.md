@@ -25,7 +25,7 @@ A 1:1 WhatsApp to an LP before a conference is amplification too, just at the sm
 
 Send the highest rung you can fill. The notification goes out **every day**, so the habit sticks and silence never looks broken.
 
-1. **`timely`**: a moment, a news hook or a reconnect. This is the reason the product exists.
+1. **`timely`**: an occasion, a news hook or a reconnect. This is the reason the product exists.
 2. **`fresh`**: their newest content isn't out everywhere yet (a missing platform, a clip not cut). "Quiet day. Episode 31 isn't on LinkedIn yet."
 3. **`evergreen`**: a top-decile asset that hasn't been reposted in a while.
 4. **`caught_up`**: only when everything really is out everywhere. One play, no asset, no actions. This should feel earned.
@@ -36,7 +36,7 @@ The content and audience tools come from the store's MCP server (see `docs/archi
 
 | Purpose | Tool |
 | --- | --- |
-| Dates coming up | `list_moments` (`GET /moments?within_days=21`) |
+| Dates coming up | `list_occasions` (`GET /occasions?within_days=21`) |
 | What was suggested before, for the cooldown | `list_plays` with `asset_id` (`GET /plays?asset_id=`) |
 | Content that fits a hook | `search_content` |
 | One asset in full: platforms, derivatives, metrics | `get_asset` |
@@ -50,7 +50,7 @@ You also have web search for today's news.
 
 ## The run
 
-1. **Moments.** List moments in the next 21 days. A moment is due when it's within its `lead_days`. Its `asset_ids` are what worked last time, and its `audience_member_ids` are who was there with them (Slush last year: the photo with Sophie).
+1. **Occasions.** List occasions in the next 21 days. An occasion is due when it's within its `lead_days`. Its `asset_ids` are what worked last time, and its `audience_member_ids` are who was there with them (Slush last year: the photo with Sophie).
 2. **News.** Search the web for today's top stories in the tenant's topics (look at the topics on their top-decile assets). For the 3 strongest stories, `search_content` for passages that said it first. A match is good when the old clip says something the news has just proven, not when it merely shares a keyword. "The world caught up" is the play.
 3. **Gaps.** `list_gaps` for missing platforms on recent work, top-decile assets not reposted lately and key people not contacted lately.
 4. **Rank** everything you found and keep at most 3. Prefer, in order: a clear reason today over a weak one, a proven asset (top decile, strong reactions) over an untested one, and a play with a person attached over one without.
@@ -85,7 +85,7 @@ You also have web search for today's news.
   "rung": "timely",
   "headline": "Demo Day is in 6 days. Time for the bench photo again",
   "why_now": "Demo Day is next week and every founder in the batch is about to start raising.",
-  "trigger": { "kind": "moment", "label": "Demo Day", "url": null, "date": "2026-12-24" },
+  "trigger": { "kind": "occasion", "label": "Demo Day", "url": null, "date": "2026-12-24" },
   "asset": {
     "id": "linkedin:abc123",
     "title": "Sleeping on a bench in SF while raising Fund I",
@@ -114,8 +114,8 @@ You also have web search for today's news.
 ```
 
 - `headline` is at most 90 characters and is the lock screen line. Say the hook and the asset: "Slush is in 2 weeks. Sophie was there with you last year".
-- `trigger.kind` is `moment`, `news`, `gap`, `evergreen`, `reconnect` or `none`.
-- `asset.clip` is `{ "start_ms", "end_ms", "quote" }` for a moment inside a long recording.
+- `trigger.kind` is `occasion`, `news`, `gap`, `evergreen`, `reconnect` or `none`.
+- `asset.clip` is `{ "start_ms", "end_ms", "quote" }` for a stretch of a long recording. Start from one of the asset's `clip_worthy` moments (see `docs/ontology.md`) and quote the transcript inside it.
 - `evidence` uses real numbers from the store, or `null`. Never estimate them.
 
 ## Writing style

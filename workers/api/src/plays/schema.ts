@@ -8,7 +8,7 @@ import { z } from "zod";
 export const rung = z.enum(["timely", "fresh", "evergreen", "caught_up"]);
 
 /** What made this worth doing today. */
-export const triggerKind = z.enum(["moment", "news", "gap", "evergreen", "reconnect", "none"]);
+export const triggerKind = z.enum(["occasion", "news", "gap", "evergreen", "reconnect", "none"]);
 
 /** The reach dial: one person, a group, the newsletter, or everyone. */
 export const reach = z.enum(["one_to_one", "group", "newsletter", "public"]);
@@ -134,7 +134,7 @@ export type Play = Omit<NewPlay, "actions"> & {
 };
 
 /** A recurring date worth sweating content for: Demo Day, Slush, the fund's birthday. */
-export type Moment = {
+export type Occasion = {
   id: string;
   tenant_id: string;
   name: string;

@@ -47,17 +47,17 @@ export function notification(plays: Play[], date: string, origin: string) {
   };
 }
 
-/** Handles `/plays` and `/moments` under the API prefix. Returns null for any other route. */
+/** Handles `/plays` and `/occasions` under the API prefix. Returns null for any other route. */
 export async function handlePlays(request: Request, route: string, env: PlaysEnv): Promise<Response | null> {
   const url = new URL(request.url);
   const method = request.method;
   const tenant = tenantFor(request);
   const parts = route.split("/").filter(Boolean);
 
-  if (parts[0] === "moments" && parts.length === 1 && method === "GET") {
+  if (parts[0] === "occasions" && parts.length === 1 && method === "GET") {
     const from = url.searchParams.get("from") ?? londonDate();
     const withinDays = Math.min(Number(url.searchParams.get("within_days") ?? 30) || 30, 366);
-    return json({ moments: await (await store()).listMoments(tenant, { from, withinDays }) });
+    return json({ occasions: await (await store()).listOccasions(tenant, { from, withinDays }) });
   }
 
   if (parts[0] !== "plays") return null;

@@ -16,7 +16,7 @@ The host is the only user. They pick what to send, copy the draft, send it from 
 
 The message goes out every morning so the habit sticks and silence never looks broken. It sends the highest rung it can fill:
 
-1. `timely`: a moment, a news hook or a reconnect
+1. `timely`: an occasion, a news hook or a reconnect
 2. `fresh`: the newest content isn't out everywhere yet
 3. `evergreen`: a top-decile asset that hasn't been reposted in a while
 4. `caught_up`: everything really is out, enjoy the quiet
@@ -31,7 +31,7 @@ A WhatsApp to one LP before Slush is content marketing too, just 1:1. So every a
 flowchart LR
   Cron[Claude scheduled task, 6:00 London] --> Skill[morning-plays skill]
   Skill -->|search_content, list_gaps, find_amplifiers| Store[(Store MCP, Ben)]
-  Skill -->|list_moments, list_plays| Plays[Plays routes]
+  Skill -->|list_occasions, list_plays| Plays[Plays routes]
   Skill -->|web search| News[Today's news]
   Skill -->|save_plays| Plays
   Skill --> Push[Notification on the phone]
@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 - **The brain is Claude.** The playbook is a skill, [`skills/morning-plays/SKILL.md`](../skills/morning-plays/SKILL.md), run by a Claude scheduled task. The task's notification is the morning message, so we don't build push, WhatsApp or email, and the host can reply in the same conversation to steer it. Our users already live in Claude and ChatGPT, so this fits them.
-- **The API holds no LLM.** It stores plays, lists moments and records what the host did.
+- **The API holds no LLM.** It stores plays, lists occasions and records what the host did.
 - **The Play page** at `/day35/plays/` is where the notification's link lands: the day's plays, each with Copy, Open WhatsApp, email or LinkedIn with the draft filled in, Mark sent, They replied, and Skip with a reason. `?date=` picks a day and `?id=` highlights one play.
 
 ## Routes
@@ -55,13 +55,13 @@ Under `/day35/api`. Everything is scoped to one tenant; until Ben's auth lands t
 | `POST /plays` | Saves a morning run of 1 to 3 plays. Rerunning a day replaces the plays nobody has touched. Needs `Authorization: Bearer <PLAYS_TOKEN>` until tenant API keys exist, and answers 503 while the secret isn't set. |
 | `PATCH /plays/:id` | `{ "status": "done" }`, `{ "status": "open" }` or `{ "status": "skipped", "reason": "posted_recently" \| "wrong_tone" \| "not_relevant" \| "no_time" \| "other", "note"? }` |
 | `PATCH /plays/:id/actions/:actionId` | `{ "status": "done" \| "open" \| "skipped", "outcome"?: "replied" \| "no_reply" }`. A play turns done once any action on it is sent. |
-| `GET /moments?within_days=30` | Moments coming up |
+| `GET /occasions?within_days=30` | Occasions coming up |
 
 The request shapes are Zod schemas in `workers/api/src/plays/schema.ts`, and the store sits behind the `PlayStore` interface in `store.ts`.
 
 ### Tools for the MCP server
 
-Thin wrappers over the routes above, for Ben to add beside the store's tools: `list_moments`, `list_plays`, `save_plays` and `skip_play`. Their input schemas can come straight from the Zod schemas.
+Thin wrappers over the routes above, for Ben to add beside the store's tools: `list_occasions`, `list_plays`, `save_plays` and `skip_play`. Their input schemas can come straight from the Zod schemas.
 
 ## Tables
 
@@ -71,7 +71,7 @@ A proposal for Samira, for when the `day35` database exists. Today the same shap
 | --- | --- |
 | `plays` | `id`, `tenant_id`, `run_date`, `rank`, `rung`, `headline`, `why_now`, `trigger_kind`, `trigger_label`, `trigger_url`, `trigger_date`, `asset_id`, `asset` (JSON copy of what the page shows, so a play still reads well if the asset changes), `status`, `skip_reason`, `skip_note`, `created_at`, `updated_at` |
 | `play_actions` | `id`, `tenant_id`, `play_id`, `ordinal`, `reach`, `channel`, `audience_label`, `audience_member_id`, `segment`, `audience_size`, `why`, `draft`, `follows` (an action id), `status`, `outcome`, `updated_at` |
-| `moments` | `id`, `tenant_id`, `name`, `next_date`, `lead_days`, `topics` (JSON), `asset_ids` (JSON), `audience_member_ids` (JSON), `notes` |
+| `occasions` | Recurring dates worth sweating content for (Demo Day, Slush, the fund's birthday). Not the contract's `moments`, which are tagged stretches of an episode. `id`, `tenant_id`, `name`, `next_date`, `lead_days`, `topics` (JSON), `asset_ids` (JSON), `audience_member_ids` (JSON), `notes` |
 
 When an action is marked sent to a person, that should also write the store's `last_contacted_at` (Ben's `log_contact`), so the relationship tracker fills itself in.
 
@@ -79,10 +79,10 @@ When an action is marked sent to a person, that should also write the store's `l
 
 - **The data.** `workers/api/src/plays/fixtures.ts` seeds 3 plays for today and 1 for yesterday: the bench photo for Demo Day, a clip the news caught up with, and a Slush reconnect with a collab follow-up. Every name, number and link is made up, and dates move with today.
 - **Persistence.** The store lives in the Worker's memory, so ticks reset when the isolate restarts.
-- **Moments** are seeded. There's no way to add one yet.
+- **Occasions** are seeded. There's no way to add one yet.
 
 ## Open
 
-- Where do moments come from for a new tenant: typed in, read from their calendar, or suggested from past posts that clustered around a date?
+- Where do occasions come from for a new tenant: typed in, read from their calendar, or suggested from past posts that clustered around a date?
 - Who was at an event with the host: photo tags, calendar invites, or the host saying so?
 - Should "They replied" feed `audience_topics` weights, like engagement does in the architecture's feedback loop?

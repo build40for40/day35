@@ -1,4 +1,4 @@
-import type { Moment, NewRun } from "./schema.ts";
+import type { Occasion, NewRun } from "./schema.ts";
 import { MemoryPlayStore } from "./store.ts";
 import { addDays, londonDate } from "./time.ts";
 
@@ -58,7 +58,7 @@ export function demoRun(today: string): NewRun {
         headline: "Demo Day is in 6 days. Time for the bench photo again",
         why_now:
           "Demo Day is next week and every founder in the batch is about to start raising. Your bench post is the most founder-friendly thing you've ever published.",
-        trigger: { kind: "moment", label: "Demo Day", url: null, date: addDays(today, 6) },
+        trigger: { kind: "occasion", label: "Demo Day", url: null, date: addDays(today, 6) },
         asset: bench,
         actions: [
           {
@@ -206,10 +206,10 @@ export function demoYesterday(today: string): NewRun {
   };
 }
 
-export function demoMoments(today: string): Moment[] {
+export function demoOccasions(today: string): Occasion[] {
   return [
     {
-      id: "demo:moment:demo-day",
+      id: "demo:occasion:demo-day",
       tenant_id: DEMO_TENANT,
       name: "Demo Day",
       next_date: addDays(today, 6),
@@ -220,7 +220,7 @@ export function demoMoments(today: string): Moment[] {
       notes: "Happens twice a year. The bench photo every time, with a fresh caption.",
     },
     {
-      id: "demo:moment:slush",
+      id: "demo:occasion:slush",
       tenant_id: DEMO_TENANT,
       name: "Slush",
       next_date: addDays(today, 14),
@@ -231,7 +231,7 @@ export function demoMoments(today: string): Moment[] {
       notes: null,
     },
     {
-      id: "demo:moment:fund-birthday",
+      id: "demo:occasion:fund-birthday",
       tenant_id: DEMO_TENANT,
       name: "Fund I birthday",
       next_date: addDays(today, 90),
@@ -247,7 +247,7 @@ export function demoMoments(today: string): Moment[] {
 /** A store seeded with demo data for today, plus a done play from yesterday so the page has history. */
 export async function demoStore(now = new Date()): Promise<MemoryPlayStore> {
   const today = londonDate(now);
-  const store = new MemoryPlayStore({ moments: demoMoments(today) });
+  const store = new MemoryPlayStore({ occasions: demoOccasions(today) });
   const [yesterday] = await store.saveRun(DEMO_TENANT, demoYesterday(today), now);
   await store.updateAction(DEMO_TENANT, yesterday!.id, yesterday!.actions[0]!.id, { status: "done", outcome: null }, now);
   await store.saveRun(DEMO_TENANT, demoRun(today), now);

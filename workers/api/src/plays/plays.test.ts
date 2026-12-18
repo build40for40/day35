@@ -85,9 +85,9 @@ describe("the memory store", () => {
     expect(bench).toHaveLength(1);
   });
 
-  it("lists moments coming up within the window", async () => {
+  it("lists occasions coming up within the window", async () => {
     const store = await demoStore(NOW);
-    const soon = await store.listMoments(DEMO_TENANT, { from: TODAY, withinDays: 14 });
+    const soon = await store.listOccasions(DEMO_TENANT, { from: TODAY, withinDays: 14 });
     expect(soon.map((m) => m.name)).toEqual(["Demo Day", "Slush"]);
   });
 });
@@ -175,9 +175,9 @@ describe("the plays routes", () => {
     expect(response.status).toBe(400);
   });
 
-  it("lists moments coming up", async () => {
-    const body = (await (await call("/moments?within_days=14")).json()) as { moments: { name: string }[] };
-    expect(body.moments.map((m) => m.name)).toEqual(["Demo Day", "Slush"]);
+  it("lists occasions coming up", async () => {
+    const body = (await (await call("/occasions?within_days=14")).json()) as { occasions: { name: string }[] };
+    expect(body.occasions.map((m) => m.name)).toEqual(["Demo Day", "Slush"]);
   });
 
   it("allows the local landing page through CORS, and nobody else", async () => {
