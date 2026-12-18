@@ -194,7 +194,7 @@ The index and keyword search run on Cloudflare. Embeddings and reranking come fr
 
 | Piece | Product | Notes |
 | --- | --- | --- |
-| Embeddings | Voyage `voyage-4` through the Atlas Embedding API (`https://ai.mongodb.com/v1/embeddings`) | Multilingual, 1024 dimensions by default. `input_type` is `document` at ingest and `query` at search. Kept behind one `embed(texts, inputType)` function, so the provider can change. |
+| Embeddings | Voyage `voyage-4` through the Voyage AI API (`https://api.voyageai.com/v1/embeddings`; reranking at `/v1/rerank`). Our key comes from the Voyage dashboard, so the Atlas endpoint refuses it. | Multilingual, 1024 dimensions by default. `input_type` is `document` at ingest and `query` at search. Kept behind one `embed(texts, inputType)` function, so the provider can change. |
 | Vector index | Cloudflare Vectorize | See Tables. Dimensions are fixed at creation, so changing model means re-embedding. |
 | Keyword index | D1 FTS5 | BM25 ranking through `bm25()`. Catches proper nouns that embeddings miss. |
 | Reranker | Voyage `rerank-3` | One call reranks the top 20 passages against the query. Its French quality is checked before we rely on it. |
@@ -347,7 +347,7 @@ Ben loads a fake JSONL fixture into the deployed API and checks import, works, s
 
 What `workers/api/wrangler.jsonc` will need: `DB` (D1 `day35`), `VECTORS` (Vectorize `day35`) and `INGEST` (the `day35-ingest` queue, produced and consumed by the API Worker). `FILES` (R2 `day35-assets`) only when file hosting arrives.
 
-Worker secrets: `VOYAGE_API_KEY` (a repo secret), `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY` and `WORKOS_API_KEY` (org secrets), `WORKOS_CLIENT_ID` and `WORKOS_COOKIE_PASSWORD`. As everywhere in 40 for 40, a deploy passes a secret only when it's set, and a route that needs a missing one answers 503.
+Worker secrets: `VOYAGE_API_KEY`, `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY` and `WORKOS_API_KEY` (org secrets, so never add them to the repo), `WORKOS_CLIENT_ID` and `WORKOS_COOKIE_PASSWORD`. As everywhere in 40 for 40, a deploy passes a secret only when it's set, and a route that needs a missing one answers 503.
 
 ## Open
 
